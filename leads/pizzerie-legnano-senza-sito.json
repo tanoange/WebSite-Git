@@ -1,0 +1,58 @@
+[
+  {
+    "name": "'O Core - pizzeria e trattoria napoletana",
+    "category": "Ristorante napoletano",
+    "website": "",
+    "has_website": false,
+    "maps_url": "https://www.google.com/maps/place/%27%27O+Core+-+pizzeria+e+trattoria+napoletana%27/data=!4m7!3m6!1s0x47868d4c47078e65:0x26b0e1ec17ae869!8m2!3d45.596846!4d8.913098!16s%2Fg%2F11ypm31xsv!19sChIJZY4HR0yNhkcRaeh6wR4OawI?authuser=0&hl=it&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1"
+  },
+  {
+    "name": "VOJA - Pizza Romana",
+    "category": "Pizzeria",
+    "website": "",
+    "has_website": false,
+    "maps_url": "https://www.google.com/maps/place/VOJA+-+Pizza+Romana/data=!4m7!3m6!1s0x47868dbdfd837a29:0xfa810754f8b66c94!8m2!3d45.5954565!4d8.9165533!16s%2Fg%2F11xghz89k_!19sChIJKXqD_b2NhkcRlGy2-FQHgfo?authuser=0&hl=it&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1"
+  },
+  {
+    "name": "Pizzeria o'Piennolo",
+    "category": "Pizza da asporto",
+    "website": "",
+    "has_website": false,
+    "maps_url": "https://www.google.com/maps/place/Pizzeria+o%27Piennolo/data=!4m7!3m6!1s0x47868df3f783eb7b:0x8097f93e6b4eecaa!8m2!3d45.5985214!4d8.9157544!16s%2Fg%2F11qj574jmw!19sChIJe-uD9_ONhkcRquxOaz75l4A?authuser=0&hl=it&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1"
+  },
+  {
+    "name": "Un Mondo di Pizza di Luca Fraietta",
+    "category": "Pizza da asporto",
+    "website": "",
+    "has_website": false,
+    "maps_url": "https://www.google.com/maps/place/Un+Mondo+di+Pizza+di+Luca+Fraietta/data=!4m7!3m6!1s0x47868ce2c50fa69b:0xe43dfd725a095c72!8m2!3d45.5852777!4d8.8943094!16s%2Fg%2F1tdn2zf7!19sChIJm6YPxeKMhkcRclwJWnL9PeQ?authuser=0&hl=it&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1"
+  },
+  {
+    "name": "Ristorante Pizzeria Il Castello",
+    "category": "Ristorante italiano",
+    "website": "",
+    "has_website": false,
+    "maps_url": "https://www.google.com/maps/place/Ristorante+Pizzeria+Il+Castello/data=!4m7!3m6!1s0x47868c55cb979121:0xc941a6f38ce2e38c!8m2!3d45.5964458!4d8.8980132!16s%2Fg%2F119wxrfnp!19sChIJIZGXy1WMhkcRjOPijPOmQck?authuser=0&hl=it&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1"
+  },
+  {
+    "name": "Pizzeria Grand Prix",
+    "category": "Pizzeria",
+    "website": "",
+    "has_website": false,
+    "maps_url": "https://www.google.com/maps/place/Pizzeria+Grand+Prix/data=!4m7!3m6!1s0x47868d0af918befb:0xade377b67e9dd8b6!8m2!3d45.5916254!4d8.9191281!16s%2Fg%2F1tdg22d6!19sChIJ-74Y-QqNhkcRttidfrZ3460?authuser=0&hl=it&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1"
+  },
+  {
+    "name": "Padelghiotto",
+    "category": "Pizza da asporto",
+    "website": "",
+    "has_website": false,
+    "maps_url": "https://www.google.com/maps/place/Padelghiotto/data=!4m7!3m6!1s0x47868da42a125d99:0x5c3494c19f53528f!8m2!3d45.5997471!4d8.9150769!16s%2Fg%2F1tfhf8ym!19sChIJmV0SKqSNhkcRj1JTn8GUNFw?authuser=0&hl=it&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1"
+  },
+  {
+    "name": "Surriento 2.0 Pizzeria e Pasticceria",
+    "category": "Pizzeria",
+    "website": "",
+    "has_website": false,
+    "maps_url": "https://www.google.com/maps/place/Surriento+2.0+Pizzeria+e+Pasticceria/data=!4m7!3m6!1s0x47868db5a8cbf683:0xa2f154e6c068d30c!8m2!3d45.5811063!4d8.9198509!16s%2Fg%2F11fl5ttwnl!19sChIJg_bLqLWNhkcRDNNowOZU8aI?authuser=0&hl=it&g_ep=EgoyMDI2MTIxNi4wIJJjKgBIAVAD&rclk=1"
+  }
+]
