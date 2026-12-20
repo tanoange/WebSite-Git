@@ -205,14 +205,7 @@ export default function PiennoloApp() {
 
   const createOrder = useCallback(
     async (input: NewOrderInput): Promise<Order> => {
-      let res: Response;
-      try {
-        res = await fetch("/api/orders", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(input),
-        });
-      } catch {
+      const saveLocal = (): Order => {
         const order = makeOrder(input, nextCode(ordersRef.current));
         const next = [order, ...ordersRef.current];
         knownIdsRef.current?.add(order.id);
@@ -222,7 +215,20 @@ export default function PiennoloApp() {
         setApiOnline(false);
         showToast(`Ordine ${order.code} salvato in locale (lavagna offline).`, "success");
         return order;
+      };
+
+      let res: Response;
+      try {
+        res = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+      } catch {
+        return saveLocal();
       }
+
+      if (res.status >= 500) return saveLocal();
 
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;

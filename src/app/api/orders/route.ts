@@ -1,5 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { Redis } from "@upstash/redis";
 import type { NextRequest } from "next/server";
 import {
   COMMISSION_RATE,
@@ -19,6 +20,9 @@ import {
 const DATA_DIR = path.join(process.cwd(), ".data");
 const DATA_FILE = path.join(DATA_DIR, "orders.json");
 
+// Shared board stored in Upstash Redis (Vercel Marketplace) so iPhone and Mac see the same orders.
+const REDIS_KEY = "piennolo:orders";
+
 let queue: Promise<unknown> = Promise.resolve();
 
 function serialize<T>(task: () => Promise<T>): Promise<T> {
@@ -27,7 +31,39 @@ function serialize<T>(task: () => Promise<T>): Promise<T> {
   return run;
 }
 
+function getRedis(): Redis | null {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+  return new Redis({ url, token });
+}
+
+function parseOrders(raw: unknown): Order[] | null {
+  let value = raw;
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  if (Array.isArray(value)) return value as Order[];
+  if (value && typeof value === "object" && Array.isArray((value as { orders?: unknown }).orders)) {
+    return (value as { orders: Order[] }).orders;
+  }
+  return null;
+}
+
 async function readOrders(): Promise<Order[]> {
+  const redis = getRedis();
+  if (redis) {
+    const raw = await redis.get(REDIS_KEY);
+    const parsed = parseOrders(raw);
+    if (parsed) return parsed;
+    const demo = createDemoOrders();
+    await writeOrders(demo);
+    return demo;
+  }
   try {
     const raw = await fs.readFile(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw) as { orders?: Order[] };
@@ -41,6 +77,11 @@ async function readOrders(): Promise<Order[]> {
 }
 
 async function writeOrders(orders: Order[]): Promise<void> {
+  const redis = getRedis();
+  if (redis) {
+    await redis.set(REDIS_KEY, { orders });
+    return;
+  }
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.writeFile(DATA_FILE, JSON.stringify({ orders }, null, 2), "utf8");
 }
@@ -53,9 +94,18 @@ function jsonError(message: string, status: number): Response {
   return Response.json({ ok: false, error: message }, { status });
 }
 
+// Vercel functions have no shared disk: without Redis the preview runs in local mode (browser storage).
+function unavailableResponse(): Response | null {
+  if (!process.env.VERCEL) return null;
+  if (getRedis()) return null;
+  return jsonError("Anteprima Vercel: salvataggio locale nel browser.", 503);
+}
+
 export async function GET(request: Request) {
   // Touch the request URL so this handler always runs at request time.
   void request.url;
+  const blocked = unavailableResponse();
+  if (blocked) return blocked;
   try {
     const orders = await serialize(readOrders);
     return Response.json({
@@ -70,6 +120,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: NextRequest) {
+  const blocked = unavailableResponse();
+  if (blocked) return blocked;
   let body: Partial<NewOrderInput>;
   try {
     body = (await request.json()) as Partial<NewOrderInput>;
@@ -118,6 +170,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const blocked = unavailableResponse();
+  if (blocked) return blocked;
   let body: { id?: string; status?: string };
   try {
     body = (await request.json()) as { id?: string; status?: string };
@@ -156,6 +210,8 @@ export async function PATCH(request: NextRequest) {
 
 export async function DELETE(request: Request) {
   void request.url;
+  const blocked = unavailableResponse();
+  if (blocked) return blocked;
   try {
     const result = await serialize(async () => {
       const demo = createDemoOrders();
