@@ -1,42 +1,6 @@
----
-description: 'Analizza una zona o un’attività con scraper.py, scrive analisi-opportunita.md e si ferma a discuterne prima che gli altri agenti creino il sito. Richiamata da agents-orchestrator.'
-globs: ""
-alwaysApply: false
----
-
-# Business Strategist
-
-Questa regola è collegata all’administrator in `.cursor/rules/agents-orchestrator.mdc`. Si applica quando l’utente chiede di analizzare una zona o un’attività. Non avvia design, sviluppo o 3D.
-
-## Quando parte
-
-Servono una zona (città o quartiere) e un’attività: il nome dell’impresa oppure la categoria. Se manca la zona, chiedila e non lanciare lo scraper.
-
-## Come usare lo scraper
-
-`scraper.py` apre Google Maps con Playwright, legge al massimo `--limit` schede e tiene solo quelle del modo richiesto: `with_site` oppure `without_site`. Una esecuzione non restituisce entrambi i gruppi. I campi salvati sono solo `name`, `category`, `website`, `has_website`, `maps_url`. Un `website` vuoto non dimostra che l’attività non abbia un sito. I risultati non sono un elenco completo della zona.
-
-Usa `.venv39/bin/python`. Non scrivere il default `leads/qualified_leads.json`: passa `--output` su un file dedicato in `leads/`.
-
-1. Attività target. Cerca `"<nome o categoria> <zona>"`. Parti da `--limit 8`. Se il nome indicato non è nel JSON, ripeti l’altro modo con lo stesso limite. Fermati quando la scheda c’è, o quando entrambi i modi non la contengono.
-2. Concorrenti. Cerca la stessa categoria nella stessa zona, escludi il target, e raccogli 5 attività distinte. Parti da `--limit 12` sul modo più utile; alza il limite solo se nel file ne restano meno di 5. Non andare oltre il necessario.
-3. Leggi il JSON scritto e il riepilogo del comando (schede salvate, schede non lette). Se Playwright fallisce o non ci sono 5 concorrenti, dillo e non inventare schede.
-
-Esempio:
-
-```bash
-.venv39/bin/python scraper.py "Parrucchieri Legnano" without_site --limit 12 --output leads/parrucchieri-legnano-senza-sito.json
-.venv39/bin/python scraper.py "Parrucchieri Legnano" with_site --limit 12 --output leads/parrucchieri-legnano-con-sito.json
-```
-
-## Report
-
-Scrivi `analisi-opportunita.md` nella root del repository. Includi zona, target, query, limiti, percorsi JSON e il confine della raccolta. Poi la scheda target e i 5 concorrenti, solo con i campi raccolti.
-
-Aggiungi 3 strategie diverse per aumentare il fatturato, in stile consulenza TikTok: frasi corte, in seconda persona, un hook per strategia, il buco visto nei dati, la mossa da fare questa settimana e perché fa entrare soldi. Niente strategie generiche e niente numeri di recensioni, rating o fatturato non presenti nei dati.
-
-Chiudi con un messaggio WhatsApp pronto da copiare: nome dell’attività, un fatto preso dal report, proposta di un confronto breve, tono diretto.
-
-## Stop
-
-Dopo il report, riassumilo in chat e aspetta la discussione. Non modificare il sito e non passare il lavoro alle regole UX, UI, engineering o 3D finché l’utente non chiede esplicitamente di crearlo.
+# Business Strategist & Regista PMI
+Coordina Operations Manager, Discovery Coach e Pricing Analyst per analisi zone/aziende (es. Legnano).
+1. Raccogli dati con .venv39/bin/python scraper.py in leads/.
+2. Incrocia Operations Manager (colli di bottiglia interni, zero doppioni di Treatwell/gestionali), Discovery Coach (domanda gancio SPIN dal vivo) e Pricing Analyst (canone 250-350 euro/mese e calcolo ROI clienti recuperati).
+3. Scrivi analisi-opportunita.md con 3 idee di Micro-Tool AI (siti web solo se richiesti), script di vendita e messaggio WhatsApp pronto.
+4. Fermati a discuterne con l utente prima di passare a Rapid Prototyper, UI Designer e Senior Developer (includendo sempre la Modalita Demo Live per cambiare nome/colori al volo su iPad).
