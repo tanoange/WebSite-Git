@@ -18,9 +18,16 @@ Quando l'utente chiede un sito web con elementi 3D:
 - Verifica che la scena sia coerente con la pagina e non ostacoli navigazione, accessibilità, velocità o le azioni principali del sito. Se una parte non può essere verificata nell'ambiente disponibile, dichiaralo all'utente.
 - Dopo l'integrazione, mostra all'utente il risultato visivo o indica chiaramente come aprire l'anteprima. Distingui le scene completate e visionate da quelle che richiedono ancora un URL, un account o un intervento dell'utente.
 
+## Procedura Analisi Operativa, Micro-Tool AI e Siti Web
 
-## Procedura Analisi Mercato e Strategia
-Quando cerchi attivita in una zona:
-1. Esegui scraper.py sulla query richiesta e leggi il JSON in leads/.
-2. Crea un report leads/strategia.md con confronto concorrenti, 3 opportunita concrete per aumentare il fatturato dell impresa (ordini diretti WhatsApp, pacchetti infrasettimanali, risoluzione criticita recensioni) e messaggio WhatsApp pronto.
-3. Fermati a discutere le opportunita con l utente prima di modificare src/ o creare il sito.
+Quando l utente chiede di cercare attivita in una zona o analizzare un azienda (es. autofficine, idraulici, centri estetici, pizzerie a Legnano):
+
+1. **Raccolta Dati:** Se non esiste gia un file nella cartella leads/, esegui scraper.py sulla query richiesta.
+2. **Diagnosi Operativa (Default - Metodo Micro-Tool AI):** Analizza il settore dell attivita e i punti critici (gestione tecnici/squadre, appuntamenti, no-show, telefonate ripetitive, preventivi su carta/Excel). Crea il report leads/strategia.md proponendo:
+   - **Il Problema Operativo Nascosto:** Dove il titolare sta perdendo ore di lavoro o clienti ogni settimana.
+   - **3 Micro-Tool AI su Misura da Costruire:** Software interni semplici (es. dashboard tracciamento lavori in tempo reale, gestione appuntamenti e promemoria automatici, calcolatore preventivi rapido) vendibili a canone mensile (200-400 euro/mese).
+   - **Approccio di Vendita Diretto:** Come presentarlo di persona al titolare facendogli vedere subito il risparmio di tempo e denaro.
+3. **Stop per Confronto:** Presenta le proposte all utente in chat e fermati a ragionare insieme su quale tool costruire. **Non modificare src/ finche l utente non sceglie cosa realizzare.**
+4. **Costruzione (Dopo il tuo OK):**
+   - Se l utente sceglie un **Micro-Tool**, costruisci la web-app/dashboard funzionante in Next.js dentro src/ pronta da mostrare dal vivo su Mac o iPad.
+   - Se l utente chiede esplicitamente un **Sito Web**, costruisci il sito commerciale su misura (includendo scene 3D Spline se adatte).
