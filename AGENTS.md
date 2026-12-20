@@ -17,3 +17,10 @@ Quando l'utente chiede un sito web con elementi 3D:
 - Prima di considerare una scena pronta, avviala nel sito e visiona il risultato. Controlla composizione, leggibilità dei contenuti, caricamento, interazioni e resa su schermi larghi e stretti; correggi i problemi visibili prima di integrarla nella versione finale.
 - Verifica che la scena sia coerente con la pagina e non ostacoli navigazione, accessibilità, velocità o le azioni principali del sito. Se una parte non può essere verificata nell'ambiente disponibile, dichiaralo all'utente.
 - Dopo l'integrazione, mostra all'utente il risultato visivo o indica chiaramente come aprire l'anteprima. Distingui le scene completate e visionate da quelle che richiedono ancora un URL, un account o un intervento dell'utente.
+
+
+## Procedura Analisi Mercato e Strategia
+Quando cerchi attivita in una zona:
+1. Esegui scraper.py sulla query richiesta e leggi il JSON in leads/.
+2. Crea un report leads/strategia.md con confronto concorrenti, 3 opportunita concrete per aumentare il fatturato dell impresa (ordini diretti WhatsApp, pacchetti infrasettimanali, risoluzione criticita recensioni) e messaggio WhatsApp pronto.
+3. Fermati a discutere le opportunita con l utente prima di modificare src/ o creare il sito.
