@@ -31,3 +31,7 @@ Quando l utente chiede di cercare attivita in una zona o analizzare un azienda (
 4. **Costruzione (Dopo il tuo OK):**
    - Se l utente sceglie un **Micro-Tool**, costruisci la web-app/dashboard funzionante in Next.js dentro src/ pronta da mostrare dal vivo su Mac o iPad.
    - Se l utente chiede esplicitamente un **Sito Web**, costruisci il sito commerciale su misura (includendo scene 3D Spline se adatte).
+
+
+## Ponte Agency Agents (.cursor/rules/)
+Prima di ogni attivita (analisi, proposta commerciale, prototipo Micro-Tool AI o sito web), leggi sempre tutti i file presenti nella cartella .cursor/rules/ e lavora coordinando la squadra tramite @agents-orchestrator.mdc.
