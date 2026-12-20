@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "summary": {
+    "targetName": "Stylized long wavy hairstyle",
+    "suitability": "conditional",
+    "components": 11,
+    "materials": 3
+  }
+}

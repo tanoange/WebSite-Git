@@ -1,0 +1,14 @@
+{
+  "admitted": true,
+  "reasons": [],
+  "provenance": {
+    "viewpoint": "reference",
+    "sourcePath": "/Users/tanoange/Desktop/capelli .jpg",
+    "width": 1080,
+    "height": 1350,
+    "foregroundCoverage": 0.786,
+    "largestComponentFraction": 0.9997,
+    "pHash": 14817643187313680405,
+    "duplicateOfHash": null
+  }
+}

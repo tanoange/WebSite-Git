@@ -1,0 +1,38 @@
+---
+description: 'Project guide for coordinating research, design, implementation, and verification in this Next.js site.'
+globs: ""
+alwaysApply: true
+---
+
+# WebSite project guide
+
+This repository is a Next.js App Router project using TypeScript, Tailwind CSS, and npm. Its specialist files in `.cursor/rules/` are prompt rules, not separate running agents. Referencing a rule does not itself start another agent or guarantee an automatic handoff.
+
+## Working rules
+
+- Read the existing project files before changing them. Preserve user work and keep changes inside this repository.
+- Use the project’s installed Next.js version and read its bundled guidance in `node_modules/next/dist/docs/` before changing Next.js APIs or configuration.
+- Do not claim a task, scraper result, verification, or deployment succeeded without checking its actual output.
+- Ask before production deployment, actions that incur third-party charges, or changes to external accounts.
+- Prefer a Vercel preview deployment for review. Production deployment requires the user’s explicit approval.
+
+## Lead research script
+
+`scraper.py` uses Playwright to read a bounded set of Google Maps listings. It does not guarantee a complete list, and a listing without a website field is not proof that the business has no website. Never describe the results as exhaustive or verified beyond the fields collected.
+
+Use the project Python 3.9 environment:
+
+```bash
+.venv39/bin/python scraper.py "Attività commerciali Milano" without_site --limit 100
+.venv39/bin/python scraper.py "Ristoranti Milano" with_site --limit 100
+```
+
+The script writes `leads/qualified_leads.json`. Do not run it unless the user has supplied the city and, optionally, the business type. Network requests to Maps are external activity; explain the bounded collection and limitations when presenting results.
+
+## Project workflow
+
+1. Confirm the target business and required pages or flows before designing its site.
+2. Use the UX and UI rules as guidance when requested; keep the implementation aligned with Next.js, TypeScript, and Tailwind.
+3. Use the 3D rule only when the user has supplied suitable product imagery and asked for a 3D asset.
+4. Verify changes with the checks relevant to the task, and report any environment restriction that prevented a check.
+5. Do not publish to production automatically.

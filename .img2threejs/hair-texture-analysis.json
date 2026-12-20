@@ -1,0 +1,32 @@
+{
+  "finishClass": "candy-coat",
+  "recipe": {
+    "metalness": 0.35,
+    "roughness": 0.18,
+    "clearcoat": 0.6,
+    "clearcoatRoughness": 0.15,
+    "transmission": 0.0,
+    "ior": 1.5,
+    "envMapIntensity": 0.7,
+    "anisotropy": 0.0,
+    "procedural": "gradient-smoke"
+  },
+  "palette": [
+    "#94714D",
+    "#8D6E4C",
+    "#806548",
+    "#9A7852",
+    "#B9956B"
+  ],
+  "paletteHueRisk": [],
+  "gradientAxis": "horizontal",
+  "stats": {
+    "meanLum": 118.1,
+    "meanSaturation": 0.5,
+    "gradientStrength": 0.341,
+    "mottle": 0.13,
+    "streakRatio": 1.27,
+    "hueSpread": 0.002,
+    "specularFraction": 0.0
+  }
+}

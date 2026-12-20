@@ -1,0 +1,2015 @@
+{
+  "data_raccolta": "2026-11-01",
+  "area_ricerca": "Legnano e zone restituite da Google Maps per queste query; raggio non fissato",
+  "fonte": "Google Maps, scraper.py, modalita without_site",
+  "file_origine": {
+    "autofficine-legnano.json": 43,
+    "barbieri-legnano.json": 69,
+    "centri-estetici-legnano.json": 21,
+    "centri-massaggi-legnano.json": 26,
+    "centri-unghie-legnano.json": 29,
+    "palestre-personal-trainer-legnano.json": 4,
+    "parrucchieri-legnano.json": 64,
+    "toelettatura-cani-legnano.json": 8
+  },
+  "risultati_grezzi": 264,
+  "luoghi_unici": 199,
+  "priorita": {
+    "Alta": 136,
+    "Media": 60,
+    "Da verificare": 3
+  },
+  "nota": "Non indicato nel profilo Google Maps non dimostra che l’attivita non abbia un sito, social o link esterni. Verificare manualmente il sito e la coerenza dell’attivita prima di contattarla. Le categorie di priorita sono un filtro orientativo, non una verifica commerciale.",
+  "attivita": [
+    {
+      "nome": "Abc Nail",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Abc+Nail/data=!4m7!3m6!1s0x47868da71aae30ad:0x8e368d702f22c59b!8m2!3d45.595773!4d8.9151595!16s%2Fg%2F11h4s7pqwx!19sChIJrTCuGqeNhkcRm8UiL3CNNo4?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da71aae30ad:0x8e368d702f22c59b",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Acconciature Donna",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Acconciature+Donna/data=!4m7!3m6!1s0x47868dadefb99057:0xc159dd17809ccdb1!8m2!3d45.6033947!4d8.9071493!16s%2Fg%2F11bzs47735!19sChIJV5C5762NhkcRsc2cgBfdWcE?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dadefb99057:0xc159dd17809ccdb1",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Acconciature Esotiche da Viviana",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Acconciature+Esotiche+da+Viviana/data=!4m7!3m6!1s0x47868d06536720ef:0xa370471fb297b51a!8m2!3d45.5920684!4d8.907699!16s%2Fg%2F11bzs5_583!19sChIJ7yBnUwaNhkcRGrWXsh9HcKM?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d06536720ef:0xa370471fb297b51a",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Al 22 Parrucchiere Uomo Di Pavani Giovanni",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Al+22+Parrucchiere+Uomo+Di+Pavani+Giovanni/data=!4m7!3m6!1s0x47868da0ada9661b:0x5f3d8cf3e9563a9d!8m2!3d45.5943631!4d8.9171528!16s%2Fg%2F113fv7y5x!19sChIJG2apraCNhkcRnTpW6fOMPV8?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da0ada9661b:0x5f3d8cf3e9563a9d",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Alison Le Salon Chic",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Alison+Le+Salon+Chic/data=!4m7!3m6!1s0x47868d14eefc9059:0x5ee6e011da1df10!8m2!3d45.5933426!4d8.8926281!16s%2Fg%2F11p1bbphlc!19sChIJWZD87hSNhkcREN-hHQFu7gU?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d14eefc9059:0x5ee6e011da1df10",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Alziati Acconciature",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Alziati+Acconciature/data=!4m7!3m6!1s0x47868da4ea2af92f:0x16e6f93fce94c1fe!8m2!3d45.6019578!4d8.9173512!16s%2Fg%2F1tfr_yth!19sChIJL_kq6qSNhkcR_sGUzj_55hY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da4ea2af92f:0x16e6f93fce94c1fe",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Amarsi un po'",
+      "categoria": "Salone di manicure",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Amarsi+un+po%27/data=!4m7!3m6!1s0x47868d297b935e93:0xc4fddafe44bbddc6!8m2!3d45.6011387!4d8.9200568!16s%2Fg%2F11jyx7qp52!19sChIJk16TeymNhkcRxt27RP7a_cQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d297b935e93:0xc4fddafe44bbddc6",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "aMati legnano",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/aMati+legnano/data=!4m7!3m6!1s0x47868d21591ca049:0xe36d20047bdbf596!8m2!3d45.5920061!4d8.9213777!16s%2Fg%2F11m2hzlf9r!19sChIJSaAcWSGNhkcRlvXbewQgbeM?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d21591ca049:0xe36d20047bdbf596",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Amaèl hair&beauty",
+      "categoria": "Centro salute e bellezza",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Ama%C3%A8l+hair%26beauty/data=!4m7!3m6!1s0x47868d00703f6149:0xfb2be8557f2e823b!8m2!3d45.6018546!4d8.9282571!16s%2Fg%2F11z1tf2y5q!19sChIJSWE_cACNhkcRO4Iuf1XoK_s?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d00703f6149:0xfb2be8557f2e823b",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Amir parrucchiere",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Amir+parrucchiere/data=!4m7!3m6!1s0x47868dd871b99327:0x59ff288ef186322b!8m2!3d45.6009178!4d8.9209886!16s%2Fg%2F11t7pmc54g!19sChIJJ5O5cdiNhkcRKzKG8Y4o_1k?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dd871b99327:0x59ff288ef186322b",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Andriolo Agr. Gabriele",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Andriolo+Agr.+Gabriele/data=!4m7!3m6!1s0x47868d9e3f91a85b:0xa05753fd8ac7c109!8m2!3d45.5963693!4d8.9251648!16s%2Fg%2F1tfzfmwv!19sChIJW6iRP56NhkcRCcHHiv1TV6A?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d9e3f91a85b:0xa05753fd8ac7c109",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Barberia di San Giorgio",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Barberia+di+San+Giorgio/data=!4m7!3m6!1s0x47868d0001700569:0xb464410883df84a2!8m2!3d45.5765192!4d8.9110677!16s%2Fg%2F11z9f6kmy5!19sChIJaQVwAQCNhkcRooTfgwhBZLQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0001700569:0xb464410883df84a2",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Barbiere Legnano",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Barbiere+Legnano/data=!4m7!3m6!1s0x47868d075a96cc25:0x1ae41cb03ab6b648!8m2!3d45.5941596!4d8.9058934!16s%2Fg%2F1tdc8n_4!19sChIJJcyWWgeNhkcRSLa2OrAc5Bo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d075a96cc25:0x1ae41cb03ab6b648",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Beauty Nails Spa 88 Centro Estetica",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Beauty+Nails+Spa+88+Centro+Estetica/data=!4m7!3m6!1s0x47868da801c1254f:0x410d1f2db4dd219a!8m2!3d45.5943437!4d8.9107265!16s%2Fg%2F11mhgxmdnx!19sChIJTyXBAaiNhkcRmiHdtC0fDUE?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da801c1254f:0x410d1f2db4dd219a",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Beauty Pet",
+      "categoria": "Toelettatura di animali domestici",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "toelettatura-cani",
+      "url_maps": "https://www.google.com/maps/place/Beauty+Pet/data=!4m7!3m6!1s0x47869373e848aa17:0xcbdea2ea2c73703c!8m2!3d45.5910886!4d8.9513849!16s%2Fg%2F11y12jsg18!19sChIJF6pI6HOThkcRPHBzLOqi3ss?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47869373e848aa17:0xcbdea2ea2c73703c",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "BeautyOtto - Centro Estetico - Presso New Concept Tattoo",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/BeautyOtto+-+Centro+Estetico+-+Presso+New+Concept+Tattoo/data=!4m7!3m6!1s0x47868dd0c746350f:0xaa1df6dea9c4185b!8m2!3d45.5843543!4d8.9064173!16s%2Fg%2F11ydmqdbsl!19sChIJDzVGx9CNhkcRWxjEqd72Hao?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dd0c746350f:0xaa1df6dea9c4185b",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Bertazzi Parrucchieri",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, centri-unghie, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Bertazzi+Parrucchieri/data=!4m7!3m6!1s0x47868d0b03930c69:0x290549b2d63026b2!8m2!3d45.5908594!4d8.9191008!16s%2Fg%2F1tfbrrw9!19sChIJaQyTAwuNhkcRsiYw1rJJBSk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0b03930c69:0x290549b2d63026b2",
+      "duplicati_accorpati": 3
+    },
+    {
+      "nome": "Bloom Beauty Progress",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici",
+      "url_maps": "https://www.google.com/maps/place/Bloom+Beauty+Progress/data=!4m7!3m6!1s0x47868d326ddc5597:0x60c5e65189b5d835!8m2!3d45.5897552!4d8.8925135!16s%2Fg%2F11g2xdkspl!19sChIJl1XcbTKNhkcRNdi1iVHmxWA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d326ddc5597:0x60c5e65189b5d835",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "C.M.O Legnano",
+      "categoria": "Massaggio-terapista",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/C.M.O+Legnano/data=!4m7!3m6!1s0x47868d0a86693cad:0x655e89aaa70cad1a!8m2!3d45.598073!4d8.9134689!16s%2Fg%2F11ny160k_k!19sChIJrTxphgqNhkcRGq0Mp6qJXmU?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0a86693cad:0x655e89aaa70cad1a",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Centro Estetico & Benessere Elena",
+      "categoria": "Centro benessere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici",
+      "url_maps": "https://www.google.com/maps/place/Centro+Estetico+%26+Benessere+Elena/data=!4m7!3m6!1s0x47868c4d10f7deaf:0x720350a72858cffb!8m2!3d45.6062124!4d8.901282!16s%2Fg%2F1tfwj76t!19sChIJr973EE2MhkcR-89YKKdQA3I?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868c4d10f7deaf:0x720350a72858cffb",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Centro Estetico e Benessere Eternity",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, centri-massaggi, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Centro+Estetico+e+Benessere+Eternity/data=!4m7!3m6!1s0x47868da735ee9365:0xd62770099f6a42e1!8m2!3d45.5951818!4d8.9167153!16s%2Fg%2F1pxw67yym!19sChIJZZPuNaeNhkcR4UJqnwlwJ9Y?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da735ee9365:0xd62770099f6a42e1",
+      "duplicati_accorpati": 3
+    },
+    {
+      "nome": "Charme by Natoli",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Charme+by+Natoli/data=!4m7!3m6!1s0x47868da1951a15af:0xa1103cfebac85f36!8m2!3d45.597101!4d8.9218396!16s%2Fg%2F1tf6fhwh!19sChIJrxUalaGNhkcRNl_Iuv48EKE?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da1951a15af:0xa1103cfebac85f36",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Chic Hair Snc Di Capuano M.T. & Taverna M.",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Chic+Hair+Snc+Di+Capuano+M.T.+%26+Taverna+M./data=!4m7!3m6!1s0x47868d0a1455dac5:0x745c9259466dbb6e!8m2!3d45.5925014!4d8.9176581!16s%2Fg%2F1tdhcwxj!19sChIJxdpVFAqNhkcRbrttRlmSXHQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0a1455dac5:0x745c9259466dbb6e",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "CHICOBARBER",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/CHICOBARBER/data=!4m7!3m6!1s0x47868d050329be39:0x3bccbc58851b4c6d!8m2!3d45.5931906!4d8.9191782!16s%2Fg%2F11yyg6h4j6!19sChIJOb4pAwWNhkcRbUwbhVi8zDs?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d050329be39:0x3bccbc58851b4c6d",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "CINCO Barber",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/CINCO+Barber/data=!4m7!3m6!1s0x47868d006a8babf5:0xcade8bff3d805e48!8m2!3d45.5931906!4d8.9191782!16s%2Fg%2F11mlwsl2b3!19sChIJ9auLagCNhkcRSF6APf-L3so?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d006a8babf5:0xcade8bff3d805e48",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Coccole e vanità",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Coccole+e+vanit%C3%A0/data=!4m7!3m6!1s0x47868d6169fc9129:0x882d8472851c6a75!8m2!3d45.5778049!4d8.9146579!16s%2Fg%2F11g1ks6n5f!19sChIJKZH8aWGNhkcRdWochXKELYg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d6169fc9129:0x882d8472851c6a75",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Codi S.N.C. Di Jessica Corti E Viviana Dimiccoli",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici",
+      "url_maps": "https://www.google.com/maps/place/Codi+S.N.C.+Di+Jessica+Corti+E+Viviana+Dimiccoli/data=!4m7!3m6!1s0x47868da5cc33a597:0x9ad511efaf81815f!8m2!3d45.5997691!4d8.9151794!16s%2Fg%2F1ptyx9j2h!19sChIJl6UzzKWNhkcRX4GBr-8R1Zo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da5cc33a597:0x9ad511efaf81815f",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Colombo Clara",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Colombo+Clara/data=!4m7!3m6!1s0x47868d7669013355:0x64e272dc4daa7e76!8m2!3d45.591381!4d8.9288304!16s%2Fg%2F11b75fcqqn!19sChIJVTMBaXaNhkcRdn6qTdxy4mQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d7669013355:0x64e272dc4daa7e76",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Conscious Beauty-Centro Estetico Legnano",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, centri-massaggi, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Conscious+Beauty-Centro+Estetico+Legnano/data=!4m7!3m6!1s0x47868d12f5620ab9:0x845e5ea304cdb582!8m2!3d45.5848279!4d8.8959662!16s%2Fg%2F11tjkbgkdh!19sChIJuQpi9RKNhkcRgrXNBKNeXoQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d12f5620ab9:0x845e5ea304cdb582",
+      "duplicati_accorpati": 3
+    },
+    {
+      "nome": "DA SIRI Barbershop",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/DA+SIRI+Barbershop/data=!4m7!3m6!1s0x47868dbf7621f897:0xd5b36d7d4a625026!8m2!3d45.5930058!4d8.9306884!16s%2Fg%2F11ld2w0hfj!19sChIJl_ghdr-NhkcRJlBiSn1ts9U?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dbf7621f897:0xd5b36d7d4a625026",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "DAFNE Parrucchiere di Calamiello Giuseppina",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/DAFNE+Parrucchiere+di+Calamiello+Giuseppina/data=!4m7!3m6!1s0x47868d9f2d0a4935:0x6aef391e88f5aca3!8m2!3d45.597523!4d8.9260352!16s%2Fg%2F1wyc363p!19sChIJNUkKLZ-NhkcRo6z1iB4572o?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d9f2d0a4935:0x6aef391e88f5aca3",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Deborah",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Deborah/data=!4m7!3m6!1s0x47868d1b1dde7573:0x9262471845b0018a!8m2!3d45.5837081!4d8.9047251!16s%2Fg%2F1tc__bz_!19sChIJc3XeHRuNhkcRigGwRRhHYpI?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d1b1dde7573:0x9262471845b0018a",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Diffusion by Marco",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Diffusion+by+Marco/data=!4m7!3m6!1s0x47868dd398ecf13b:0x9d59d17d021026b5!8m2!3d45.5939231!4d8.9060086!16s%2Fg%2F11hyd3h08q!19sChIJO_HsmNONhkcRtSYQAn3RWZ0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dd398ecf13b:0x9d59d17d021026b5",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "DIVA Hairstyle",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/DIVA+Hairstyle/data=!4m7!3m6!1s0x47868da9bc459a0f:0x409794e8f46187a1!8m2!3d45.5964283!4d8.9084518!16s%2Fg%2F1tfqdp2y!19sChIJD5pFvKmNhkcRoYdh9OiUl0A?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da9bc459a0f:0x409794e8f46187a1",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "e73hair",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/e73hair/data=!4m7!3m6!1s0x47868daa9e7e2779:0xcee7bd8ba17a0a59!8m2!3d45.5992837!4d8.9115347!16s%2Fg%2F11tck88g88!19sChIJeSd-nqqNhkcRWQp6oYu9584?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868daa9e7e2779:0xcee7bd8ba17a0a59",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "ELE nails and beauty",
+      "categoria": "Estetista",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/ELE+nails+and+beauty/data=!4m7!3m6!1s0x2f72936e3d2542c3:0x45f967adf51def3f!8m2!3d45.5976145!4d8.9012277!16s%2Fg%2F11w24k2t1v!19sChIJw0IlPW6Tci8RP-8d9a1n-UU?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x2f72936e3d2542c3:0x45f967adf51def3f",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "EleEstetika",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/EleEstetika/data=!4m7!3m6!1s0x47868d791f939eaf:0x7ee4a9e6580bf9b0!8m2!3d45.6008359!4d8.9207396!16s%2Fg%2F11vrr6g500!19sChIJr56TH3mNhkcRsPkLWOap5H4?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d791f939eaf:0x7ee4a9e6580bf9b0",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Elegance",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Elegance/data=!4m7!3m6!1s0x47868d07741c995b:0x90068c72cb87b6d0!8m2!3d45.6013399!4d8.9197012!16s%2Fg%2F11b75fcp3f!19sChIJW5kcdAeNhkcR0LaHy3KMBpA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d07741c995b:0x90068c72cb87b6d0",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Estetica Federica",
+      "categoria": "Estetista",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Estetica+Federica/data=!4m7!3m6!1s0x47868d614441c817:0x26791b16831f4a76!8m2!3d45.5943041!4d8.9077343!16s%2Fg%2F11jmq19w0t!19sChIJF8hBRGGNhkcRdkofgxYbeSY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d614441c817:0x26791b16831f4a76",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Estetica Punto Donna",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Estetica+Punto+Donna/data=!4m7!3m6!1s0x47868d07f3d673a3:0xbc917e4d1534ce9b!8m2!3d45.5930363!4d8.9041236!16s%2Fg%2F1td9t_1j!19sChIJo3PW8weNhkcRm840FU1-kbw?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d07f3d673a3:0xbc917e4d1534ce9b",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Estetica Studio Legnano",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Estetica+Studio+Legnano/data=!4m7!3m6!1s0x47868d9861f0d493:0x771bde5e5e86747e!8m2!3d45.6002945!4d8.9255491!16s%2Fg%2F1tptpgvs!19sChIJk9TwYZiNhkcRfnSGXl7eG3c?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d9861f0d493:0x771bde5e5e86747e",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "ESTHETIC LAB di Michela Santimaria",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/ESTHETIC+LAB+di+Michela+Santimaria/data=!4m7!3m6!1s0x47868d19e40d4cf9:0x9d0db19fb88cf583!8m2!3d45.5969186!4d8.9038721!16s%2Fg%2F11r_dm5y_2!19sChIJ-UwN5BmNhkcRg_WMuJ-xDZ0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d19e40d4cf9:0x9d0db19fb88cf583",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Fabiola Acconciature",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Fabiola+Acconciature/data=!4m7!3m6!1s0x47868dbd2a9e030b:0x913dfa17c429d39!8m2!3d45.6030364!4d8.922229!16s%2Fg%2F1ptx892jh!19sChIJCwOeKr2NhkcROZ1CfKHfEwk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dbd2a9e030b:0x913dfa17c429d39",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Facelook",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, centri-unghie, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Facelook/data=!4m7!3m6!1s0x47868da622808455:0xaaebf9a24c807670!8m2!3d45.5977051!4d8.9125777!16s%2Fg%2F11bzs3mtc8!19sChIJVYSAIqaNhkcRcHaATKL566o?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da622808455:0xaaebf9a24c807670",
+      "duplicati_accorpati": 3
+    },
+    {
+      "nome": "Farano Elena",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Farano+Elena/data=!4m7!3m6!1s0x47868da371a5e671:0xd0b8e0ea306cb4d3!8m2!3d45.6010882!4d8.9199316!16s%2Fg%2F1td4t493!19sChIJcealcaONhkcR07RsMOrguNA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da371a5e671:0xd0b8e0ea306cb4d3",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "fashion nails",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/fashion+nails/data=!4m7!3m6!1s0x47868da6d49d20c7:0xbd96d4b26f2326d0!8m2!3d45.5965274!4d8.9173033!16s%2Fg%2F11c5_2xr6z!19sChIJxyCd1KaNhkcR0CYjb7LUlr0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da6d49d20c7:0xbd96d4b26f2326d0",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Gianni Acconciature Maschili",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Gianni+Acconciature+Maschili/data=!4m7!3m6!1s0x47868dade5fb14b7:0xf04874c3b811e493!8m2!3d45.6032547!4d8.9072285!16s%2Fg%2F11c6pl32cs!19sChIJtxT75a2NhkcRk-QRuMN0SPA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dade5fb14b7:0xf04874c3b811e493",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Glam hairdresser",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Glam+hairdresser/data=!4m7!3m6!1s0x47868dba6764adc3:0x98ae7eef14eef44e!8m2!3d45.593638!4d8.918047!16s%2Fg%2F11fn1s6d77!19sChIJw61kZ7qNhkcRTvTuFO9-rpg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dba6764adc3:0x98ae7eef14eef44e",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Glamour & style",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Glamour+%26+style/data=!4m7!3m6!1s0x47868da6c6499fab:0x73fbf218f190e85!8m2!3d45.5972218!4d8.9164657!16s%2Fg%2F1thqfmv9!19sChIJq59JxqaNhkcRhQ4ZjyG_Pwc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da6c6499fab:0x73fbf218f190e85",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Gocce Di Bellezza",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici",
+      "url_maps": "https://www.google.com/maps/place/Gocce+Di+Bellezza/data=!4m7!3m6!1s0x47868df5e116316f:0x860407f59b4e06bf!8m2!3d45.6146921!4d8.9510632!16s%2Fg%2F11q_46lcdc!19sChIJbzEW4fWNhkcRvwZOm_UHBIY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868df5e116316f:0x860407f59b4e06bf",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Guri barber shop",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Guri+barber+shop/data=!4m7!3m6!1s0x47868da504c69ec1:0xdf5ca81d1d0de122!8m2!3d45.5958398!4d8.9067292!16s%2Fg%2F11z0z6xl3l!19sChIJwZ7GBKWNhkcRIuENHR2oXN8?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da504c69ec1:0xdf5ca81d1d0de122",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Hair Beauty",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Hair+Beauty/data=!4m7!3m6!1s0x47868d861479a279:0xa7273e280fb3c0f3!8m2!3d45.5976658!4d8.9102775!16s%2Fg%2F11wxzdc536!19sChIJeaJ5FIaNhkcR88CzDyg-J6c?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d861479a279:0xa7273e280fb3c0f3",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Hair Design Alberto",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Hair+Design+Alberto/data=!4m7!3m6!1s0x47868db6b935af63:0xb3eeb4c55246024c!8m2!3d45.5982935!4d8.9206024!16s%2Fg%2F11fhrj6scc!19sChIJY681ubaNhkcRTAJGUsW07rM?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868db6b935af63:0xb3eeb4c55246024c",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Hair Line di Tonelli Susanna",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Hair+Line+di+Tonelli+Susanna/data=!4m7!3m6!1s0x47868dd20ec5c0d9:0x32e21f05671bc91e!8m2!3d45.6011738!4d8.9179157!16s%2Fg%2F11s6gscycm!19sChIJ2cDFDtKNhkcRHskbZwUf4jI?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dd20ec5c0d9:0x32e21f05671bc91e",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Hair Paradise Parrucchiere Unisex",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Hair+Paradise+Parrucchiere+Unisex/data=!4m7!3m6!1s0x47868d836448e917:0x2bc850359f2a952a!8m2!3d45.5965747!4d8.9368867!16s%2Fg%2F11c1p80z59!19sChIJF-lIZIONhkcRKpUqnzVQyCs?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d836448e917:0x2bc850359f2a952a",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Harmony hair by lucy",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Harmony+hair+by+lucy/data=!4m7!3m6!1s0x47868d5828a3dd8b:0xd86c49b2d8753c6b!8m2!3d45.590746!4d8.9075468!16s%2Fg%2F11zhm19f_q!19sChIJi92jKFiNhkcRazx12LJJbNg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d5828a3dd8b:0xd86c49b2d8753c6b",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Hell Barbee",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Hell+Barbee/data=!4m7!3m6!1s0x47868daaf51d0d57:0xf89ff5ade0fdf825!8m2!3d45.5949381!4d8.9256123!16s%2Fg%2F11vzz3whyq!19sChIJVw0d9aqNhkcRJfj94K31n_g?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868daaf51d0d57:0xf89ff5ade0fdf825",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "I LOVE BEAUTY di Romina centro estetico",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/I+LOVE+BEAUTY+di+Romina+centro+estetico/data=!4m7!3m6!1s0x47868d3a512162e3:0xe7e8a556b77de601!8m2!3d45.5912667!4d8.9187849!16s%2Fg%2F11jphsh0gm!19sChIJ42IhUTqNhkcRAeZ9t1al6Oc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d3a512162e3:0xe7e8a556b77de601",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Iduna - Istituto Di Bellezza",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Iduna+-+Istituto+Di+Bellezza/data=!4m7!3m6!1s0x47868d35ab01696d:0x2fa6a92b12a658f0!8m2!3d45.604315!4d8.9202014!16s%2Fg%2F11ghvjsmcr!19sChIJbWkBqzWNhkcR8FimEiuppi8?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d35ab01696d:0x2fa6a92b12a658f0",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "In Parrucchiere",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/In+Parrucchiere/data=!4m7!3m6!1s0x47868d006ceda017:0x6dab2c7079cb32bf!8m2!3d45.595124!4d8.913414!16s%2Fg%2F11xmfwpdf7!19sChIJF6DtbACNhkcRvzLLeXAsq20?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d006ceda017:0x6dab2c7079cb32bf",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Jean inès group",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Jean+in%C3%A8s+group/data=!4m7!3m6!1s0x47868daeb206eda7:0x91e0c2f300585bbb!8m2!3d45.5901625!4d8.9194458!16s%2Fg%2F11qnfg3kpt!19sChIJp-0Gsq6NhkcRu1tYAPPC4JE?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868daeb206eda7:0x91e0c2f300585bbb",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Jessystyle Parrucchieri",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Jessystyle+Parrucchieri/data=!4m7!3m6!1s0x47868dabcca5f4c7:0x2dfeb0cde4045496!8m2!3d45.5971654!4d8.9049647!16s%2Fg%2F11c609z4sl!19sChIJx_SlzKuNhkcRllQE5M2w_i0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dabcca5f4c7:0x2dfeb0cde4045496",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Jin Jin",
+      "categoria": "Spa",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Jin+Jin/data=!4m7!3m6!1s0x47868daf5f3e7fc9:0x6ec979101fe22c44!8m2!3d45.5989322!4d8.9101527!16s%2Fg%2F1tyt46pn!19sChIJyX8-X6-NhkcRRCziHxB5yW4?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868daf5f3e7fc9:0x6ec979101fe22c44",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "JOSEFBARBER LEGNANO",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/JOSEFBARBER+LEGNANO/data=!4m7!3m6!1s0x47868d0c4e7c85c5:0x959b323204e898e8!8m2!3d45.5953438!4d8.9138988!16s%2Fg%2F11yrc8yjdd!19sChIJxYV8TgyNhkcR6JjoBDIym5U?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0c4e7c85c5:0x959b323204e898e8",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Karima Hair Stylist",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Karima+Hair+Stylist/data=!4m7!3m6!1s0x47868d151824754f:0x8ad0fe5b973b8c73!8m2!3d45.5904384!4d8.9027594!16s%2Fg%2F11thr6zr51!19sChIJT3UkGBWNhkcRc4w7l1v-0Io?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d151824754f:0x8ad0fe5b973b8c73",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Karisma Acconciature",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Karisma+Acconciature/data=!4m7!3m6!1s0x47868dab2f471d43:0x92c46a071a5bbb4e!8m2!3d45.5977486!4d8.9011192!16s%2Fg%2F11bc70_6q_!19sChIJQx1HL6uNhkcRTrtbGgdqxJI?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dab2f471d43:0x92c46a071a5bbb4e",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "L'estetica di Mara",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici",
+      "url_maps": "https://www.google.com/maps/place/L%27estetica+di+Mara/data=!4m7!3m6!1s0x47868d2ef8fdde09:0xbf649e0578c1a714!8m2!3d45.5719319!4d8.9141196!16s%2Fg%2F11h_1gcvq6!19sChIJCd79-C6NhkcRFKfBeAWeZL8?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d2ef8fdde09:0xbf649e0578c1a714",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "L'Estetica Di Oliva Sonia",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici",
+      "url_maps": "https://www.google.com/maps/place/L%27Estetica+Di+Oliva+Sonia/data=!4m7!3m6!1s0x47868d076ffcbf3d:0x82760475c7827236!8m2!3d45.5940815!4d8.9072641!16s%2Fg%2F11h145q1v!19sChIJPb_8bweNhkcRNnKCx3UEdoI?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d076ffcbf3d:0x82760475c7827236",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "L'Oasi Delle Fate di Piraino Francesca",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/L%27Oasi+Delle+Fate+di+Piraino+Francesca/data=!4m7!3m6!1s0x47868d3e210626bb:0xe69067ae925eef09!8m2!3d45.5749372!4d8.9123529!16s%2Fg%2F11b6j7_wr6!19sChIJuyYGIT6NhkcRCe9ekq5nkOY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d3e210626bb:0xe69067ae925eef09",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "L.M Barber Lady",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/L.M+Barber+Lady/data=!4m7!3m6!1s0x47868de8d05e1243:0x74323b4885fdfe39!8m2!3d45.5956083!4d8.8848973!16s%2Fg%2F11y97zlbfg!19sChIJQxJe0OiNhkcROf79hUg7MnQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868de8d05e1243:0x74323b4885fdfe39",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "La Chiocciola Sas Di Monachello Laura E C.",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/La+Chiocciola+Sas+Di+Monachello+Laura+E+C./data=!4m7!3m6!1s0x47868d0a36e842c7:0x865af1bc6f6ba99c!8m2!3d45.5918169!4d8.9172141!16s%2Fg%2F1td5kkhb!19sChIJx0LoNgqNhkcRnKlrb7zxWoY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0a36e842c7:0x865af1bc6f6ba99c",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "La Maison | Acconciature",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/La+Maison+%7C+Acconciature/data=!4m7!3m6!1s0x47868d077dbd0d91:0x18e228cd167fc1a6!8m2!3d45.594445!4d8.907614!16s%2Fg%2F11gf3m51y6!19sChIJkQ29fQeNhkcRpsF_Fs0o4hg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d077dbd0d91:0x18e228cd167fc1a6",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Laura Dimensione Donna",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Laura+Dimensione+Donna/data=!4m7!3m6!1s0x47868d760b263693:0x3460b06202549f0a!8m2!3d45.591833!4d8.9278058!16s%2Fg%2F1hc51mtq9!19sChIJkzYmC3aNhkcRCp9UAmKwYDQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d760b263693:0x3460b06202549f0a",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Le Belle Di Jean",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Le+Belle+Di+Jean/data=!4m7!3m6!1s0x47868d15dd3bf7d3:0x8c596a3dcd3fdeb!8m2!3d45.5764718!4d8.9118745!16s%2Fg%2F11fz9564p2!19sChIJ0_c73RWNhkcR6_3T3KOWxQg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d15dd3bf7d3:0x8c596a3dcd3fdeb",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "LE FERRARIO",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, centri-estetici, centri-unghie, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/LE+FERRARIO/data=!4m7!3m6!1s0x47868dcfea1e868b:0x5c9f468e13c53787!8m2!3d45.6003788!4d8.9242251!16s%2Fg%2F11jq3lpcw7!19sChIJi4Ye6s-NhkcRhzfFE45Gn1w?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dcfea1e868b:0x5c9f468e13c53787",
+      "duplicati_accorpati": 4
+    },
+    {
+      "nome": "le petit salon",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/le+petit+salon/data=!4m7!3m6!1s0x47868de36a4583f7:0x204a778928172067!8m2!3d45.5963568!4d8.9174141!16s%2Fg%2F11lql_bwpn!19sChIJ94NFauONhkcRZyAXKIl3SiA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868de36a4583f7:0x204a778928172067",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Le unghie di Lola",
+      "categoria": "Salone di manicure",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Le+unghie+di+Lola/data=!4m7!3m6!1s0x47868d9302728cc9:0x437d77679535011e!8m2!3d45.5770472!4d8.9121177!16s%2Fg%2F11y_zb0r0m!19sChIJyYxyApONhkcRHgE1lWd3fUM?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d9302728cc9:0x437d77679535011e",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Linea Perfetta - Trattamenti Corpo e Dimagrimento Legnano",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Linea+Perfetta+-+Trattamenti+Corpo+e+Dimagrimento+Legnano/data=!4m7!3m6!1s0x47868d393d7068d7:0xb5d1e373a0e83d72!8m2!3d45.5989129!4d8.9220651!16s%2Fg%2F11xckvdtcw!19sChIJ12hwPTmNhkcRcj3ooHPj0bU?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d393d7068d7:0xb5d1e373a0e83d72",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Magic Hair",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Magic+Hair/data=!4m7!3m6!1s0x47868d0763bde1af:0x95c43f43af4fc8bb!8m2!3d45.5943022!4d8.9072699!16s%2Fg%2F11f2ryzts3!19sChIJr-G9YweNhkcRu8hPr0M_xJU?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0763bde1af:0x95c43f43af4fc8bb",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Mahir Barbershop",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Mahir+Barbershop/data=!4m7!3m6!1s0x47868dae121fef73:0xc5b2fdc7ae9500ed!8m2!3d45.5928556!4d8.9062798!16s%2Fg%2F11ms9wrltj!19sChIJc-8fEq6NhkcR7QCVrsf9ssU?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dae121fef73:0xc5b2fdc7ae9500ed",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Mambo.barbershop,ladies and beauty",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Mambo.barbershop,ladies+and+beauty/data=!4m7!3m6!1s0x47868de7a4373421:0x376aa855b311ae73!8m2!3d45.5897312!4d8.8925065!16s%2Fg%2F11s4cf7nb3!19sChIJITQ3pOeNhkcRc64Rs1Woajc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868de7a4373421:0x376aa855b311ae73",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Marzana Ivana",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Marzana+Ivana/data=!4m7!3m6!1s0x47868d6ba0294e8f:0x993ae81b4690d765!8m2!3d45.5776836!4d8.9197221!16s%2Fg%2F1vg6sm0n!19sChIJj04poGuNhkcRZdeQRhvoOpk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d6ba0294e8f:0x993ae81b4690d765",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Massaggi Orientale Legnano",
+      "categoria": "Massaggio-terapista",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Massaggi+Orientale+Legnano/data=!4m7!3m6!1s0x47868d1b33f84109:0x2e7258ce5709aec9!8m2!3d45.5938731!4d8.9314586!16s%2Fg%2F11nj_jpg3q!19sChIJCUH4MxuNhkcRya4JV85Yci4?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d1b33f84109:0x2e7258ce5709aec9",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Metamorfosi Capelli e Unghie",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Metamorfosi+Capelli+e+Unghie/data=!4m7!3m6!1s0x47868da42ccc45bd:0xbf7045f4adb48e24!8m2!3d45.599204!4d8.915467!16s%2Fg%2F11cjgc0s07!19sChIJvUXMLKSNhkcRJI60rfRFcL8?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da42ccc45bd:0xbf7045f4adb48e24",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "MF Massage Centro Massaggi",
+      "categoria": "Massaggio-terapista",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/MF+Massage+Centro+Massaggi/data=!4m7!3m6!1s0x651ab36f821c66f7:0xfdda2e3198ad0bfa!8m2!3d45.5864141!4d8.89595!16s%2Fg%2F11sj960826!19sChIJ92Ycgm-zGmUR-gutmDEu2v0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x651ab36f821c66f7:0xfdda2e3198ad0bfa",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Milano 42",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Milano+42/data=!4m7!3m6!1s0x47868d0aa7437535:0x76664357df2cc454!8m2!3d45.593405!4d8.9214246!16s%2Fg%2F1tlnc9b3!19sChIJNXVDpwqNhkcRVMQs31dDZnY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0aa7437535:0x76664357df2cc454",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Moda Line",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Moda+Line/data=!4m7!3m6!1s0x47868d067425627d:0x1880b0d6e8e84248!8m2!3d45.5899655!4d8.9078986!16s%2Fg%2F1xn_m803!19sChIJfWIldAaNhkcRSELo6NawgBg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d067425627d:0x1880b0d6e8e84248",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Monforte Adriana Centro Estetico E Solarium Glamour",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Monforte+Adriana+Centro+Estetico+E+Solarium+Glamour/data=!4m7!3m6!1s0x47868da30f6e0d9b:0xad0839592e93c8a4!8m2!3d45.6010316!4d8.9209929!16s%2Fg%2F1tdnj_7n!19sChIJmw1uD6ONhkcRpMiTLlk5CK0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da30f6e0d9b:0xad0839592e93c8a4",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Morad_BarberShop_Legnano",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Morad_BarberShop_Legnano/data=!4m7!3m6!1s0x47868ddbbacacf47:0xba0e3b0193cd0c21!8m2!3d45.5949979!4d8.913745!16s%2Fg%2F11yw4tb77t!19sChIJR8_KutuNhkcRIQzNkwE7Dro?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868ddbbacacf47:0xba0e3b0193cd0c21",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "MORE BEAUTY",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/MORE+BEAUTY/data=!4m7!3m6!1s0x47868d003c508391:0x5aeb835643d4da6b!8m2!3d45.594497!4d8.912384!16s%2Fg%2F11xdw6_mtv!19sChIJkYNQPACNhkcRa9rUQ1aD61o?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d003c508391:0x5aeb835643d4da6b",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Nails by Giulia",
+      "categoria": "Salone di manicure",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Nails+by+Giulia/data=!4m7!3m6!1s0x47868d147d94f2ff:0x5aac6d41b755b5b1!8m2!3d45.5745585!4d8.913309!16s%2Fg%2F11zd406sqt!19sChIJ__KUfRSNhkcRsbVVt0FtrFo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d147d94f2ff:0x5aac6d41b755b5b1",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "New Fairlady",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, centri-unghie, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/New+Fairlady/data=!4m7!3m6!1s0x47868da6da2fdee5:0x727ccf660c0fe058!8m2!3d45.5965289!4d8.9166521!16s%2Fg%2F11cn7wjkpd!19sChIJ5d4v2qaNhkcRWOAPDGbPfHI?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da6da2fdee5:0x727ccf660c0fe058",
+      "duplicati_accorpati": 3
+    },
+    {
+      "nome": "New Line Acconciature Enzo",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/New+Line+Acconciature+Enzo/data=!4m7!3m6!1s0x47868d075a964247:0xd3251d1fa7c65199!8m2!3d45.5941534!4d8.9058559!16s%2Fg%2F11fkq_ynlz!19sChIJR0KWWgeNhkcRmVHGpx8dJdM?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d075a964247:0xd3251d1fa7c65199",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "New Style Di Rocca Cicciarello Claudia",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/New+Style+Di+Rocca+Cicciarello+Claudia/data=!4m7!3m6!1s0x47868da4895460d9:0xda4423687848b524!8m2!3d45.601099!4d8.9177023!16s%2Fg%2F11f3qyc5x3!19sChIJ2WBUiaSNhkcRJLVIeGgjRNo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da4895460d9:0xda4423687848b524",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "New Style Di Vescovi Loredana",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/New+Style+Di+Vescovi+Loredana/data=!4m7!3m6!1s0x47868da28fb83d69:0xae2ea51eb10a8102!8m2!3d45.6005037!4d8.9261857!16s%2Fg%2F1tdpkz07!19sChIJaT24j6KNhkcRAoEKsR6lLq4?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da28fb83d69:0xae2ea51eb10a8102",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Nikeus Hairstyle",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Nikeus+Hairstyle/data=!4m7!3m6!1s0x47868d8181a466ed:0x86c972abed73bae8!8m2!3d45.6014868!4d8.9168654!16s%2Fg%2F11jmk1gvx3!19sChIJ7WakgYGNhkcR6Lpz7atyyYY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d8181a466ed:0x86c972abed73bae8",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Noemi Puleo Hair beauty lab",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Noemi+Puleo+Hair+beauty+lab/data=!4m7!3m6!1s0x47868d001a2a61ed:0x867afe3ff0dcb862!8m2!3d45.5985141!4d8.9149621!16s%2Fg%2F11zkg27nrz!19sChIJ7WEqGgCNhkcRYrjc8D_-eoY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d001a2a61ed:0x867afe3ff0dcb862",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Ortelli Pamela",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici",
+      "url_maps": "https://www.google.com/maps/place/Ortelli+Pamela/data=!4m7!3m6!1s0x47868d9747b08913:0x6c8c86c48623e3d3!8m2!3d45.6033249!4d8.9304077!16s%2Fg%2F12hn_6gwm!19sChIJE4mwR5eNhkcR0-MjhsSGjGw?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d9747b08913:0x6c8c86c48623e3d3",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Paganini Stylist",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Paganini+Stylist/data=!4m7!3m6!1s0x47868d0783d5bb3d:0x4769f99b9bf29b1!8m2!3d45.5942872!4d8.9079321!16s%2Fg%2F11gzb1mr8!19sChIJPbvVgweNhkcRsSm_uZmfdgQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0783d5bb3d:0x4769f99b9bf29b1",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Parafarmacia",
+      "categoria": "Negozio di prodotti di bellezza e per il benessere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Parafarmacia/data=!4m7!3m6!1s0x47868d0b0fc69327:0x1749452819490ad8!8m2!3d45.5905461!4d8.91916!16s%2Fg%2F11dxbwpp2q!19sChIJJ5PGDwuNhkcR2ApJGShFSRc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0b0fc69327:0x1749452819490ad8",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Parrucchiere Beauty by Marsida",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+Beauty+by+Marsida/data=!4m7!3m6!1s0x47868d007cf21953:0x4d12fd7685629b71!8m2!3d45.5974272!4d8.9282937!16s%2Fg%2F11vqnt3vr4!19sChIJUxnyfACNhkcRcZtihXb9Ek0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d007cf21953:0x4d12fd7685629b71",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Parrucchiere CS STYLE di Squarzoni Chiara",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+CS+STYLE+di+Squarzoni+Chiara/data=!4m7!3m6!1s0x47868daa4eca502b:0xd322bfbd3a461caa!8m2!3d45.5969443!4d8.9038215!16s%2Fg%2F1hc1k0xw8!19sChIJK1DKTqqNhkcRqhxGOr2_ItM?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868daa4eca502b:0xd322bfbd3a461caa",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "PARRUCCHIERE FantAsia",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/PARRUCCHIERE+FantAsia/data=!4m7!3m6!1s0x47868dd10f98dbd7:0xb752809fd67ed0f!8m2!3d45.5985752!4d8.9158741!16s%2Fg%2F11gy4_h5ym!19sChIJ19uYD9GNhkcRD-1n_QkodQs?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dd10f98dbd7:0xb752809fd67ed0f",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Parrucchiere Gianni Hair Style",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+Gianni+Hair+Style/data=!4m7!3m6!1s0x47868daec522f44d:0x2574423fe049a748!8m2!3d45.5999082!4d8.9088606!16s%2Fg%2F11hcj9_rmm!19sChIJTfQixa6NhkcRSKdJ4D9CdCU?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868daec522f44d:0x2574423fe049a748",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Parrucchiere iComaschi HairStyle",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+iComaschi+HairStyle/data=!4m7!3m6!1s0x47868d0a93934163:0x3ab0e2a5f1612b0d!8m2!3d45.5851016!4d8.9195401!16s%2Fg%2F1tfqdp2t!19sChIJY0GTkwqNhkcRDSth8aXisDo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0a93934163:0x3ab0e2a5f1612b0d",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Parrucchiere Just Men Snc",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+Just+Men+Snc/data=!4m7!3m6!1s0x47868d12795a6125:0xd9483115e3d62138!8m2!3d45.6031964!4d8.9182045!16s%2Fg%2F1td08tfn!19sChIJJWFaeRKNhkcROCHW4xUxSNk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d12795a6125:0xd9483115e3d62138",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Parrucchiere L' Afrodite",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+L%27+Afrodite/data=!4m7!3m6!1s0x47868d3e29f6b209:0x1af65f1ea207ee31!8m2!3d45.5749678!4d8.9132106!16s%2Fg%2F11bzs60yhd!19sChIJCbL2KT6NhkcRMe4Hoh5f9ho?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d3e29f6b209:0x1af65f1ea207ee31",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Parrucchiere Leva Paolo",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+Leva+Paolo/data=!4m7!3m6!1s0x47868d9e321a3c57:0x983443e64ee55d85!8m2!3d45.5937443!4d8.9257367!16s%2Fg%2F1pty_t673!19sChIJVzwaMp6NhkcRhV3lTuZDNJg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d9e321a3c57:0x983443e64ee55d85",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Parrucchiere Queen Hairsalon king",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+Queen+Hairsalon+king/data=!4m7!3m6!1s0x47868d7a75a842bf:0x1b68a4f725146dc!8m2!3d45.5950063!4d8.9129472!16s%2Fg%2F11snmqxbxt!19sChIJv0KodXqNhkcR3EZRck-KtgE?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d7a75a842bf:0x1b68a4f725146dc",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Parrucchiere Rossi Maurizio",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+Rossi+Maurizio/data=!4m7!3m6!1s0x47868d0a93ebc1e9:0xa4417c2af6d13af9!8m2!3d45.5925736!4d8.9201551!16s%2Fg%2F1hc8tdv1t!19sChIJ6cHrkwqNhkcR-TrR9ip8QaQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0a93ebc1e9:0xa4417c2af6d13af9",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Parrucchiere Spadola F. E Placido A.",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+Spadola+F.+E+Placido+A./data=!4m7!3m6!1s0x47868daec1b8edf9:0x64319735e06d84cc!8m2!3d45.5999448!4d8.9089677!16s%2Fg%2F1thn4csh!19sChIJ-e24wa6NhkcRzIRt4DWXMWQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868daec1b8edf9:0x64319735e06d84cc",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Parrucchiere YoYo",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchiere+YoYo/data=!4m7!3m6!1s0x47868d0afe79c0c7:0x621f6792510ead79!8m2!3d45.5912478!4d8.9192911!16s%2Fg%2F11b70nk6lv!19sChIJx8B5_gqNhkcRea0OUZJnH2I?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0afe79c0c7:0x621f6792510ead79",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Parrucchieria Di Crespi Anna",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Parrucchieria+Di+Crespi+Anna/data=!4m7!3m6!1s0x47868da8dabdde63:0xed8a5a8215dce3e3!8m2!3d45.5984744!4d8.9100207!16s%2Fg%2F1hc4nj5_s!19sChIJY9692qiNhkcR4-PcFYJaiu0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da8dabdde63:0xed8a5a8215dce3e3",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Prospettive Parrucchiere Uomo/Donna Legnano",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Prospettive+Parrucchiere+Uomo%2FDonna+Legnano/data=!4m7!3m6!1s0x47868d0ad652a2ef:0xa442c217ecbb2323!8m2!3d45.591575!4d8.920548!16s%2Fg%2F1thsq7v3!19sChIJ76JS1gqNhkcRIyO77BfCQqQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0ad652a2ef:0xa442c217ecbb2323",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Ricci E Capricci",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Ricci+E+Capricci/data=!4m7!3m6!1s0x47868d07ad755293:0x2d658403135cea93!8m2!3d45.5930092!4d8.907523!16s%2Fg%2F1hc0vrqhv!19sChIJk1J1rQeNhkcRk-pcEwOEZS0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d07ad755293:0x2d658403135cea93",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Rigo Elisa",
+      "categoria": "Massaggio-terapista",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Rigo+Elisa/data=!4m7!3m6!1s0x47868d95e4d9cbc9:0x6068e16021ca7664!8m2!3d45.6077087!4d8.9276072!16s%2Fg%2F1tk66kgx!19sChIJycvZ5JWNhkcRZHbKIWDhaGA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d95e4d9cbc9:0x6068e16021ca7664",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "rossomagenta acconciature di Rachele Chionna",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/rossomagenta+acconciature+di+Rachele+Chionna/data=!4m7!3m6!1s0x4786928271309b5f:0xb9f42b3318e41091!8m2!3d45.5853918!4d8.9434373!16s%2Fg%2F1hc457xxh!19sChIJX5swcYKShkcRkRDkGDMr9Lk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x4786928271309b5f:0xb9f42b3318e41091",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "ROYAL PARRUCCHIERE DI ASIM",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/ROYAL+PARRUCCHIERE+DI+ASIM/data=!4m7!3m6!1s0x47868d26c8d44ca1:0xeada8f2071448bbf!8m2!3d45.5997886!4d8.9153566!16s%2Fg%2F11rhv_fqtn!19sChIJoUzUyCaNhkcRv4tEcSCP2uo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d26c8d44ca1:0xeada8f2071448bbf",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Saloon 2000 Di Casale Alberto Parrucchiere",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Saloon+2000+Di+Casale+Alberto+Parrucchiere/data=!4m7!3m6!1s0x47868dab210d9567:0x8954e1a8eaa132c6!8m2!3d45.5974936!4d8.9015734!16s%2Fg%2F1tjjn7ft!19sChIJZ5UNIauNhkcRxjKh6qjhVIk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dab210d9567:0x8954e1a8eaa132c6",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "See U Nail Legnano",
+      "categoria": "Salone di manicure",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/See+U+Nail+Legnano/data=!4m7!3m6!1s0x47868d4caca0108f:0xc0e28664752dc561!8m2!3d45.5957205!4d8.9165055!16s%2Fg%2F11vz6cyg5v!19sChIJjxCgrEyNhkcRYcUtdWSG4sA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d4caca0108f:0xc0e28664752dc561",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Shang hai",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Shang+hai/data=!4m7!3m6!1s0x47868d003d6968d9:0x5a9f80d59819b2e8!8m2!3d45.5933177!4d8.9074968!16s%2Fg%2F11vzdfd2jr!19sChIJ2WhpPQCNhkcR6LIZmNWAn1o?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d003d6968d9:0x5a9f80d59819b2e8",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Small Beauty Center",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Small+Beauty+Center/data=!4m7!3m6!1s0x47868d9e2d58d1d7:0x769cd3a1aa0cbd48!8m2!3d45.5937355!4d8.9253824!16s%2Fg%2F1ptyt77lf!19sChIJ19FYLZ6NhkcRSL0MqqHTnHY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d9e2d58d1d7:0x769cd3a1aa0cbd48",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Solemania Di Colombo Marika",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi, centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/Solemania+Di+Colombo+Marika/data=!4m7!3m6!1s0x47868daed10d173f:0x4db3941ced937861!8m2!3d45.5997119!4d8.9091258!16s%2Fg%2F1w8w8w__!19sChIJPxcN0a6NhkcRYXiT7RyUs00?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868daed10d173f:0x4db3941ced937861",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Studio Olistico Armonia",
+      "categoria": "Centro benessere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Studio+Olistico+Armonia/data=!4m7!3m6!1s0x47868d35091f82d9:0xe898ffa36b9deb83!8m2!3d45.5952593!4d8.9265622!16s%2Fg%2F11j238hchm!19sChIJ2YIfCTWNhkcRg-uda6P_mOg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d35091f82d9:0xe898ffa36b9deb83",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "THe one parrucchiere",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/THe+one+parrucchiere/data=!4m7!3m6!1s0x47868dbe4102df71:0x523f3708ffedcd31!8m2!3d45.597234!4d8.9160633!16s%2Fg%2F11svt8fn51!19sChIJcd8CQb6NhkcRMc3t_wg3P1I?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dbe4102df71:0x523f3708ffedcd31",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Trucco e Parrucco di Debora",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Trucco+e+Parrucco+di+Debora/data=!4m7!3m6!1s0x47868dafbd97d947:0x25c9b13fde7879b2!8m2!3d45.6022621!4d8.9118001!16s%2Fg%2F11dym8c4wc!19sChIJR9mXva-NhkcRsnl43j-xySU?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dafbd97d947:0x25c9b13fde7879b2",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Twentyone barber",
+      "categoria": "Parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Twentyone+barber/data=!4m7!3m6!1s0x47868df110b584a9:0x6d1ed958971cfee3!8m2!3d45.5955916!4d8.9134531!16s%2Fg%2F11ytz07780!19sChIJqYS1EPGNhkcR4_4cl1jZHm0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868df110b584a9:0x6d1ed958971cfee3",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "TXC - Tutto per Capelli",
+      "categoria": "Centro salute e bellezza",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, centri-unghie, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/TXC+-+Tutto+per+Capelli/data=!4m7!3m6!1s0x47868d0a815fad73:0xa9244d23f7bb193f!8m2!3d45.6003931!4d8.9193173!16s%2Fg%2F1tj8891v!19sChIJc61fgQqNhkcRPxm79yNNJKk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0a815fad73:0xa9244d23f7bb193f",
+      "duplicati_accorpati": 3
+    },
+    {
+      "nome": "Umberto Hair Salon",
+      "categoria": "Barbiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Umberto+Hair+Salon/data=!4m7!3m6!1s0x47868d992b7d6377:0xb79ab5243f7a96d1!8m2!3d45.5978853!4d8.9271031!16s%2Fg%2F1tglls7v!19sChIJd2N9K5mNhkcR0ZZ6PyS1mrc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d992b7d6377:0xb79ab5243f7a96d1",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "UNI NAIL",
+      "categoria": "Salone di manicure",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/UNI+NAIL/data=!4m7!3m6!1s0x47868d02ca8da291:0x93a8430d532902be!8m2!3d45.5919466!4d8.9199863!16s%2Fg%2F11k40j9vq6!19sChIJkaKNygKNhkcRvgIpUw1DqJM?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d02ca8da291:0x93a8430d532902be",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "VANITY ESTETICA",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici",
+      "url_maps": "https://www.google.com/maps/place/VANITY+ESTETICA/data=!4m7!3m6!1s0x47868db57b494781:0xcd78c6dc06173d44!8m2!3d45.6133319!4d8.9071466!16s%2Fg%2F11bwvthm8d!19sChIJgUdJe7WNhkcRRD0XBtzGeM0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868db57b494781:0xcd78c6dc06173d44",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Vanity Parrucchieri & Estetica",
+      "categoria": "Centro estetico",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, centri-estetici, centri-massaggi, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Vanity+Parrucchieri+%26+Estetica/data=!4m7!3m6!1s0x47868d6d45f8412b:0xbbd5553491760283!8m2!3d45.5834279!4d8.9197718!16s%2Fg%2F11gg65h7cd!19sChIJK0H4RW2NhkcRgwJ2kTRV1bs?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d6d45f8412b:0xbbd5553491760283",
+      "duplicati_accorpati": 4
+    },
+    {
+      "nome": "Via Zaroli Snc Di Abela A. & Bergagna A.",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Via+Zaroli+Snc+Di+Abela+A.+%26+Bergagna+A./data=!4m7!3m6!1s0x47868d999c0894bd:0x3e4a52713c8e1c48!8m2!3d45.5995008!4d8.9224944!16s%2Fg%2F1tt1rknf!19sChIJvZQInJmNhkcRSByOPHFSSj4?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d999c0894bd:0x3e4a52713c8e1c48",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "VITALTECH",
+      "categoria": "Massaggio-terapista",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/VITALTECH/data=!4m7!3m6!1s0x47868d004d46463f:0x977c55a96a5bd87b!8m2!3d45.6033048!4d8.8955567!16s%2Fg%2F11zc2rzgzk!19sChIJP0ZGTQCNhkcRe9hbaqlVfJc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d004d46463f:0x977c55a96a5bd87b",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Vogue Fashion Hair",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri, parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Vogue+Fashion+Hair/data=!4m7!3m6!1s0x47868d0a0c270131:0x3ecfa5a10dc5e0bb!8m2!3d45.5933447!4d8.9175789!16s%2Fg%2F11c3mprktk!19sChIJMQEnDAqNhkcRu-DFDaGlzz4?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0a0c270131:0x3ecfa5a10dc5e0bb",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Wakeup Status Factory Legnano",
+      "categoria": "Salone da parrucchiere",
+      "priorita": "Alta",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/Wakeup+Status+Factory+Legnano/data=!4m7!3m6!1s0x47868d0026d39883:0x1ae3a22468b56500!8m2!3d45.5798835!4d8.8880653!16s%2Fg%2F11x8sxskmr!19sChIJg5jTJgCNhkcRAGW1aCSi4xo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0026d39883:0x1ae3a22468b56500",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Alpha natural team",
+      "categoria": "Personal trainer",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "palestre-personal-trainer",
+      "url_maps": "https://www.google.com/maps/place/Alpha+natural+team/data=!4m7!3m6!1s0x47868da6f0003833:0xe8fc0b44e3cf6ad6!8m2!3d45.5940995!4d8.9019993!16s%2Fg%2F11c45jxs5w!19sChIJMzgA8KaNhkcR1mrP40QL_Og?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da6f0003833:0xe8fc0b44e3cf6ad6",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Assauto",
+      "categoria": "Negozio di pneumatici",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Assauto/data=!4m7!3m6!1s0x47868d0376120b23:0xf91170ab78a111ad!8m2!3d45.5899845!4d8.9013035!16s%2Fg%2F1hc90lmfl!19sChIJIwsSdgONhkcRrRGheKtwEfk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0376120b23:0xf91170ab78a111ad",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "AUTODELTA SRLS",
+      "categoria": "Meccanico e assistenza automobili",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/AUTODELTA+SRLS/data=!4m7!3m6!1s0x47868d0b636509a9:0x7b6443a94efaed85!8m2!3d45.6130344!4d8.9265049!16s%2Fg%2F11n38g028g!19sChIJqQllYwuNhkcRhe36TqlDZHs?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0b636509a9:0x7b6443a94efaed85",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Autofficina Colussi",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Autofficina+Colussi/data=!4m7!3m6!1s0x47868d1b4cccd2f3:0xae6f42cd2530048b!8m2!3d45.5853435!4d8.9030953!16s%2Fg%2F11g6vgstjt!19sChIJ89LMTBuNhkcRiwQwJc1Cb64?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d1b4cccd2f3:0xae6f42cd2530048b",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Autofficina D'Antona Vincenzo",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Autofficina+D%27Antona+Vincenzo/data=!4m7!3m6!1s0x47868d451eb2f19d:0x7a67a6954fc0124!8m2!3d45.5845009!4d8.9064608!16s%2Fg%2F11ny3mvrk3!19sChIJnfGyHkWNhkcRJAH8VGl6pgc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d451eb2f19d:0x7a67a6954fc0124",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Autofficina Due Emme Sas",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Autofficina+Due+Emme+Sas/data=!4m7!3m6!1s0x47868da9edfdaf37:0xeceb859af339a743!8m2!3d45.5955614!4d8.9063532!16s%2Fg%2F1v7tk761!19sChIJN6_97amNhkcRQ6c585qF6-w?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da9edfdaf37:0xeceb859af339a743",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Autofficina New Vintage Car",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Autofficina+New+Vintage+Car/data=!4m7!3m6!1s0x4786920a2015b911:0x24273fee9489f4f1!8m2!3d45.6147541!4d8.9541095!16s%2Fg%2F11hzfvwh9j!19sChIJEbkVIAqShkcR8fSJlO4_JyQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x4786920a2015b911:0x24273fee9489f4f1",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Autofficina Olmina di Ramelli Mauro e Fabio",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Autofficina+Olmina+di+Ramelli+Mauro+e+Fabio/data=!4m7!3m6!1s0x47868d9133e3dbb7:0x9d37c08486c62e38!8m2!3d45.6053475!4d8.9322606!16s%2Fg%2F1tlzz10s!19sChIJt9vjM5GNhkcROC7GhoTAN50?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d9133e3dbb7:0x9d37c08486c62e38",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Autoriparazioni L.F. di Fostinelli Luca",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Autoriparazioni+L.F.+di+Fostinelli+Luca/data=!4m7!3m6!1s0x47868dafcbc50413:0x40b86df735f61c63!8m2!3d45.6026827!4d8.9113064!16s%2Fg%2F1wyc363q!19sChIJEwTFy6-NhkcRYxz2NfdtuEA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dafcbc50413:0x40b86df735f61c63",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Autoriparazioni Vignati & Selmo",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Autoriparazioni+Vignati+%26+Selmo/data=!4m7!3m6!1s0x47868d142b15f2e1:0xb715c3adbd8ea8d7!8m2!3d45.5775759!4d8.9117934!16s%2Fg%2F1ts2z494!19sChIJ4fIVKxSNhkcR16iOva3DFbc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d142b15f2e1:0xb715c3adbd8ea8d7",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "AutoTECH Service",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/AutoTECH+Service/data=!4m7!3m6!1s0x47868dcdd3683107:0xcc73dab13497ac0d!8m2!3d45.590305!4d8.897771!16s%2Fg%2F11zcnvwwz4!19sChIJBzFo082NhkcRDayXNLHac8w?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dcdd3683107:0xcc73dab13497ac0d",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Autotecnica Di Piccoli Roberto",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Autotecnica+Di+Piccoli+Roberto/data=!4m7!3m6!1s0x47868d242c973573:0xa72d895beb1b263b!8m2!3d45.5692903!4d8.8976547!16s%2Fg%2F1tf80gmc!19sChIJczWXLCSNhkcROyYb61uJLac?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d242c973573:0xa72d895beb1b263b",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Barone Carlo",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Barone+Carlo/data=!4m7!3m6!1s0x47868d1ab7866a9b:0x3de980dc447e5423!8m2!3d45.5845009!4d8.9064608!16s%2Fg%2F1tnsqt4r!19sChIJm2qGtxqNhkcRI1R-RNyA6T0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d1ab7866a9b:0x3de980dc447e5423",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Carrozzeria Flora",
+      "categoria": "Carrozzeria",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Carrozzeria+Flora/data=!4m7!3m6!1s0x47868cfdb262786f:0x3848b88b6c2ae58a!8m2!3d45.5891602!4d8.8944894!16s%2Fg%2F1td4yqmm!19sChIJb3hisv2MhkcRiuUqbIu4SDg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868cfdb262786f:0x3848b88b6c2ae58a",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Carrozzeria Legnanello",
+      "categoria": "Carrozzeria",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Carrozzeria+Legnanello/data=!4m7!3m6!1s0x47868d9bd1120d43:0xdae63608a5762750!8m2!3d45.5994775!4d8.9305101!16s%2Fg%2F11f15p_hw8!19sChIJQw0S0ZuNhkcRUCd2pQg25to?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d9bd1120d43:0xdae63608a5762750",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Carrozzeria Legnano Di Olgiati Rinaldo",
+      "categoria": "Autoriparatore",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Carrozzeria+Legnano+Di+Olgiati+Rinaldo/data=!4m7!3m6!1s0x47868cfdab55a629:0xf4b0ab9dd1d64442!8m2!3d45.588696!4d8.8946936!16s%2Fg%2F1tfsg89k!19sChIJKaZVq_2MhkcRQkTW0Z2rsPQ?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868cfdab55a629:0xf4b0ab9dd1d64442",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Carrozzeria Lerocar",
+      "categoria": "Carrozzeria",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Carrozzeria+Lerocar/data=!4m7!3m6!1s0x47868deb8ab4a331:0x416728b08a542920!8m2!3d45.6148761!4d8.9348853!16s%2Fg%2F11csc95rd9!19sChIJMaO0iuuNhkcRIClUirAoZ0E?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868deb8ab4a331:0x416728b08a542920",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Carrozzeria Moretti di Moretti Paolo",
+      "categoria": "Carrozzeria",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Carrozzeria+Moretti+di+Moretti+Paolo/data=!4m7!3m6!1s0x47868c54f50451ff:0xd01b796394065659!8m2!3d45.5987536!4d8.8982096!16s%2Fg%2F11bwtq1q3f!19sChIJ_1EE9VSMhkcRWVYGlGN5G9A?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868c54f50451ff:0xd01b796394065659",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "CARROZZERIA RG DE ROSA SRL",
+      "categoria": "Carrozzeria",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/CARROZZERIA+RG+DE+ROSA+SRL/data=!4m7!3m6!1s0x47868dbf7f3b17c5:0xf3e04f5970c0d972!8m2!3d45.6119936!4d8.927471!16s%2Fg%2F1vm79b5_!19sChIJxRc7f7-NhkcRctnAcFlP4PM?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dbf7f3b17c5:0xf3e04f5970c0d972",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Center Club",
+      "categoria": "Centro di riabilitazione",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Center+Club/data=!4m7!3m6!1s0x47868d01237b1f7b:0x91969d92e55ada9b!8m2!3d45.5920715!4d8.9034855!16s%2Fg%2F1tgdr_qr!19sChIJex97IwGNhkcRm9pa5ZKdlpE?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d01237b1f7b:0x91969d92e55ada9b",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "CURVES CERRO",
+      "categoria": "Centro fitness",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "palestre-personal-trainer",
+      "url_maps": "https://www.google.com/maps/place/CURVES+CERRO/data=!4m7!3m6!1s0x47868d2b6738c9f9:0x39fc62996a1ec4f3!8m2!3d45.6003761!4d8.9465303!16s%2Fg%2F11j7kf05gq!19sChIJ-ck4ZyuNhkcR88Qeapli_Dk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d2b6738c9f9:0x39fc62996a1ec4f3",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Elettrauto Budel",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Elettrauto+Budel/data=!4m7!3m6!1s0x47868da52c08f923:0x56b3206f6390f5bf!8m2!3d45.6031304!4d8.9162929!16s%2Fg%2F11c705t62k!19sChIJI_kILKWNhkcRv_WQY28gs1Y?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da52c08f923:0x56b3206f6390f5bf",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Ellegi Autofficina Snc Di Parotti Luca E Federico",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Ellegi+Autofficina+Snc+Di+Parotti+Luca+E+Federico/data=!4m7!3m6!1s0x47868c55fea1392d:0x41a70de4939d5ed3!8m2!3d45.5958945!4d8.8943449!16s%2Fg%2F1tx147fv!19sChIJLTmh_lWMhkcR016dk-QNp0E?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868c55fea1392d:0x41a70de4939d5ed3",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "F.Lli Cozzi Servizio",
+      "categoria": "Meccanico e assistenza automobili",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/F.Lli+Cozzi+Servizio/data=!4m7!3m6!1s0x47868d76fef71cd1:0x9b41a36b805e094d!8m2!3d45.5900533!4d8.9295672!16s%2Fg%2F11b5yrm0rg!19sChIJ0Rz3_naNhkcRTQlegGujQZs?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d76fef71cd1:0x9b41a36b805e094d",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Galbersanini Guido Autoriparazioni",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Galbersanini+Guido+Autoriparazioni/data=!4m7!3m6!1s0x47868d1d5c0faf7b:0xd7445fa85396a633!8m2!3d45.5851121!4d8.8965953!16s%2Fg%2F1thg99xj!19sChIJe68PXB2NhkcRM6aWU6hfRNc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d1d5c0faf7b:0xd7445fa85396a633",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Garage 2 G",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Garage+2+G/data=!4m7!3m6!1s0x47868d01ff43346b:0xe1d67d37c195a5b5!8m2!3d45.5904045!4d8.8986015!16s%2Fg%2F1tdlg4px!19sChIJazRD_wGNhkcRtaWVwTd91uE?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d01ff43346b:0xe1d67d37c195a5b5",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "GARAGE 52 officine e carrozzeria",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/GARAGE+52+officine+e+carrozzeria/data=!4m7!3m6!1s0x47868d7eb8095555:0x276884f49d2eb646!8m2!3d45.5940636!4d8.9353602!16s%2Fg%2F11bzyn1thj!19sChIJVVUJuH6NhkcRRrYunfSEaCc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d7eb8095555:0x276884f49d2eb646",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "GDM",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/GDM/data=!4m7!3m6!1s0x47868d8bb23548f3:0x3d6ff1a9baff7188!8m2!3d45.6114187!4d8.927013!16s%2Fg%2F11s84bshmc!19sChIJ80g1souNhkcRiHH_uqnxbz0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d8bb23548f3:0x3d6ff1a9baff7188",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "I Piccoli Aquiloni a 4 Zampe",
+      "categoria": "Toelettatura di animali domestici",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "toelettatura-cani",
+      "url_maps": "https://www.google.com/maps/place/I+Piccoli+Aquiloni+a+4+Zampe/data=!4m7!3m6!1s0x47868d0c6446eeff:0x1da95a1955d837d0!8m2!3d45.6141181!4d8.8982218!16s%2Fg%2F11smlh8c9j!19sChIJ_-5GZAyNhkcR0DfYVRlaqR0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0c6446eeff:0x1da95a1955d837d0",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Legnano Motori di Landoni Federico",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Legnano+Motori+di+Landoni+Federico/data=!4m7!3m6!1s0x47868da5dc5b835b:0x32035e14b4c5892c!8m2!3d45.6020997!4d8.9275222!16s%2Fg%2F11kc7ntgtl!19sChIJW4Nb3KWNhkcRLInFtBReAzI?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da5dc5b835b:0x32035e14b4c5892c",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Legnano Servizi Srl",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Legnano+Servizi+Srl/data=!4m7!3m6!1s0x47868d09d41bc6c7:0xa86e9672abac8453!8m2!3d45.5937867!4d8.913984!16s%2Fg%2F1hc2fql20!19sChIJx8Yb1AmNhkcRU4Ssq3KWbqg?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d09d41bc6c7:0xa86e9672abac8453",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "LEOSHOP",
+      "categoria": "Negozio per animali",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "toelettatura-cani",
+      "url_maps": "https://www.google.com/maps/place/LEOSHOP/data=!4m7!3m6!1s0x47868d59814900df:0x23211d09c60fd4bb!8m2!3d45.5662262!4d8.9314951!16s%2Fg%2F11g65gc_y8!19sChIJ3wBJgVmNhkcRu9QPxgkdISM?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d59814900df:0x23211d09c60fd4bb",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Level Up Studio",
+      "categoria": "Programma di attività fisica",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Level+Up+Studio/data=!4m7!3m6!1s0x47868d0f054b24c5:0x967ef2fa4304f885!8m2!3d45.5895508!4d8.8964964!16s%2Fg%2F11whzyqdrq!19sChIJxSRLBQ-NhkcRhfgEQ_ryfpY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0f054b24c5:0x967ef2fa4304f885",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Mondo Orazio",
+      "categoria": "Concessionario auto",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Mondo+Orazio/data=!4m7!3m6!1s0x47868d1090c1593b:0xf09c629eb67fcec5!8m2!3d45.5817391!4d8.9080346!16s%2Fg%2F11bzs4_08b!19sChIJO1nBkBCNhkcRxc5_tp5inPA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d1090c1593b:0xf09c629eb67fcec5",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Newcar Gomme e Riparazioni Auto",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Newcar+Gomme+e+Riparazioni+Auto/data=!4m7!3m6!1s0x47868dabc9f0d697:0x2f75dfe6356de3f1!8m2!3d45.5973273!4d8.9047039!16s%2Fg%2F1tj4xl46!19sChIJl9bwyauNhkcR8eNtNebfdS8?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dabc9f0d697:0x2f75dfe6356de3f1",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "NuccioRobyGomme",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/NuccioRobyGomme/data=!4m7!3m6!1s0x47868d8cca50b441:0x579ac0905ac9313b!8m2!3d45.5964235!4d8.9371997!16s%2Fg%2F11s16sr1yh!19sChIJQbRQyoyNhkcROzHJWpDAmlc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d8cca50b441:0x579ac0905ac9313b",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Officina Albano Andrea",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Officina+Albano+Andrea/data=!4m7!3m6!1s0x47868db3bf8e43f3:0xfcf0dcfe838460a2!8m2!3d45.6075325!4d8.9079024!16s%2Fg%2F11bbrkpdn4!19sChIJ80OOv7ONhkcRomCEg_7c8Pw?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868db3bf8e43f3:0xfcf0dcfe838460a2",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Officina delle idee",
+      "categoria": "Libreria per bambini",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Officina+delle+idee/data=!4m7!3m6!1s0x47868db95bfd71ed:0xe7e5ca00be2a1265!8m2!3d45.5978807!4d8.9128473!16s%2Fg%2F11gfngx488!19sChIJ7XH9W7mNhkcRZRIqvgDK5ec?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868db95bfd71ed:0xe7e5ca00be2a1265",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Officina La Montagna Castrol Service",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Officina+La+Montagna+Castrol+Service/data=!4m7!3m6!1s0x47868d0ae0245f05:0xe24e5ca975f1e87e!8m2!3d45.5911968!4d8.9200293!16s%2Fg%2F1tf5p2yb!19sChIJBV8k4AqNhkcRfujxdalcTuI?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0ae0245f05:0xe24e5ca975f1e87e",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "OFFICINA MECCANICA O.F.P. S.R.L.",
+      "categoria": "Ufficio aziendale",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/OFFICINA+MECCANICA+O.F.P.+S.R.L./data=!4m7!3m6!1s0x47868d0004ab994d:0xad18388781c4e37e!8m2!3d45.5780757!4d8.9146616!16s%2Fg%2F11zb4dgfdx!19sChIJTZmrBACNhkcRfuPEgYc4GK0?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0004ab994d:0xad18388781c4e37e",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "One to One Studio PT Legnano",
+      "categoria": "Personal trainer",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "palestre-personal-trainer",
+      "url_maps": "https://www.google.com/maps/place/One+to+One+Studio+PT+Legnano/data=!4m7!3m6!1s0x47868d15cd214b05:0xe73bcc50a48eb6a1!8m2!3d45.5983497!4d8.91962!16s%2Fg%2F11kpf9381g!19sChIJBUshzRWNhkcRobaOpFDMO-c?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d15cd214b05:0xe73bcc50a48eb6a1",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Osteopata - Dott. Corrado Carbè",
+      "categoria": "Osteopata",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Osteopata+-+Dott.+Corrado+Carb%C3%A8/data=!4m7!3m6!1s0x47868d186a44cd5d:0x203e4c3bfa6d6217!8m2!3d45.5918294!4d8.920149!16s%2Fg%2F11pz173mr6!19sChIJXc1EahiNhkcRF2Jt-jtMPiA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d186a44cd5d:0x203e4c3bfa6d6217",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Pagani Stefano",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Pagani+Stefano/data=!4m7!3m6!1s0x47868d998e4565a7:0xdc48aad20e633346!8m2!3d45.6007067!4d8.9297811!16s%2Fg%2F1tykt7kg!19sChIJp2VFjpmNhkcRRjNjDtKqSNw?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d998e4565a7:0xdc48aad20e633346",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Pirelli",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Pirelli/data=!4m7!3m6!1s0x47868db0f467dc63:0xdc189671a3ab461c!8m2!3d45.6062276!4d8.9130287!16s%2Fg%2F11c603ndjx!19sChIJY9xn9LCNhkcRHEaro3GWGNw?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868db0f467dc63:0xdc189671a3ab461c",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Poliambulatorio Legnano | AgilMente Poliambulatorio Polispecialistico",
+      "categoria": "Studio medico",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Poliambulatorio+Legnano+%7C+AgilMente+Poliambulatorio+Polispecialistico/data=!4m7!3m6!1s0x47868da3b191a275:0x85b6424e9211ea3c!8m2!3d45.5927073!4d8.9177305!16s%2Fg%2F11tctgynsm!19sChIJdaKRsaONhkcRPOoRkk5CtoU?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da3b191a275:0x85b6424e9211ea3c",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "PTROOM PILATES",
+      "categoria": "Pilates",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "palestre-personal-trainer",
+      "url_maps": "https://www.google.com/maps/place/PTROOM+PILATES/data=!4m7!3m6!1s0x47868d0023b6602f:0x2fce76d27f434ebd!8m2!3d45.5954553!4d8.9134646!16s%2Fg%2F11ywp0zc9f!19sChIJL2C2IwCNhkcRvU5Df9J2zi8?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0023b6602f:0x2fce76d27f434ebd",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Punto poste",
+      "categoria": "Carrozzeria",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Punto+poste/data=!4m7!3m6!1s0x47868d0028241f9d:0xab144b691940afa6!8m2!3d45.6017823!4d8.9047552!16s%2Fg%2F11nr7t80x4!19sChIJnR8kKACNhkcRpq9AGWlLFKs?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0028241f9d:0xab144b691940afa6",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "R. I. Auto Snc Di Rossetti",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/R.+I.+Auto+Snc+Di+Rossetti/data=!4m7!3m6!1s0x47868da361cb6457:0xa9c9fa3305175d34!8m2!3d45.601998!4d8.918888!16s%2Fg%2F1wrtbqz9!19sChIJV2TLYaONhkcRNF0XBTP6yak?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da361cb6457:0xa9c9fa3305175d34",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Regno Kan- Toelettatura & Pet Shop",
+      "categoria": "Toelettatura di animali domestici",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie, toelettatura-cani",
+      "url_maps": "https://www.google.com/maps/place/Regno+Kan-+Toelettatura+%26+Pet+Shop/data=!4m7!3m6!1s0x47868dbf770beadf:0xf9ab7891000a3d48!8m2!3d45.5926689!4d8.9056746!16s%2Fg%2F11y1xq4g69!19sChIJ3-oLd7-NhkcRSD0KAJF4q_k?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dbf770beadf:0xf9ab7891000a3d48",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Riparazioni Auto Autostadio",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Riparazioni+Auto+Autostadio/data=!4m7!3m6!1s0x47868d06621e0d47:0x67398d4755f94ae2!8m2!3d45.5906753!4d8.9069583!16s%2Fg%2F1thr611r!19sChIJRw0eYgaNhkcR4kr5VUeNOWc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d06621e0d47:0x67398d4755f94ae2",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Simone Srl",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Simone+Srl/data=!4m7!3m6!1s0x47868c4d7842ee8f:0xd76c0c7bbdffbe96!8m2!3d45.6051061!4d8.8999793!16s%2Fg%2F1tltl770!19sChIJj-5CeE2MhkcRlr7_vXsMbNc?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868c4d7842ee8f:0xd76c0c7bbdffbe96",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Tata Sevice",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Tata+Sevice/data=!4m7!3m6!1s0x47868d1090fd176f:0xf87b59f1c7e4a77c!8m2!3d45.5817918!4d8.9080109!16s%2Fg%2F11h3ytfc8n!19sChIJbxf9kBCNhkcRfKfkx_FZe_g?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d1090fd176f:0xf87b59f1c7e4a77c",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Toelettatorepress",
+      "categoria": "Toelettatura di animali domestici",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie, toelettatura-cani",
+      "url_maps": "https://www.google.com/maps/place/Toelettatorepress/data=!4m7!3m6!1s0x47868dc3b53a2407:0x5af49501e8880cac!8m2!3d45.5971059!4d8.915044!16s%2Fg%2F11ydnv67cm!19sChIJByQ6tcONhkcRrAyI6AGV9Fo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dc3b53a2407:0x5af49501e8880cac",
+      "duplicati_accorpati": 2
+    },
+    {
+      "nome": "Toia Carlo",
+      "categoria": "Officina autoriparazioni",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/Toia+Carlo/data=!4m7!3m6!1s0x47868d2476345ab1:0x85bb7c41ecaec75e!8m2!3d45.5714643!4d8.899833!16s%2Fg%2F1tjmcjp7!19sChIJsVo0diSNhkcRXseu7EF8u4U?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d2476345ab1:0x85bb7c41ecaec75e",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Top dog - toelettatura Legnano",
+      "categoria": "Toelettatura di animali domestici",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "toelettatura-cani",
+      "url_maps": "https://www.google.com/maps/place/Top+dog+-+toelettatura+Legnano/data=!4m7!3m6!1s0x47868dc81e6e0f95:0x2a03391965ba3eb7!8m2!3d45.5929924!4d8.9306493!16s%2Fg%2F11g0dhb7zq!19sChIJlQ9uHsiNhkcRtz66ZRk5Ayo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dc81e6e0f95:0x2a03391965ba3eb7",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Vanto - Atelier della Bellezza Canina",
+      "categoria": "Toelettatura di animali domestici",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "toelettatura-cani",
+      "url_maps": "https://www.google.com/maps/place/Vanto+-+Atelier+della+Bellezza+Canina/data=!4m7!3m6!1s0x47868d17ea013255:0x767e4a1569f0105d!8m2!3d45.5725569!4d8.9259612!16s%2Fg%2F11zy85t279!19sChIJVTIB6heNhkcRXRDwaRVKfnY?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d17ea013255:0x767e4a1569f0105d",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Wash Dog legnano",
+      "categoria": "Negozio per animali",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "toelettatura-cani",
+      "url_maps": "https://www.google.com/maps/place/Wash+Dog+legnano/data=!4m7!3m6!1s0x4786928256c2d9a7:0xea69305cf3b1065c!8m2!3d45.5845763!4d8.9455777!16s%2Fg%2F1ptz59ltm!19sChIJp9nCVoKShkcRXAax81wwaeo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x4786928256c2d9a7:0xea69305cf3b1065c",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Bar Giuka",
+      "categoria": "Bar caffè",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-massaggi",
+      "url_maps": "https://www.google.com/maps/place/Bar+Giuka/data=!4m7!3m6!1s0x47868da0ae484ee1:0x99481a9d57538aa1!8m2!3d45.5942917!4d8.9174917!16s%2Fg%2F1hc42cg49!19sChIJ4U5IrqCNhkcRoYpTV50aSJk?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da0ae484ee1:0x99481a9d57538aa1",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "idea glass",
+      "categoria": "Fornitore di materie plastiche",
+      "priorita": "Da verificare",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "autofficine",
+      "url_maps": "https://www.google.com/maps/place/idea+glass/data=!4m7!3m6!1s0x47868d36cdb5c7ed:0x60c5eacb24aa79cb!8m2!3d45.5894269!4d8.9112247!16s%2Fg%2F11fk1rg5fj!19sChIJ7ce1zTaNhkcRy3mqJMvqxWA?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d36cdb5c7ed:0x60c5eacb24aa79cb",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "La Bulle Enoteca con cucina",
+      "categoria": "Enoteca",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "barbieri",
+      "url_maps": "https://www.google.com/maps/place/La+Bulle+Enoteca+con+cucina/data=!4m7!3m6!1s0x47868dbacfb4b743:0x1295068c144a8456!8m2!3d45.5936282!4d8.9175533!16s%2Fg%2F11fqqn0kvj!19sChIJQ7e0z7qNhkcRVoRKFIwGlRI?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868dbacfb4b743:0x1295068c144a8456",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Legnano",
+      "categoria": "Stazione ferroviaria",
+      "priorita": "Da verificare",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "parrucchieri",
+      "url_maps": "https://www.google.com/maps/place/Legnano/data=!4m7!3m6!1s0x47868d0872a09351:0x1f70fb1356fd988e!8m2!3d45.5937098!4d8.9108794!16s%2Fm%2F0knbhpb!19sChIJUZOgcgiNhkcRjpj9VhP7cB8?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d0872a09351:0x1f70fb1356fd988e",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "Monumento a Felice Musazzi",
+      "categoria": "Monumento commemorativo",
+      "priorita": "Da verificare",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-estetici",
+      "url_maps": "https://www.google.com/maps/place/Monumento+a+Felice+Musazzi/data=!4m7!3m6!1s0x47868da07adc72bb:0x9373a24128f03b7f!8m2!3d45.5942053!4d8.9200482!16s%2Fg%2F11gc8mj4fb!19sChIJu3LceqCNhkcRfzvwKEGic5M?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868da07adc72bb:0x9373a24128f03b7f",
+      "duplicati_accorpati": 1
+    },
+    {
+      "nome": "New Concept by Mary Grace",
+      "categoria": "Studio di tatuaggi",
+      "priorita": "Media",
+      "sito_su_maps": "Non indicato nel profilo al momento della raccolta",
+      "ricerche": "centri-unghie",
+      "url_maps": "https://www.google.com/maps/place/New+Concept+by+Mary+Grace/data=!4m7!3m6!1s0x47868d1ab97f5049:0x3a03127f26cb1095!8m2!3d45.5843703!4d8.9065664!16s%2Fg%2F11c6v8_y86!19sChIJSVB_uRqNhkcRlRDLJn8SAzo?authuser=0&hl=it&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1",
+      "id_luogo_maps": "0x47868d1ab97f5049:0x3a03127f26cb1095",
+      "duplicati_accorpati": 1
+    }
+  ]
+}

@@ -7,3 +7,13 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Procedura per siti con contenuti 3D
+
+Quando l'utente chiede un sito web con elementi 3D:
+
+- Progetta ogni scena in base all'attività, al suo pubblico, allo stile del brand e allo scopo della pagina. Non riutilizzare una scena generica senza adattarla.
+- Usa Spline come strumento preferito per ideare e realizzare scene 3D interattive, sfruttando l'integrazione presente nel progetto. Se l'editor o la scena Spline non sono accessibili, crea una soluzione 3D locale adatta al progetto e spiega chiaramente il limite incontrato; non inserire URL o scene segnaposto come se fossero definitive.
+- Prima di considerare una scena pronta, avviala nel sito e visiona il risultato. Controlla composizione, leggibilità dei contenuti, caricamento, interazioni e resa su schermi larghi e stretti; correggi i problemi visibili prima di integrarla nella versione finale.
+- Verifica che la scena sia coerente con la pagina e non ostacoli navigazione, accessibilità, velocità o le azioni principali del sito. Se una parte non può essere verificata nell'ambiente disponibile, dichiaralo all'utente.
+- Dopo l'integrazione, mostra all'utente il risultato visivo o indica chiaramente come aprire l'anteprima. Distingui le scene completate e visionate da quelle che richiedono ancora un URL, un account o un intervento dell'utente.

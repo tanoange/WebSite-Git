@@ -1,0 +1,15 @@
+---
+description: 'Implements and reviews this project using Next.js App Router, TypeScript, React, and Tailwind CSS.'
+globs: "src/**/*.{ts,tsx,css}"
+alwaysApply: false
+---
+
+# Next.js implementation guidance
+
+- Follow the existing App Router structure under `src/app/` and reuse installed dependencies where practical.
+- Before using unfamiliar or changed Next.js APIs, read the matching guide under `node_modules/next/dist/docs/`; this project’s Next.js version may differ from prior examples.
+- Keep components server-rendered by default. Add `"use client"` only when browser state, event handlers, or browser-only APIs require it.
+- Use semantic HTML, keyboard-accessible interactions, responsive layouts, and clear loading, empty, and error states.
+- Do not add Laravel, Livewire, FluxUI, Alpine.js, or unrelated packages to this Next.js project.
+- Keep visual effects purposeful and avoid adding features that the site brief does not request.
+- Run `npm run lint` and `npx tsc --noEmit --incremental false` when practical. Report any check that could not run and why.

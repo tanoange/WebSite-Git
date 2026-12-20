@@ -1,0 +1,3688 @@
+{
+  "targetName": "Stylized long wavy hairstyle",
+  "targetId": "stylized-long-wavy-hairstyle",
+  "schemaVersion": "2.1",
+  "terminologyProfile": {
+    "domain": "real-time procedural Three.js asset",
+    "geometryTerms": [
+      "silhouette",
+      "topology",
+      "primitive",
+      "bevel",
+      "chamfer",
+      "taper",
+      "bend",
+      "boolean cut",
+      "edge loop",
+      "surface normal",
+      "displacement"
+    ],
+    "materialTerms": [
+      "albedo",
+      "baseColor",
+      "roughness",
+      "metalness",
+      "normal map",
+      "bump map",
+      "ambient occlusion",
+      "cavity dirt",
+      "edge wear",
+      "clearcoat"
+    ],
+    "lightingTerms": [
+      "key light",
+      "fill light",
+      "rim light",
+      "HDRI/environment reflection",
+      "contact shadow"
+    ],
+    "descriptionRule": "Use measurable 3D graphics terms. Avoid vague words unless they are paired with concrete geometry/material/shader parameters."
+  },
+  "sourceImage": "/Users/tanoange/Desktop/capelli .jpg",
+  "referenceCamera": {
+    "solved": false,
+    "fovDegrees": 34,
+    "aspect": 0.8,
+    "orientation": {
+      "yaw": 0,
+      "pitch": 0,
+      "roll": 0
+    },
+    "positionHint": [
+      0,
+      0,
+      4.2
+    ],
+    "note": "Rear view selected because only the back of the hairstyle is visible."
+  },
+  "suitability": "conditional",
+  "scores": {
+    "object_isolation": 2,
+    "silhouette_readability": 2,
+    "depth_inference": 2,
+    "primitive_decomposition": 2,
+    "material_procedurality": 2,
+    "occlusion_risk": 2,
+    "interaction_fit": 2
+  },
+  "preSpecAssessment": {
+    "objectClass": {
+      "primaryType": "long wavy hairstyle",
+      "primaryDomain": "object",
+      "formLanguage": [
+        "organic",
+        "sculptural"
+      ],
+      "structureKind": [
+        "layered shell",
+        "repeated modules"
+      ],
+      "motionPotential": [
+        "whole-object transform",
+        "material-state changes"
+      ],
+      "materialFamilies": [
+        "hair-like satin fibers"
+      ],
+      "notes": "Standalone hairstyle prop reconstructed from the rear view only; human identity/body is outside the target. Unknown front/side geometry is explicitly accepted as stylized inference in the quality contract."
+    },
+    "complexity": {
+      "tier": "moderate",
+      "scores": {
+        "silhouetteComplexity": 2,
+        "componentCount": 2,
+        "hierarchyDepth": 2,
+        "repetitionDensity": 3,
+        "materialLayerCount": 2,
+        "localDetailDensity": 2,
+        "occlusionRisk": 3,
+        "actionReadinessNeed": 1
+      },
+      "estimatedCounts": {
+        "macroComponents": 2,
+        "mesoComponents": 4,
+        "microFeatureGroups": 3,
+        "materialLayers": 3,
+        "repetitionSystems": 1
+      },
+      "reasoning": [
+        "One visible rear view contains an oval crown, layered side locks, and repeated broad S-wave curls. Hidden/front hair is inferred; stylization is intentional."
+      ]
+    },
+    "specDepthDecision": {
+      "requiredDepth": "moderate",
+      "minimumComponentLevels": [
+        "macro",
+        "meso",
+        "micro"
+      ],
+      "needsRepetitionSystems": true,
+      "needsMaterialLocalOverrides": true,
+      "needsMultipleReviewViews": true,
+      "needsActionReadyHierarchy": true,
+      "rationale": "Grouped curve systems capture visible long waves and preserve one free-color control without simulating every strand."
+    },
+    "unknownsToResolveBeforeImplementation": [],
+    "detailInventory": {
+      "scanMethod": "manual review of 3x3 crops",
+      "targetMinDetails": 6,
+      "note": "Each feature maps to a component localFeature or material group.",
+      "details": [
+        {
+          "id": "crown-volume",
+          "kind": "ridge",
+          "description": "Rounded crown mass with fine strands flowing down and outward.",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "units": "normalized"
+          },
+          "scale": "micro",
+          "affects": "silhouette and lock layering",
+          "mapsTo": {
+            "type": "component",
+            "ref": "crown-volume"
+          },
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        },
+        {
+          "id": "rear-curtain",
+          "kind": "contour",
+          "description": "Dark layered undersection beneath the highlighted locks.",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "units": "normalized"
+          },
+          "scale": "macro",
+          "affects": "silhouette and lock layering",
+          "mapsTo": {
+            "type": "component",
+            "ref": "rear-curtain"
+          },
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        },
+        {
+          "id": "side-waves",
+          "kind": "contour",
+          "description": "Side locks swell outward at shoulder height and turn through broad S-shaped bends.",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "silhouette and lock layering",
+          "mapsTo": {
+            "type": "component",
+            "ref": "side-waves"
+          },
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        },
+        {
+          "id": "lower-curls",
+          "kind": "contour",
+          "description": "Lower ends form overlapping tapered waves with alternating bends.",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "silhouette and lock layering",
+          "mapsTo": {
+            "type": "component",
+            "ref": "lower-curls"
+          },
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        },
+        {
+          "id": "strand-highlights",
+          "kind": "ridge",
+          "description": "Thin bright strands trace upper surfaces and preserve the light/dark rhythm.",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "units": "normalized"
+          },
+          "scale": "micro",
+          "affects": "silhouette and lock layering",
+          "mapsTo": {
+            "type": "component",
+            "ref": "strand-highlights"
+          },
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        },
+        {
+          "id": "parting-flow",
+          "kind": "contour",
+          "description": "Subtle crown part with primarily vertical downward flow.",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 1,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "silhouette and lock layering",
+          "mapsTo": {
+            "type": "component",
+            "ref": "parting-flow"
+          },
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        }
+      ]
+    },
+    "anatomy": {
+      "applies": false,
+      "styleHeads": 0.0,
+      "proportions": {
+        "headUnit": 0.0,
+        "torso": 0.0,
+        "legs": 0.0,
+        "shoulderWidth": 0.0,
+        "hipWidth": 0.0
+      },
+      "pose": {
+        "type": "unassessed",
+        "jointAngles": {}
+      },
+      "faceLandmarks": {
+        "eyeLine": 0.0,
+        "eyeSpacing": 0.0,
+        "noseBase": 0.0,
+        "mouthLine": 0.0,
+        "hairline": 0.0
+      },
+      "features": [],
+      "confidence": 0.0,
+      "note": "Only meaningful when objectClass.primaryDomain is character or hybrid. Set applies=true and fill from forge/stage1_intake/extract_landmarks.py. See grimoire/character/reconstruction.md and grimoire/character/likeness_maximization.md."
+    },
+    "sourceImage": "/Users/tanoange/Desktop/capelli .jpg"
+  },
+  "qualityContract": {
+    "qualityBar": "moderate",
+    "definitionOfDone": [
+      "Stylized 3D rear hairstyle reads as long, layered and wavy with a rounded crown and broad alternating S-curves.",
+      "One RGB color input updates all modeled hair parts and the photo preview while preserving luminance and lighting.",
+      "Reference photo remains beside the model; keyboard-accessible color control has a visible focus and reset action.",
+      "Responsive layout renders only in the browser and sends no image to a server."
+    ],
+    "minimumSpecDepth": {
+      "macroComponents": 2,
+      "mesoComponents": 3,
+      "microFeatureGroups": 2,
+      "materialLayers": 2,
+      "repetitionSystems": 1,
+      "reviewViewpoints": 3
+    },
+    "featureGroups": [
+      {
+        "id": "silhouette-waves",
+        "name": "Crown, length and S-wave silhouette",
+        "required": true,
+        "qualityCriteria": [
+          "Rounded crown narrows into a long central curtain.",
+          "Side and lower masses show at least three broad bends."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "Reads as a round ball or a straight rectangle."
+        ]
+      },
+      {
+        "id": "layered-locks",
+        "name": "Layered lock structure",
+        "required": true,
+        "qualityCriteria": [
+          "At least three overlapping macro/meso lock groups.",
+          "Narrow highlight strands follow larger lock direction."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "All geometry collapses into one flat mass."
+        ]
+      },
+      {
+        "id": "color-interaction",
+        "name": "Arbitrary RGB tint interaction",
+        "required": true,
+        "qualityCriteria": [
+          "Any type=color value changes every hair group.",
+          "Lighting and value variation remain visible."
+        ],
+        "evidenceRefs": [
+          "color-control"
+        ],
+        "failureModes": [
+          "Only fixed swatches work or the selected color is clipped."
+        ]
+      }
+    ],
+    "visualDeltaChecks": [
+      "silhouette and negative-space delta",
+      "component hierarchy depth delta",
+      "repetition density and distribution delta",
+      "material albedo/roughness/normal response delta",
+      "local feature placement and scale delta"
+    ],
+    "antiShallowSpecRules": [
+      "Do not proceed to code if qualityContract.qualityBar is unassessed.",
+      "Do not proceed to code if the spec only contains a root component for a moderate or complex object.",
+      "Do not proceed to code if required featureGroups are not represented by componentTree, materials, or repetitionSystems.",
+      "Do not proceed to code if visible local features are described only in prose and not attached to components/materials/evidenceRefs.",
+      "Do not proceed past structural-pass if attached child parts lack attachment.parentSocket, localStart, localEnd, embedDepth/overlap, and gapTolerance.",
+      "Do not pass material look-dev when albedo is reused as roughness, height, normal, or AO.",
+      "Do not pass material look-dev without macro, meso, and micro surface frequency bands for close-up materials.",
+      "Do not pass reference-fidelity material look-dev from a source image without usable referencePbr maps or an explicit documented limitation.",
+      "Do not patch a spec with extracted PBR maps when extraction confidence is below the target threshold unless the user explicitly accepts lower fidelity.",
+      "Do not place adjacent separate-geometry parts below 0.02 world-unit seam overlap (source: grimoire/build/geometry_patterns.md).",
+      "Do not satisfy raised or recessed relief, fasteners, or grip structure with a map alone when the feature affects form; use geometry or displacement (source: grimoire/build/geometry_patterns.md).",
+      "Adjacent components must overlap by at least 0.02 world units at shared seams (source: grimoire/build/geometry_patterns.md).",
+      "Raised or recessed relief and fasteners must be geometry, instanced micro-parts, or displacement; a map alone is an approximation (source: grimoire/build/geometry_patterns.md)."
+    ],
+    "mustNotDo": [
+      "Do not proceed to code if qualityContract.qualityBar is unassessed.",
+      "Do not proceed to code if the spec only contains a root component for a moderate or complex object.",
+      "Do not proceed to code if required featureGroups are not represented by componentTree, materials, or repetitionSystems.",
+      "Do not proceed to code if visible local features are described only in prose and not attached to components/materials/evidenceRefs.",
+      "Do not proceed past structural-pass if attached child parts lack attachment.parentSocket, localStart, localEnd, embedDepth/overlap, and gapTolerance.",
+      "Do not pass material look-dev when albedo is reused as roughness, height, normal, or AO.",
+      "Do not pass material look-dev without macro, meso, and micro surface frequency bands for close-up materials.",
+      "Do not pass reference-fidelity material look-dev from a source image without usable referencePbr maps or an explicit documented limitation.",
+      "Do not patch a spec with extracted PBR maps when extraction confidence is below the target threshold unless the user explicitly accepts lower fidelity.",
+      "Do not place adjacent separate-geometry parts below 0.02 world-unit seam overlap (source: grimoire/build/geometry_patterns.md).",
+      "Do not satisfy raised or recessed relief, fasteners, or grip structure with a map alone when the feature affects form; use geometry or displacement (source: grimoire/build/geometry_patterns.md).",
+      "Adjacent components must overlap by at least 0.02 world units at shared seams (source: grimoire/build/geometry_patterns.md).",
+      "Raised or recessed relief and fasteners must be geometry, instanced micro-parts, or displacement; a map alone is an approximation (source: grimoire/build/geometry_patterns.md)."
+    ]
+  },
+  "qualityTargets": {
+    "targetFidelity": 0.55,
+    "mustMatch": [
+      "rear-view crown and long layered hair silhouette",
+      "large S-wave lock groups",
+      "preserved strand value variation under arbitrary hue"
+    ],
+    "niceToHave": [
+      "micro scratches, stains, chips, and dirt masks",
+      "secondary lighting match"
+    ],
+    "fpsTarget": 45,
+    "reviewViewpoints": [
+      "rear",
+      "three-quarter-left",
+      "three-quarter-right"
+    ]
+  },
+  "selfCorrectLoop": {
+    "enabled": true,
+    "visualAcceptance": {
+      "reviewer": "ai-vision",
+      "threshold": 0.7,
+      "comparisonArtifactRequired": true,
+      "layerScoresRequired": true,
+      "codePixelDiffIsAcceptanceAuthority": false,
+      "scoringRule": "AI vision must inspect a side-by-side reference/render sheet and score the current pass from 0 to 1. Pixel-diff code may assist diagnostics but cannot approve a pass.",
+      "requiredLayerScores": [
+        "silhouetteProportion",
+        "componentStructure",
+        "formDetail",
+        "materialSurface",
+        "lightingCamera"
+      ],
+      "featureReviewPolicy": {
+        "enabled": true,
+        "reviewUnit": "semantic-subsystem",
+        "maxCriticalFeaturesPerPass": 5,
+        "maxImportantFeaturesPerPass": 3,
+        "criticalDefaultThreshold": 0.8,
+        "importantAverageThreshold": 0.65,
+        "adaptiveEscalation": true,
+        "singleImagePairOnly": true,
+        "selectionRule": "Choose only the most visually salient, identity-defining, user-prioritized, or high-risk semantic systems. Group repeated parts instead of reviewing every mesh. AI vision scores every selected feature from the same full reference/render pair."
+      }
+    },
+    "reviewAfterPasses": [
+      "blockout",
+      "structural-pass",
+      "form-refinement",
+      "material-pass",
+      "surface-pass",
+      "lighting-pass",
+      "interaction-pass",
+      "optimization-pass"
+    ],
+    "allowedActions": [
+      "continue",
+      "refine-spec",
+      "refine-code",
+      "request-input",
+      "stop"
+    ],
+    "specRefineTriggers": [
+      "missing component",
+      "wrong primitive family",
+      "wrong proportions",
+      "material layer under-specified",
+      "local feature not traceable to viewEvidence",
+      "reference ambiguity discovered during implementation"
+    ],
+    "codeRefineTriggers": [
+      "spec is adequate but generated geometry/material does not match",
+      "browser render differs from reference",
+      "performance budget exceeded",
+      "lighting hides geometry or material response"
+    ],
+    "stopCriteria": [
+      "target fidelity reached or user accepts current approximation",
+      "remaining gaps require new reference images or manual art"
+    ],
+    "screenshotPolicy": {
+      "requiredForPasses": [
+        "blockout",
+        "structural-pass",
+        "form-refinement",
+        "material-pass",
+        "surface-pass",
+        "lighting-pass",
+        "interaction-pass"
+      ],
+      "preferredCapture": "in-app-browser-screenshot",
+      "fallbackCapture": "user-supplied-screenshot-path",
+      "minimumEvidence": "Each visual pass needs a reference image, rendered screenshot, side-by-side comparison sheet, AI vision score, layer scores, and critique before choosing continue.",
+      "reviewPairRule": "Compare the same camera/viewpoint whenever possible; do not judge a front reference against a random render angle.",
+      "acceptanceAuthority": "AI vision review of the comparison sheet. Code-generated pixel similarity is not sufficient evidence."
+    }
+  },
+  "featureReviewTargets": [
+    {
+      "id": "silhouette-waves",
+      "name": "Crown and wave silhouette",
+      "tier": "critical",
+      "passIds": [
+        "blockout",
+        "structural-pass",
+        "form-refinement"
+      ],
+      "minimumScore": 0.7,
+      "mustPass": true,
+      "componentRefs": [
+        "root",
+        "crown",
+        "back-curtain",
+        "left-locks",
+        "right-locks",
+        "lower-curls"
+      ],
+      "evidenceRefs": [
+        "full-object"
+      ]
+    },
+    {
+      "id": "strand-layers",
+      "name": "Layered lock and highlight system",
+      "tier": "important",
+      "passIds": [
+        "form-refinement",
+        "material-pass"
+      ],
+      "minimumScore": 0.65,
+      "mustPass": true,
+      "componentRefs": [
+        "root",
+        "highlight-1"
+      ],
+      "evidenceRefs": [
+        "full-object"
+      ]
+    },
+    {
+      "id": "color-change",
+      "name": "Free color response",
+      "tier": "critical",
+      "passIds": [
+        "interaction-pass"
+      ],
+      "minimumScore": 0.8,
+      "mustPass": true,
+      "componentRefs": [
+        "root"
+      ],
+      "evidenceRefs": [
+        "color-control"
+      ]
+    }
+  ],
+  "sculptPipeline": {
+    "passGateMode": "locked-sequential",
+    "passOrder": [
+      "blockout",
+      "structural-pass",
+      "form-refinement",
+      "material-pass",
+      "surface-pass",
+      "lighting-pass",
+      "interaction-pass",
+      "optimization-pass"
+    ],
+    "currentPass": "blockout",
+    "completedPasses": [],
+    "lastCompletedPass": "",
+    "blockedReason": "blockout requires a browser screenshot and self-correction review before structural-pass unlocks",
+    "nextRequiredEvidence": [
+      "blockout browser render screenshot from your agent's browser/screenshot tool",
+      "side-by-side reference/render comparison sheet",
+      "AI vision score >= 0.7 with layer scores and mismatch critique",
+      "critical semantic feature scores from the same image pair meeting their individual thresholds",
+      "reviewHistory entry for blockout with action=continue"
+    ]
+  },
+  "lookDevTargets": {
+    "qualityPriority": "balanced",
+    "materialPass": {
+      "albedoPaletteRequired": true,
+      "roughnessVariationRequired": true,
+      "normalOrBumpRequired": true,
+      "localOverridesRequired": true,
+      "minimumTextureResolution": 1024,
+      "preferredTextureResolution": 2048,
+      "independentMapChannels": [
+        "albedo",
+        "roughness",
+        "height",
+        "normal",
+        "ambient-occlusion"
+      ],
+      "requiredSurfaceFrequencyBands": [
+        "macro",
+        "meso",
+        "micro"
+      ],
+      "geometryReliefRequiredWhenSilhouetteAffected": true,
+      "referencePbrExtraction": {
+        "requiredWhenSourceImagePresent": false,
+        "targetThreshold": 0.7,
+        "stopOnLowConfidence": true,
+        "acceptedLimitation": "Full scene includes lighting, background and baked highlights; extraction would mislead a freely recolorable material."
+      },
+      "mustAvoid": [
+        "single flat albedo per material",
+        "uniform roughness",
+        "albedo texture reused as roughness/height/normal/AO",
+        "single-frequency random noise",
+        "plastic-looking smooth bark, stone, cloth, foliage, or aged material",
+        "local color/detail described only in prose without material masks",
+        "claiming exact PBR recovery when confidence is below the target threshold"
+      ]
+    },
+    "lightingPass": {
+      "requiredTerms": [
+        "key light",
+        "fill light",
+        "rim or environment light",
+        "exposure",
+        "tone mapping",
+        "background",
+        "contact shadow"
+      ],
+      "mustAvoid": [
+        "ambient-only lighting",
+        "flat value range",
+        "missing contact shadow",
+        "reference lighting copied without separating material readability"
+      ],
+      "realLightsRequired": true
+    },
+    "screenshotReview": [
+      "Compare albedo palette and local color zones.",
+      "Compare roughness/normal/bump response under light.",
+      "Compare cavity dirt, edge wear, stains, moss, scratches, or other local masks.",
+      "Compare key/fill/rim structure, exposure, tone mapping, background, and contact shadows.",
+      "Capture a neutral-light render to verify material readability without reference lighting.",
+      "Capture a grazing-light close-up to expose flat normals, uniform roughness, tiling, and plastic highlights.",
+      "Capture a reference-matched render from the same camera framing as the source."
+    ]
+  },
+  "actionReadiness": {
+    "contract": "Every macro/meso component should be generated as a stable named Object3D pivot node with a mesh child, action metadata, optional sockets, collider proxy, and destruction metadata.",
+    "defaultRigType": "action-ready-static-rig",
+    "rootMotionNode": "root",
+    "requiredComponentFields": [
+      "id",
+      "parent",
+      "transform",
+      "attachment for child appendages, connectors, limbs, tubes, handles, legs, horns, wings, branches, or cables",
+      "actionProfile.animationRole",
+      "actionProfile.pivot",
+      "actionProfile.collider",
+      "actionProfile.destruction"
+    ],
+    "transformChannels": [
+      "translate",
+      "rotate",
+      "scale",
+      "bend",
+      "twist",
+      "detach",
+      "visibility",
+      "material-state"
+    ],
+    "authoringRules": [
+      "Do not collapse independently movable parts into one mesh.",
+      "Put transforms on component pivot groups, not only on raw meshes.",
+      "For attached child parts, put the pivot at the semantic root/socket and build visible geometry from localStart to localEnd.",
+      "Represent hinge, socket, detachable, and breakable intent even when no animation is implemented yet.",
+      "Use simplified collider proxies for runtime physics instead of visual mesh colliders by default."
+    ],
+    "destructionPolicy": {
+      "defaultBreakable": false,
+      "fractureGroupNaming": "Use stable semantic names such as body-shell, left-hinge, glass-panel, branch-segment.",
+      "debrisStrategy": "Prefer detachable component groups and a small number of procedural fragments over random mesh explosion."
+    }
+  },
+  "assumptions": [
+    "Color input accepts unrestricted hexadecimal RGB. Base hue follows the selected color; highlights and shadows use lighter/darker values.",
+    "The rear-biased procedural model does not expose scalp, face or actual dye chemistry."
+  ],
+  "coordinateFrame": {
+    "front": "camera-facing rear of hairstyle",
+    "up": "positive Y",
+    "scaleReference": "hair mass about 2.4 units high and 1.5 units wide"
+  },
+  "silhouette": {
+    "boundingShape": "elongated oval crown tapering to broad shoulder-width mass with irregular curled lower edge",
+    "aspectRatios": [
+      0.72,
+      2.2,
+      0.55
+    ],
+    "symmetry": "near-bilateral in mass; asymmetric individual curls",
+    "dominantCurves": [
+      "crown oval",
+      "left descending S-wave",
+      "right descending S-wave",
+      "alternating lower curl arcs"
+    ],
+    "negativeSpaces": [
+      "narrow shadow channels between locks"
+    ],
+    "landmarks": [
+      "crown top",
+      "central part",
+      "shoulder-level widest section",
+      "mid-back curl tips"
+    ]
+  },
+  "viewEvidence": [
+    {
+      "id": "full-object",
+      "view": "primary",
+      "imageRegion": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1.0,
+        "height": 1.0,
+        "units": "normalized"
+      },
+      "observations": [],
+      "confidence": 0.5
+    }
+  ],
+  "componentTree": [
+    {
+      "id": "root",
+      "name": "Base hairstyle volume",
+      "level": "macro",
+      "role": "body",
+      "importance": 0.95,
+      "confidence": 0.8,
+      "primitive": "ellipsoid",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "smooth oval back hair volume beneath locks",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals"
+      },
+      "parent": null,
+      "attachment": null,
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0,
+          0.25,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.5,
+          2.1,
+          0.62
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "shadow",
+      "materialLayers": [
+        "shadow"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(118,80,47,1.0)",
+        "secondaryAlbedo": "rgba(89,60,41,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(89,60,41,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(118,80,47,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "crown",
+      "name": "Rounded crown",
+      "level": "macro",
+      "role": "appendage",
+      "importance": 0.95,
+      "confidence": 0.8,
+      "primitive": "ellipsoid",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "rounded crown cap with subtle parting flow",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals"
+      },
+      "parent": "root",
+      "attachment": {
+        "parentId": "root",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0,
+          0.85,
+          0.05
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.35,
+          0.88,
+          0.68
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "base",
+      "materialLayers": [
+        "base"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "crown-volume",
+          "description": "Rounded crown mass with fine strands flowing down and outward.",
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        },
+        {
+          "id": "parting-flow",
+          "description": "Subtle crown part with primarily vertical downward flow.",
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(201,154,88,1.0)",
+        "secondaryAlbedo": "rgba(230,193,132,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(230,193,132,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(201,154,88,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "back-curtain",
+      "name": "Central rear curtain",
+      "level": "meso",
+      "role": "appendage",
+      "importance": 0.7,
+      "confidence": 0.8,
+      "primitive": "ellipsoid",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "tapered layered rear mass",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals"
+      },
+      "parent": "root",
+      "attachment": {
+        "parentId": "root",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0,
+          -0.28,
+          -0.02
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.25,
+          1.45,
+          0.58
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "shadow",
+      "materialLayers": [
+        "shadow"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "rear-curtain",
+          "description": "Dark layered undersection beneath the highlighted locks.",
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(118,80,47,1.0)",
+        "secondaryAlbedo": "rgba(89,60,41,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(89,60,41,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(118,80,47,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "left-locks",
+      "name": "Left layered wave locks",
+      "level": "meso",
+      "role": "appendage",
+      "importance": 0.7,
+      "confidence": 0.8,
+      "primitive": "tube",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "smooth organic tapered hair lock",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals",
+        "tubePath": {
+          "points": [
+            [
+              -0.3,
+              0.9,
+              0
+            ],
+            [
+              -0.78,
+              0.45,
+              0.04
+            ],
+            [
+              -0.72,
+              -0.1,
+              0.08
+            ],
+            [
+              -0.92,
+              -0.55,
+              0
+            ],
+            [
+              -0.54,
+              -1.05,
+              0.03
+            ]
+          ],
+          "radius": 0.16,
+          "radialSegments": 8,
+          "closed": false
+        }
+      },
+      "parent": "back-curtain",
+      "attachment": {
+        "parentId": "back-curtain",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          -0.18,
+          0.18,
+          0.28
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "base",
+      "materialLayers": [
+        "base"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "side-waves",
+          "description": "Side locks swell outward at shoulder height and turn through broad S-shaped bends.",
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(201,154,88,1.0)",
+        "secondaryAlbedo": "rgba(230,193,132,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(230,193,132,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(201,154,88,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "right-locks",
+      "name": "Right layered wave locks",
+      "level": "meso",
+      "role": "appendage",
+      "importance": 0.7,
+      "confidence": 0.8,
+      "primitive": "tube",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "smooth organic tapered hair lock",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals",
+        "tubePath": {
+          "points": [
+            [
+              0.3,
+              0.9,
+              0
+            ],
+            [
+              0.78,
+              0.45,
+              0.04
+            ],
+            [
+              0.72,
+              -0.1,
+              0.08
+            ],
+            [
+              0.92,
+              -0.55,
+              0
+            ],
+            [
+              0.54,
+              -1.05,
+              0.03
+            ]
+          ],
+          "radius": 0.16,
+          "radialSegments": 8,
+          "closed": false
+        }
+      },
+      "parent": "back-curtain",
+      "attachment": {
+        "parentId": "back-curtain",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0.18,
+          0.18,
+          0.28
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "base",
+      "materialLayers": [
+        "base"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(201,154,88,1.0)",
+        "secondaryAlbedo": "rgba(230,193,132,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(230,193,132,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(201,154,88,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "lower-curls",
+      "name": "Lower curled ends",
+      "level": "meso",
+      "role": "appendage",
+      "importance": 0.7,
+      "confidence": 0.8,
+      "primitive": "tube",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "smooth organic tapered hair lock",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals",
+        "tubePath": {
+          "points": [
+            [
+              -0.5,
+              0.1,
+              0
+            ],
+            [
+              -0.85,
+              -0.25,
+              0.03
+            ],
+            [
+              -0.45,
+              -0.62,
+              0.08
+            ],
+            [
+              0.08,
+              -0.55,
+              0.05
+            ],
+            [
+              0.52,
+              -0.95,
+              0
+            ],
+            [
+              0.25,
+              -1.3,
+              0.02
+            ]
+          ],
+          "radius": 0.13,
+          "radialSegments": 8,
+          "closed": false
+        }
+      },
+      "parent": "back-curtain",
+      "attachment": {
+        "parentId": "back-curtain",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0,
+          0.05,
+          0.34
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "highlight",
+      "materialLayers": [
+        "highlight"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "lower-curls",
+          "description": "Lower ends form overlapping tapered waves with alternating bends.",
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(229,192,120,1.0)",
+        "secondaryAlbedo": "rgba(243,216,158,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(243,216,158,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(229,192,120,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "highlight-1",
+      "name": "Fine highlight lock 1",
+      "level": "micro",
+      "role": "appendage",
+      "importance": 0.7,
+      "confidence": 0.8,
+      "primitive": "tube",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "smooth organic tapered hair lock",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals",
+        "tubePath": {
+          "points": [
+            [
+              -0.48,
+              0.72,
+              0
+            ],
+            [
+              -0.624,
+              0.32,
+              0.03
+            ],
+            [
+              -0.6719999999999999,
+              -0.12,
+              0.06
+            ],
+            [
+              -0.528,
+              -0.55,
+              0.04
+            ],
+            [
+              -0.432,
+              -0.9,
+              0
+            ]
+          ],
+          "radius": 0.035,
+          "radialSegments": 8,
+          "closed": false
+        }
+      },
+      "parent": "crown",
+      "attachment": {
+        "parentId": "crown",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0,
+          0.0,
+          0.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "highlight",
+      "materialLayers": [
+        "highlight"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "strand-highlights",
+          "description": "Thin bright strands trace upper surfaces and preserve the light/dark rhythm.",
+          "evidenceRef": "full-object",
+          "confidence": 0.8
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(229,192,120,1.0)",
+        "secondaryAlbedo": "rgba(243,216,158,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(243,216,158,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(229,192,120,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "highlight-2",
+      "name": "Fine highlight lock 2",
+      "level": "micro",
+      "role": "appendage",
+      "importance": 0.7,
+      "confidence": 0.8,
+      "primitive": "tube",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "smooth organic tapered hair lock",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals",
+        "tubePath": {
+          "points": [
+            [
+              -0.25,
+              0.72,
+              0
+            ],
+            [
+              -0.325,
+              0.32,
+              0.03
+            ],
+            [
+              -0.35,
+              -0.12,
+              0.06
+            ],
+            [
+              -0.275,
+              -0.55,
+              0.04
+            ],
+            [
+              -0.225,
+              -0.9,
+              0
+            ]
+          ],
+          "radius": 0.035,
+          "radialSegments": 8,
+          "closed": false
+        }
+      },
+      "parent": "crown",
+      "attachment": {
+        "parentId": "crown",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0,
+          0.08,
+          0.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "highlight",
+      "materialLayers": [
+        "highlight"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(229,192,120,1.0)",
+        "secondaryAlbedo": "rgba(243,216,158,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(243,216,158,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(229,192,120,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "highlight-3",
+      "name": "Fine highlight lock 3",
+      "level": "micro",
+      "role": "appendage",
+      "importance": 0.7,
+      "confidence": 0.8,
+      "primitive": "tube",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "smooth organic tapered hair lock",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals",
+        "tubePath": {
+          "points": [
+            [
+              0.0,
+              0.72,
+              0
+            ],
+            [
+              0.0,
+              0.32,
+              0.03
+            ],
+            [
+              0.0,
+              -0.12,
+              0.06
+            ],
+            [
+              0.0,
+              -0.55,
+              0.04
+            ],
+            [
+              0.0,
+              -0.9,
+              0
+            ]
+          ],
+          "radius": 0.035,
+          "radialSegments": 8,
+          "closed": false
+        }
+      },
+      "parent": "crown",
+      "attachment": {
+        "parentId": "crown",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0,
+          0.0,
+          0.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "highlight",
+      "materialLayers": [
+        "highlight"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(229,192,120,1.0)",
+        "secondaryAlbedo": "rgba(243,216,158,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(243,216,158,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(229,192,120,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "highlight-4",
+      "name": "Fine highlight lock 4",
+      "level": "micro",
+      "role": "appendage",
+      "importance": 0.7,
+      "confidence": 0.8,
+      "primitive": "tube",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "smooth organic tapered hair lock",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals",
+        "tubePath": {
+          "points": [
+            [
+              0.22,
+              0.72,
+              0
+            ],
+            [
+              0.28600000000000003,
+              0.32,
+              0.03
+            ],
+            [
+              0.308,
+              -0.12,
+              0.06
+            ],
+            [
+              0.24200000000000002,
+              -0.55,
+              0.04
+            ],
+            [
+              0.198,
+              -0.9,
+              0
+            ]
+          ],
+          "radius": 0.035,
+          "radialSegments": 8,
+          "closed": false
+        }
+      },
+      "parent": "crown",
+      "attachment": {
+        "parentId": "crown",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0,
+          0.08,
+          0.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "highlight",
+      "materialLayers": [
+        "highlight"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(229,192,120,1.0)",
+        "secondaryAlbedo": "rgba(243,216,158,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(243,216,158,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(229,192,120,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    },
+    {
+      "id": "highlight-5",
+      "name": "Fine highlight lock 5",
+      "level": "micro",
+      "role": "appendage",
+      "importance": 0.7,
+      "confidence": 0.8,
+      "primitive": "tube",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Placeholder root blockout; reclassify per Workstream A's decision tree (grimoire/intake/surface_topology.md) once real geometry is authored.",
+      "geometryDescriptor": {
+        "topologyIntent": "smooth organic tapered hair lock",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "smooth vertex normals",
+        "tubePath": {
+          "points": [
+            [
+              0.45,
+              0.72,
+              0
+            ],
+            [
+              0.5850000000000001,
+              0.32,
+              0.03
+            ],
+            [
+              0.63,
+              -0.12,
+              0.06
+            ],
+            [
+              0.49500000000000005,
+              -0.55,
+              0.04
+            ],
+            [
+              0.405,
+              -0.9,
+              0
+            ]
+          ],
+          "radius": 0.035,
+          "radialSegments": 8,
+          "closed": false
+        }
+      },
+      "parent": "crown",
+      "attachment": {
+        "parentId": "crown",
+        "parentSocket": "hair-volume",
+        "localStart": [
+          0,
+          0.45,
+          0
+        ],
+        "localEnd": [
+          0,
+          -0.45,
+          0
+        ],
+        "contactType": "overlap",
+        "embedDepth": 0.08,
+        "overlap": 0.12,
+        "gapTolerance": 0.03,
+        "evidenceRefs": [
+          "full-object"
+        ]
+      },
+      "dimensions": {
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "units": "relative",
+        "confidence": 0.8
+      },
+      "transform": {
+        "position": [
+          0,
+          0.0,
+          0.4
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.5
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "isTrigger": false,
+          "notes": "Replace with sphere/capsule/compound proxy when the object shape demands it."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "root",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "base"
+        }
+      },
+      "material": "highlight",
+      "materialLayers": [
+        "highlight"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [],
+      "surfaceDetail": {
+        "macroRoughness": 0.18,
+        "microRoughness": 0.07,
+        "bumpAmplitude": 0.018,
+        "normalPattern": "longitudinal fiber ridges",
+        "displacementPattern": "none",
+        "occlusionPattern": "dark narrow grooves between overlapping locks",
+        "edgeWearPattern": "none",
+        "notes": "Procedural lock grooves keep shape readable under color changes."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "form",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(229,192,120,1.0)",
+        "secondaryAlbedo": "rgba(243,216,158,1.0)",
+        "materialClass": "unknown",
+        "materialClassConfidence": 0.75,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0,
+              "color": "rgba(243,216,158,1.0)"
+            },
+            {
+              "position": 1,
+              "color": "rgba(229,192,120,1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "notes": "Arbitrary user color replaces hue in the browser while this material group keeps its relative luminance."
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "base",
+      "name": "Warm blonde base",
+      "type": "standard",
+      "shaderModel": "MeshStandardMaterial / PBR approximation",
+      "baseColor": "#C99A58",
+      "color": "#C99A58",
+      "albedo": {
+        "dominant": "#936F4A",
+        "secondary": [
+          "#B89369",
+          "#6B4C2E",
+          "#DBBA8F"
+        ],
+        "samplingNotes": "Reference-derived from foreground pixels; de-lit to reduce baked shadows/highlights.",
+        "map": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_albedo.png",
+          "url": "base_albedo.png",
+          "channel": "albedo",
+          "source": "reference-pixel-extraction"
+        }
+      },
+      "colorVariation": {
+        "palette": [
+          "#936F4A",
+          "#B89369",
+          "#6B4C2E",
+          "#DBBA8F",
+          "#392412"
+        ],
+        "pattern": "reference-derived pixel palette",
+        "amplitude": 0.267,
+        "heightCorrelation": 0.42
+      },
+      "textureResolution": 1024,
+      "textureProjection": {
+        "mode": "uv",
+        "repeat": [
+          2.0,
+          2.0
+        ],
+        "anisotropy": 8,
+        "texelDensityIntent": "Preserve stable world/object-scale detail; do not stretch micro detail with component scale."
+      },
+      "surfaceFrequencyBands": [
+        {
+          "id": "macro",
+          "frequency": 2.0,
+          "amplitude": 0.502,
+          "role": "reference-derived broad albedo and height breakup"
+        },
+        {
+          "id": "meso",
+          "frequency": 14.0,
+          "amplitude": 0.35,
+          "role": "reference-derived cracks, ridges, pores, grain, or leaf clusters"
+        },
+        {
+          "id": "micro",
+          "frequency": 72.0,
+          "amplitude": 0.14,
+          "role": "reference-derived micro highlight breakup under grazing light"
+        }
+      ],
+      "roughness": {
+        "base": 0.758,
+        "variation": 0.142,
+        "map": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_roughness.png",
+          "url": "base_roughness.png",
+          "channel": "roughness",
+          "source": "reference-pixel-extraction"
+        },
+        "localResponse": "reference-derived roughness estimate; cavities and textured zones trend rougher, bright highlights trend smoother"
+      },
+      "metalness": {
+        "base": 0.0,
+        "variation": 0.0
+      },
+      "normal": {
+        "pattern": "reference-derived height-gradient normal map",
+        "strength": 0.243,
+        "map": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_normal.png",
+          "url": "base_normal.png",
+          "channel": "normal",
+          "source": "reference-pixel-extraction"
+        },
+        "heightSource": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_height.png",
+          "url": "base_height.png",
+          "channel": "height",
+          "source": "reference-pixel-extraction"
+        },
+        "space": "tangent"
+      },
+      "bump": {
+        "pattern": "reference-derived height field",
+        "amplitude": 0.033,
+        "map": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_height.png",
+          "url": "base_height.png",
+          "channel": "height",
+          "source": "reference-pixel-extraction"
+        }
+      },
+      "displacement": {
+        "pattern": "none",
+        "amplitude": 0,
+        "scale": 1,
+        "silhouetteAffects": false
+      },
+      "ambientOcclusion": {
+        "cavityStrength": 0.38,
+        "contactShadowBias": 0.35,
+        "map": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_ao.png",
+          "url": "base_ao.png",
+          "channel": "ao",
+          "source": "reference-pixel-extraction"
+        },
+        "notes": "Reference-derived cavity estimate from local height minima; verify against grazing-light screenshot."
+      },
+      "wear": {
+        "edgeWear": 0.0,
+        "scratches": [],
+        "chips": []
+      },
+      "dirt": {
+        "amount": 0.0,
+        "cavityBias": 0.0,
+        "color": "#2F2A22"
+      },
+      "localOverrides": [
+        {
+          "id": "base-strand-variation",
+          "description": "Starting blonde tint; runtime updates harmonize this group.",
+          "evidenceRefs": [
+            "full-object"
+          ],
+          "colorMultiplier": "preserve-luminance"
+        },
+        {
+          "id": "reference-pbr-pixel-evidence",
+          "type": "material-map-evidence",
+          "evidenceRefs": [
+            "full-object"
+          ],
+          "channels": [
+            "albedo",
+            "roughness",
+            "height",
+            "normal",
+            "ambient-occlusion"
+          ],
+          "notes": "Use generated maps as material evidence, then refine after browser screenshot comparison."
+        }
+      ],
+      "shaderNotes": [
+        "Prefer MeshPhysicalMaterial when clearcoat, sheen, transmission, or thin-surface response is observed; otherwise use MeshStandardMaterial-compatible PBR channels.",
+        "Generate albedo, roughness, height/normal, and AO independently; never alias albedo into roughness.",
+        "Use normal/bump/displacement only when they map to observed surface relief.",
+        "Use displacement geometry when the observed relief changes the close-up silhouette; texture-only relief is insufficient there.",
+        "Reference-derived maps are estimates from image pixels; verify with neutral, grazing, and reference-matched renders.",
+        "Do not treat baked image shadows as final albedo; rerun extraction with a tighter material crop if highlights/shadows pollute the maps."
+      ],
+      "notes": "Starting blonde tint; runtime updates harmonize this group.",
+      "referencePbr": {
+        "version": "1.0",
+        "sourceImage": "/Users/tanoange/Desktop/WebSite/.img2threejs/detail-inventory/zone-r1c1.png",
+        "extractor": "stage1_intake/extract_pbr_evidence.py",
+        "method": "single-image pixel evidence with de-lighting estimate; not photogrammetry",
+        "usable": true,
+        "verdict": "pass",
+        "confidence": 0.829,
+        "estimatedFidelity": 0.829,
+        "targetThreshold": 0.7,
+        "hardLimit": "A single image cannot uniquely recover true albedo/roughness/normal/AO; maps are reference-derived estimates.",
+        "maps": {
+          "albedo": {
+            "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_albedo.png",
+            "url": "base_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_roughness.png",
+            "url": "base_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_height.png",
+            "url": "base_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_normal.png",
+            "url": "base_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_ao.png",
+            "url": "base_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 360,
+          "sourceHeight": 450,
+          "mapSize": 1024,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 450
+          },
+          "mask": {
+            "backgroundColor": "#BF9360",
+            "backgroundNoise": 85.399,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 1.0
+          },
+          "mapStats": {
+            "valueRange": 0.6354,
+            "heightP90Gradient": 0.07429,
+            "roughnessBase": 0.758,
+            "roughnessVariation": 0.142,
+            "normalStrength": 0.243,
+            "blurRadius": 21
+          },
+          "palette": [
+            "#936F4A",
+            "#B89369",
+            "#6B4C2E",
+            "#DBBA8F",
+            "#392412"
+          ]
+        },
+        "warnings": [
+          "image is not clearly isolated from background; using most pixels as material evidence",
+          "object/background separation is weak",
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ]
+      }
+    },
+    {
+      "id": "highlight",
+      "name": "Light-catching strands",
+      "type": "standard",
+      "shaderModel": "MeshStandardMaterial / PBR approximation",
+      "baseColor": "#E5C078",
+      "color": "#E5C078",
+      "albedo": {
+        "dominant": "#E5C078",
+        "secondary": [
+          "#F3D89E",
+          "#C58A42"
+        ],
+        "samplingNotes": "Illustrative starting palette; user may choose any RGB hue at runtime."
+      },
+      "colorVariation": {
+        "palette": [
+          "#E5C078",
+          "#F3D89E",
+          "#C58A42"
+        ],
+        "pattern": "longitudinal-strands",
+        "amplitude": 0.24,
+        "heightCorrelation": 0.4
+      },
+      "textureResolution": 1024,
+      "textureProjection": {
+        "mode": "uv",
+        "repeat": [
+          2.0,
+          2.0
+        ],
+        "anisotropy": 8,
+        "texelDensityIntent": "Preserve stable world/object-scale detail; do not stretch micro detail with component scale."
+      },
+      "surfaceFrequencyBands": [
+        {
+          "id": "macro",
+          "frequency": 2.0,
+          "amplitude": 0.42,
+          "role": "broad color and height breakup"
+        },
+        {
+          "id": "meso",
+          "frequency": 12.0,
+          "amplitude": 0.22,
+          "role": "ridges, pores, grain, dents, or equivalent visible relief"
+        },
+        {
+          "id": "micro",
+          "frequency": 56.0,
+          "amplitude": 0.08,
+          "role": "highlight breakup visible under grazing light"
+        }
+      ],
+      "roughness": {
+        "base": 0.32,
+        "variation": 0.14,
+        "map": "procedural strand breakup",
+        "localResponse": "lower on narrow highlights, higher within grooves"
+      },
+      "metalness": {
+        "base": 0.0,
+        "variation": 0.0
+      },
+      "normal": {
+        "pattern": "longitudinal strand ridges",
+        "strength": 0.22,
+        "scale": 28,
+        "space": "tangent"
+      },
+      "bump": {
+        "pattern": "fine longitudinal fiber ridges",
+        "amplitude": 0.018,
+        "scale": 40
+      },
+      "displacement": {
+        "pattern": "none",
+        "amplitude": 0,
+        "scale": 1,
+        "silhouetteAffects": false
+      },
+      "ambientOcclusion": {
+        "cavityStrength": 0.25,
+        "contactShadowBias": 0.35,
+        "notes": "Darken creases, seams, intersections, and recessed local features."
+      },
+      "wear": {
+        "edgeWear": 0.0,
+        "scratches": [],
+        "chips": []
+      },
+      "dirt": {
+        "amount": 0.0,
+        "cavityBias": 0.0,
+        "color": "#2F2A22"
+      },
+      "localOverrides": [
+        {
+          "id": "highlight-strand-variation",
+          "description": "Light strands retain their highlight role under hue changes.",
+          "evidenceRefs": [
+            "full-object"
+          ],
+          "colorMultiplier": "preserve-luminance"
+        }
+      ],
+      "shaderNotes": [
+        "Prefer MeshPhysicalMaterial when clearcoat, sheen, transmission, or thin-surface response is observed; otherwise use MeshStandardMaterial-compatible PBR channels.",
+        "Generate albedo, roughness, height/normal, and AO independently; never alias albedo into roughness.",
+        "Use normal/bump/displacement only when they map to observed surface relief.",
+        "Use displacement geometry when the observed relief changes the close-up silhouette; texture-only relief is insufficient there."
+      ],
+      "notes": "Light strands retain their highlight role under hue changes."
+    },
+    {
+      "id": "shadow",
+      "name": "Deep underlayer",
+      "type": "standard",
+      "shaderModel": "MeshStandardMaterial / PBR approximation",
+      "baseColor": "#76502F",
+      "color": "#76502F",
+      "albedo": {
+        "dominant": "#76502F",
+        "secondary": [
+          "#593C29",
+          "#9A6838"
+        ],
+        "samplingNotes": "Illustrative starting palette; user may choose any RGB hue at runtime."
+      },
+      "colorVariation": {
+        "palette": [
+          "#76502F",
+          "#593C29",
+          "#9A6838"
+        ],
+        "pattern": "longitudinal-strands",
+        "amplitude": 0.24,
+        "heightCorrelation": 0.4
+      },
+      "textureResolution": 1024,
+      "textureProjection": {
+        "mode": "uv",
+        "repeat": [
+          2.0,
+          2.0
+        ],
+        "anisotropy": 8,
+        "texelDensityIntent": "Preserve stable world/object-scale detail; do not stretch micro detail with component scale."
+      },
+      "surfaceFrequencyBands": [
+        {
+          "id": "macro",
+          "frequency": 2.0,
+          "amplitude": 0.42,
+          "role": "broad color and height breakup"
+        },
+        {
+          "id": "meso",
+          "frequency": 12.0,
+          "amplitude": 0.22,
+          "role": "ridges, pores, grain, dents, or equivalent visible relief"
+        },
+        {
+          "id": "micro",
+          "frequency": 56.0,
+          "amplitude": 0.08,
+          "role": "highlight breakup visible under grazing light"
+        }
+      ],
+      "roughness": {
+        "base": 0.55,
+        "variation": 0.14,
+        "map": "procedural strand breakup",
+        "localResponse": "lower on narrow highlights, higher within grooves"
+      },
+      "metalness": {
+        "base": 0.0,
+        "variation": 0.0
+      },
+      "normal": {
+        "pattern": "longitudinal strand ridges",
+        "strength": 0.22,
+        "scale": 28,
+        "space": "tangent"
+      },
+      "bump": {
+        "pattern": "fine longitudinal fiber ridges",
+        "amplitude": 0.018,
+        "scale": 40
+      },
+      "displacement": {
+        "pattern": "none",
+        "amplitude": 0,
+        "scale": 1,
+        "silhouetteAffects": false
+      },
+      "ambientOcclusion": {
+        "cavityStrength": 0.25,
+        "contactShadowBias": 0.35,
+        "notes": "Darken creases, seams, intersections, and recessed local features."
+      },
+      "wear": {
+        "edgeWear": 0.0,
+        "scratches": [],
+        "chips": []
+      },
+      "dirt": {
+        "amount": 0.0,
+        "cavityBias": 0.0,
+        "color": "#2F2A22"
+      },
+      "localOverrides": [
+        {
+          "id": "shadow-strand-variation",
+          "description": "Dark underlayers preserve depth under hue changes.",
+          "evidenceRefs": [
+            "full-object"
+          ],
+          "colorMultiplier": "preserve-luminance"
+        }
+      ],
+      "shaderNotes": [
+        "Prefer MeshPhysicalMaterial when clearcoat, sheen, transmission, or thin-surface response is observed; otherwise use MeshStandardMaterial-compatible PBR channels.",
+        "Generate albedo, roughness, height/normal, and AO independently; never alias albedo into roughness.",
+        "Use normal/bump/displacement only when they map to observed surface relief.",
+        "Use displacement geometry when the observed relief changes the close-up silhouette; texture-only relief is insufficient there."
+      ],
+      "notes": "Dark underlayers preserve depth under hue changes."
+    }
+  ],
+  "repetitionSystems": [
+    {
+      "id": "flowing-locks",
+      "name": "Flowing lock groups",
+      "componentRefs": [
+        "left-locks",
+        "right-locks",
+        "lower-curls",
+        "highlight-1",
+        "highlight-2",
+        "highlight-3",
+        "highlight-4",
+        "highlight-5"
+      ],
+      "generation": "Grouped Catmull-Rom tube paths following crown-to-tip flow.",
+      "distribution": "Near-symmetric central rear curtain with subtle left/right variation.",
+      "variation": [
+        "curve phase",
+        "width taper",
+        "highlight placement"
+      ],
+      "evidenceRefs": [
+        "full-object"
+      ]
+    }
+  ],
+  "buildPasses": [
+    {
+      "id": "blockout",
+      "goal": "Match macro silhouette and proportions.",
+      "componentRefs": [
+        "root",
+        "crown",
+        "back-curtain",
+        "left-locks",
+        "right-locks",
+        "lower-curls",
+        "highlight-1",
+        "highlight-2",
+        "highlight-3",
+        "highlight-4",
+        "highlight-5"
+      ],
+      "acceptance": [
+        "Silhouette reads correctly without materials.",
+        "Quality contract has named all required macro feature groups before code generation.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "structural-pass",
+      "goal": "Build the component hierarchy implied by the pre-spec complexity assessment.",
+      "componentRefs": [
+        "root",
+        "crown",
+        "back-curtain",
+        "left-locks",
+        "right-locks",
+        "lower-curls",
+        "highlight-1",
+        "highlight-2",
+        "highlight-3",
+        "highlight-4",
+        "highlight-5"
+      ],
+      "acceptance": [
+        "Macro, meso, and repeated structures meet qualityContract.minimumSpecDepth.",
+        "Parent-child relations, joints, seams, sockets, and contact points are explicit.",
+        "Every attached child appendage/connector has parentSocket, localStart/localEnd, contactType, embedDepth or overlap, and gapTolerance.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "form-refinement",
+      "goal": "Refine shape, deformation, bevels, tapers, curves, asymmetry, and visible local geometry.",
+      "componentRefs": [
+        "root",
+        "crown",
+        "back-curtain",
+        "left-locks",
+        "right-locks",
+        "lower-curls",
+        "highlight-1",
+        "highlight-2",
+        "highlight-3",
+        "highlight-4",
+        "highlight-5"
+      ],
+      "acceptance": [
+        "Important visible forms are represented in component geometryDescriptor, deformations, localFeatures, or repetitionSystems.",
+        "Endpoint-based child parts are rooted at their attachment sockets and do not visibly float away from parents.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "material-pass",
+      "goal": "Match material color, roughness, bump, and local variation.",
+      "componentRefs": [
+        "root",
+        "crown",
+        "back-curtain",
+        "left-locks",
+        "right-locks",
+        "lower-curls",
+        "highlight-1",
+        "highlight-2",
+        "highlight-3",
+        "highlight-4",
+        "highlight-5"
+      ],
+      "acceptance": [
+        "Reference-derived albedo palette records dominant, secondary, and accent colors per visible material.",
+        "Each important material defines roughness variation and at least one normal/bump/displacement response.",
+        "Local material overrides, dirt/wear/stains/moss/chips/scratches or equivalent masks are tied to evidenceRefs.",
+        "Thin, transparent, reflective, wet, or fibrous materials document alpha/transmission/clearcoat/metalness/fiber response when relevant.",
+        "Generated preview uses procedural albedo/roughness/bump texture or vertex color variation instead of one flat color.",
+        "Generated preview uses independent PBR maps at 1024px or higher for the quality-first tier.",
+        "If source pixels are available, referencePbr extraction passed at confidence >= 0.7 or the pass is stopped/requesting better references.",
+        "Macro, meso, and micro surface frequency bands are visible at the intended review distance without obvious tiling.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "surface-pass",
+      "goal": "Add procedural surface locality such as normal/bump/displacement, AO, dirt, stains, chips, grain, moss, scratches, and wear.",
+      "componentRefs": [
+        "root",
+        "crown",
+        "back-curtain",
+        "left-locks",
+        "right-locks",
+        "lower-curls",
+        "highlight-1",
+        "highlight-2",
+        "highlight-3",
+        "highlight-4",
+        "highlight-5"
+      ],
+      "acceptance": [
+        "Every required material feature group has local overrides or surfaceDetail tied to evidenceRefs.",
+        "A grazing-angle close-up proves that normal/height detail breaks highlights naturally and does not read as smooth plastic.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "lighting-pass",
+      "goal": "Make material and form readable under neutral turntable lighting plus optional reference lighting.",
+      "componentRefs": [
+        "root",
+        "crown",
+        "back-curtain",
+        "left-locks",
+        "right-locks",
+        "lower-curls",
+        "highlight-1",
+        "highlight-2",
+        "highlight-3",
+        "highlight-4",
+        "highlight-5"
+      ],
+      "acceptance": [
+        "lightingFromPhoto identifies key light direction/color/intensity, fill light, rim or environment light, and ambient color.",
+        "Exposure, tone mapping, background color/gradient, shadow softness, and contact shadow behavior are specified.",
+        "Lighting does not hide geometry/material gaps and screenshots can be compared fairly to the reference.",
+        "Neutral, grazing, and reference-matched lighting checks distinguish material errors from lighting errors.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "interaction-pass",
+      "goal": "Make the model ready for future animation, transformation, physics, or destruction.",
+      "componentRefs": [
+        "root",
+        "crown",
+        "back-curtain",
+        "left-locks",
+        "right-locks",
+        "lower-curls",
+        "highlight-1",
+        "highlight-2",
+        "highlight-3",
+        "highlight-4",
+        "highlight-5"
+      ],
+      "acceptance": [
+        "Macro and movable meso components have stable pivot nodes.",
+        "Sockets, collider proxies, and destruction metadata are present for future runtime actions.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "optimization-pass",
+      "goal": "Protect runtime performance after visual fidelity is accepted.",
+      "componentRefs": [
+        "root",
+        "crown",
+        "back-curtain",
+        "left-locks",
+        "right-locks",
+        "lower-curls",
+        "highlight-1",
+        "highlight-2",
+        "highlight-3",
+        "highlight-4",
+        "highlight-5"
+      ],
+      "acceptance": [
+        "Triangle count, draw calls, instancing, LOD strategy, and FPS target are documented or verified.",
+        "Repeated detail is instanced or simplified where possible without breaking silhouette/material believability."
+      ]
+    }
+  ],
+  "visualEvidence": [],
+  "reviewHistory": [],
+  "lodPlan": [
+    {
+      "tier": "near",
+      "distance": 0,
+      "strategy": "full component tree and material layers"
+    },
+    {
+      "tier": "far",
+      "distance": 30,
+      "strategy": "merge static components and reduce local feature geometry"
+    }
+  ],
+  "performanceBudget": {
+    "qualityPriority": "balanced",
+    "targetTriangles": 35000,
+    "maxDrawCalls": 40,
+    "textureSize": 0,
+    "fpsTarget": 45,
+    "optimizationPolicy": "Grouped smooth tubes and ellipsoid masses; avoid strand-per-hair geometry."
+  },
+  "lightingFromPhoto": [
+    "neutral studio key light from upper-left; soft fill; exposure balanced; tone mapping ACES filmic",
+    "broad rim light from behind to separate outer curls from background",
+    "soft contact shadow between overlapping locks; ambient occlusion in narrow strand grooves"
+  ],
+  "proceduralStrategy": [
+    "Block out macro silhouette first.",
+    "Add component hierarchy and joints.",
+    "Create stable pivot groups, sockets, collider proxies, and destruction metadata before visual polish.",
+    "Refine forms with bevels, tapers, bends, and procedural noise.",
+    "Run reference PBR extraction for important source-image materials and stop when confidence is below the target threshold.",
+    "Add material variation before adding expensive micro-geometry."
+  ],
+  "animationAnchors": [
+    "root pivot node supports whole-object translation, rotation, scale, and visibility changes",
+    "component pivot groups support later local transforms without rebuilding geometry"
+  ],
+  "destructionAnchors": [
+    "actionProfile.destruction.fractureGroup marks detachable or breakable component sets",
+    "component seams and sockets define plausible break points instead of random explosions"
+  ],
+  "risks": [],
+  "localSpecSearch": {
+    "collection": "core_3d",
+    "query": "Stylized long wavy hairstyle long wavy hair volume curled locks custom material color parameter",
+    "index": {
+      "status": "hit",
+      "reason": "current",
+      "fingerprint": "62f2831e1d52eeb6dbb94a87c44fa25b1f4926626a7b1f8c2bcadc63e04e9471"
+    },
+    "matches": [
+      {
+        "record_id": "core.pbr-wearness-alpha-mask",
+        "file_path": "docs/raw/img2threejs-skill-dataset.json",
+        "heading": null,
+        "key_path": "categories.material_pbr[9]",
+        "score": 8.700245274703,
+        "snippets": [
+          "CS2-specific per-pixel durability control embedded in the alpha channel of the Base Color texture, independent of visible transparency. C\u01a1 ch\u1ebf \u0111i\u1ec1u khi\u1ec3n \u0111\u1ed9 b\u1ec1n theo t\u1eebng pixel \u0111\u1eb7c th\u00f9 c\u1ee7a CS2, nh\u00fang trong k\u00eanh alpha c\u1ee7a texture Base Color, \u0111\u1ed9c ..."
+        ],
+        "source_refs": [
+          {
+            "path": "docs/raw/img2threejs-skill-dataset.json",
+            "heading": null,
+            "key_path": "categories.material_pbr[9]"
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "docs/raw/img2threejs-skill-dataset.json",
+            "note": "img2threejs NotebookLM research distillation"
+          }
+        ]
+      },
+      {
+        "record_id": "core.pbr-hand-painted-vs-pbr-texture",
+        "file_path": "docs/raw/img2threejs-skill-dataset.json",
+        "heading": null,
+        "key_path": "categories.material_pbr[12]",
+        "score": 6.211316252367,
+        "snippets": [
+          "Distinguishes textures with lighting baked directly into color (static, stylized) from textures that respond dynamically to scene lighting via separate PBR channels. Ph\u00e2n bi\u1ec7t k\u1ebft c\u1ea5u c\u00f3 \u00e1nh s\u00e1ng \u0111\u01b0\u1ee3c n\u01b0\u1edbng tr\u1ef1c ti\u1ebfp v\u00e0o m\u00e0u (t\u0129nh, c\u00e1ch \u0111i\u1ec7u) ..."
+        ],
+        "source_refs": [
+          {
+            "path": "docs/raw/img2threejs-skill-dataset.json",
+            "heading": null,
+            "key_path": "categories.material_pbr[12]"
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "docs/raw/img2threejs-skill-dataset.json",
+            "note": "img2threejs NotebookLM research distillation"
+          }
+        ]
+      },
+      {
+        "record_id": "core.pbr-opacity-alpha",
+        "file_path": "docs/raw/img2threejs-skill-dataset.json",
+        "heading": null,
+        "key_path": "categories.material_pbr[8]",
+        "score": 6.062974768727,
+        "snippets": [
+          "Controls material transparency and blend mode; in CS2 workflows the alpha channel of Base Color is repurposed as a non-transparency data channel. Ki\u1ec3m so\u00e1t \u0111\u1ed9 trong su\u1ed1t v\u00e0 ch\u1ebf \u0111\u1ed9 blend c\u1ee7a v\u1eadt li\u1ec7u; trong quy tr\u00ecnh CS2, k\u00eanh alpha c\u1ee7a Base ..."
+        ],
+        "source_refs": [
+          {
+            "path": "docs/raw/img2threejs-skill-dataset.json",
+            "heading": null,
+            "key_path": "categories.material_pbr[8]"
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "docs/raw/img2threejs-skill-dataset.json",
+            "note": "img2threejs NotebookLM research distillation"
+          }
+        ]
+      }
+    ]
+  },
+  "approximationNotes": [
+    "Stylized standalone hairstyle from one rear view; front and hidden volume inferred.",
+    "No identity, scalp, skin, or salon background modeled.",
+    "Color control changes RGB tint only; it does not predict dye or bleaching results."
+  ],
+  "pbrExtractionHistory": [
+    {
+      "materialId": "base",
+      "confidence": 0.829,
+      "verdict": "pass",
+      "usable": true,
+      "maps": {
+        "albedo": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_albedo.png",
+          "url": "base_albedo.png",
+          "channel": "albedo",
+          "source": "reference-pixel-extraction"
+        },
+        "roughness": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_roughness.png",
+          "url": "base_roughness.png",
+          "channel": "roughness",
+          "source": "reference-pixel-extraction"
+        },
+        "height": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_height.png",
+          "url": "base_height.png",
+          "channel": "height",
+          "source": "reference-pixel-extraction"
+        },
+        "normal": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_normal.png",
+          "url": "base_normal.png",
+          "channel": "normal",
+          "source": "reference-pixel-extraction"
+        },
+        "ao": {
+          "path": "/Users/tanoange/Desktop/WebSite/.img2threejs/hair-pbr/base_ao.png",
+          "url": "base_ao.png",
+          "channel": "ao",
+          "source": "reference-pixel-extraction"
+        }
+      }
+    }
+  ]
+}

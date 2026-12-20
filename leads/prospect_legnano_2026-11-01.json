@@ -1,0 +1,63 @@
+{
+  "data_rilevazione": "2026-11-01",
+  "area": "Legnano e immediati dintorni",
+  "fonte": "Profili pubblici Google Maps; verifica manuale del campo sito web",
+  "nota_copertura": "Elenco iniziale, non censimento completo. Il lancio automatizzato di Chromium tramite scraper.py è stato bloccato dall’ambiente di esecuzione; dati verificati nelle schede Maps per parrucchieri e centri unghie.",
+  "attivita": [
+    {
+      "nome": "Twentyone barber",
+      "categoria": "Barbiere",
+      "indirizzo": "Piazza Giuseppe Frua, 1, Legnano",
+      "valutazione_maps": "5,0 (48 recensioni)",
+      "sito_web_maps": "non indicato",
+      "prenotazione_maps": "non indicata",
+      "priorita": "alta",
+      "motivo": "Profilo senza link al sito o alla prenotazione; recensioni solide. Possibile proposta di sito essenziale con servizi, prezzi e contatto/prenotazione.",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Twentyone+barber+Legnano"
+    },
+    {
+      "nome": "Umberto Hair Salon",
+      "categoria": "Parrucchiere",
+      "indirizzo": "Via Colli di S. Erasmo, 3, Legnano",
+      "valutazione_maps": "4,9 (82 recensioni)",
+      "sito_web_maps": "non indicato",
+      "prenotazione_maps": "non indicata",
+      "priorita": "alta",
+      "motivo": "Profilo senza sito né prenotazione online indicati; ottima reputazione locale. Proposta adatta a portfolio, listino e richiesta appuntamento.",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Umberto+Hair+Salon+Legnano"
+    },
+    {
+      "nome": "UNI NAIL",
+      "categoria": "Salone di manicure",
+      "indirizzo": "Via Roberto Ratti, 12, Legnano",
+      "valutazione_maps": "4,7 (61 recensioni)",
+      "sito_web_maps": "assente: Google Maps mostra “Aggiungi sito web”",
+      "prenotazione_maps": "non indicata",
+      "priorita": "alta",
+      "motivo": "Scheda completa ma priva di sito e link prenotazione. Potenziale per galleria lavori, servizi/prezzi e richiesta appuntamento.",
+      "maps": "https://www.google.com/maps/search/?api=1&query=UNI+NAIL+Legnano"
+    },
+    {
+      "nome": "See U Nail Legnano",
+      "categoria": "Salone di manicure",
+      "indirizzo": "Largo Seprio, 9, Legnano",
+      "valutazione_maps": "4,8 (33 recensioni)",
+      "sito_web_maps": "assente: Google Maps mostra “Aggiungi sito web”",
+      "prenotazione_maps": "non indicata",
+      "priorita": "alta",
+      "motivo": "Scheda senza sito e prenotazione online indicati; buona valutazione. Proposta adatta a lavori fotografici, listino e contatto rapido.",
+      "maps": "https://www.google.com/maps/search/?api=1&query=See+U+Nail+Legnano"
+    },
+    {
+      "nome": "Parrucchiere Beauty by Marsida",
+      "categoria": "Parrucchiere",
+      "indirizzo": "Via Colli di S. Erasmo, 23A, Legnano",
+      "valutazione_maps": "4,9 (209 recensioni)",
+      "sito_web_maps": "non indicato",
+      "prenotazione_maps": "presente su Treatwell",
+      "priorita": "media",
+      "motivo": "Nessun sito autonomo indicato nel profilo, ma ha già prenotazione e forte reputazione su Treatwell. Proporre un sito solo se offre valore aggiunto rispetto al marketplace.",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Parrucchiere+Beauty+by+Marsida+Legnano"
+    }
+  ]
+}

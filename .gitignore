@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+/.npm-cache
+/.venv*/
 /.pnp
 .pnp.*
 .yarn/*
@@ -15,6 +17,7 @@
 
 # next.js
 /.next/
+/.next-preview/
 /out/
 
 # production
@@ -22,6 +25,8 @@
 
 # misc
 .DS_Store
+venv/
+__pycache__/
 *.pem
 
 # debug

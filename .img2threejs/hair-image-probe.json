@@ -1,0 +1,11 @@
+{
+  "path": "/Users/tanoange/Desktop/capelli .jpg",
+  "type": "jpeg",
+  "bytes": 447855,
+  "width": 1080,
+  "height": 1350,
+  "aspectRatio": 0.8,
+  "technicalSuitability": "pass",
+  "warnings": [],
+  "note": "This is only technical image probing. Semantic object suitability still requires visual inspection."
+}
