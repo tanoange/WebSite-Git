@@ -27,11 +27,15 @@ Use the project Python 3.9 environment:
 .venv39/bin/python scraper.py "Ristoranti Milano" with_site --limit 100
 ```
 
-The script writes `leads/qualified_leads.json`. Do not run it unless the user has supplied the city and, optionally, the business type. Network requests to Maps are external activity; explain the bounded collection and limitations when presenting results.
+The script writes `leads/qualified_leads.json` unless `--output` is set. Do not run it unless the user has supplied the city and, optionally, the business type. Network requests to Maps are external activity; explain the bounded collection and limitations when presenting results.
+
+## Opportunity analysis
+
+When the user asks to analyze a zone or a business, follow `.cursor/rules/business-strategist.mdc`. Use `scraper.py` for the target business and 5 local competitors, write `analisi-opportunita.md`, and discuss that report with the user. Do not design or build the site, and do not hand the work to the UX, UI, engineering, or 3D rules, until the user explicitly asks to create it.
 
 ## Project workflow
 
-1. Confirm the target business and required pages or flows before designing its site.
+1. For a zone or business analysis, complete the business-strategist report and the discussion before any site work. Otherwise, confirm the target business and required pages or flows before designing its site.
 2. Use the UX and UI rules as guidance when requested; keep the implementation aligned with Next.js, TypeScript, and Tailwind.
 3. Use the 3D rule only when the user has supplied suitable product imagery and asked for a 3D asset.
 4. Verify changes with the checks relevant to the task, and report any environment restriction that prevented a check.
