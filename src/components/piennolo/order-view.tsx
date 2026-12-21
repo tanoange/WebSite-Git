@@ -14,6 +14,8 @@ import {
   PHONE_WHATSAPP,
   SLOTS,
   buildNewOrderWhatsApp,
+  formatScheduledDate,
+  nextSaturdayKey,
   waLink,
   type NewOrderInput,
   type Order,
@@ -132,6 +134,7 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
         phone: phone.trim(),
         address: address.trim(),
         slot: slotLabel ?? "",
+        scheduledDate: peakMode ? nextSaturdayKey() : undefined,
         note: note.trim() || undefined,
         items: cartEntries.map((entry) => ({ itemId: entry.item.id, qty: entry.qty })),
       });
@@ -416,8 +419,18 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
 
       <WhatsAppModal
         open={Boolean(placedOrder)}
-        title={placedOrder ? `Ordine ${placedOrder.code} inviato al banco!` : ""}
-        subtitle="Il messaggio è pronto: aprilo su WhatsApp per inviarlo alla pizzeria. Il banco lo vede già nella lavagna live."
+        title={
+          placedOrder
+            ? placedOrder.status === "scheduled" && placedOrder.scheduledDate
+              ? `Ordine ${placedOrder.code} prenotato per ${formatScheduledDate(placedOrder.scheduledDate)}!`
+              : `Ordine ${placedOrder.code} inviato al banco!`
+            : ""
+        }
+        subtitle={
+          placedOrder?.status === "scheduled"
+            ? "Prenotazione salvata: il banco la trova in Lavagna Live → Prenotati Prossimi Giorni. Il messaggio WhatsApp è pronto."
+            : "Il messaggio è pronto: aprilo su WhatsApp per inviarlo alla pizzeria. Il banco lo vede già nella lavagna live."
+        }
         message={whatsappMessage}
         confetti
         badge="Ordine diretto inviato · anteprima WhatsApp"

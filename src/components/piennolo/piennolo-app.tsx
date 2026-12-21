@@ -10,7 +10,9 @@ import {
   STORAGE_ORDERS_KEY,
   STORAGE_SETTINGS_KEY,
   createDemoOrders,
+  formatScheduledDate,
   inkFor,
+  localDateKey,
   makeOrder,
   nextCode,
   type NewOrderInput,
@@ -213,7 +215,12 @@ export default function PiennoloApp() {
         setOrders(next);
         mirrorLocalOrders(next);
         setApiOnline(false);
-        showToast(`Ordine ${order.code} salvato in locale (lavagna offline).`, "success");
+        showToast(
+          order.status === "scheduled" && order.scheduledDate
+            ? `Ordine ${order.code} prenotato per ${formatScheduledDate(order.scheduledDate)} (salvato in locale).`
+            : `Ordine ${order.code} salvato in locale (lavagna offline).`,
+          "success",
+        );
         return order;
       };
 
@@ -256,7 +263,12 @@ export default function PiennoloApp() {
         setOrders(next);
         mirrorLocalOrders(next);
       }
-      showToast(`Ordine ${order.code} inviato al banco! 🔥`, "success");
+      showToast(
+        order.status === "scheduled" && order.scheduledDate
+          ? `Ordine ${order.code} prenotato per ${formatScheduledDate(order.scheduledDate)} 📅`
+          : `Ordine ${order.code} inviato al banco! 🔥`,
+        "success",
+      );
       return order;
     },
     [showToast],
@@ -273,6 +285,10 @@ export default function PiennoloApp() {
           ...current,
           status: nextStatus,
           updatedAt: stamp,
+          scheduledDate:
+            current.status === "scheduled" && nextStatus !== "scheduled"
+              ? localDateKey(stamp)
+              : current.scheduledDate,
           etaAt:
             nextStatus === "delivering"
               ? stamp + DELIVERY_ETA_MIN_COUNTDOWN * 60 * 1000

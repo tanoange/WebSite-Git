@@ -1,6 +1,6 @@
 import { MENU_BY_ID, formatEuro } from "./menu";
 
-export type OrderStatus = "confirmed" | "preparing" | "delivering" | "delivered";
+export type OrderStatus = "scheduled" | "confirmed" | "preparing" | "delivering" | "delivered";
 
 export type OrderLine = {
   itemId: string;
@@ -16,6 +16,7 @@ export type Order = {
   phone: string;
   address: string;
   slot: string;
+  scheduledDate?: string;
   note?: string;
   items: OrderLine[];
   subtotal: number;
@@ -33,6 +34,7 @@ export type NewOrderInput = {
   phone: string;
   address: string;
   slot: string;
+  scheduledDate?: string;
   note?: string;
   items: { itemId: string; qty: number }[];
 };
@@ -79,6 +81,13 @@ export const STATUS_META: Record<
   OrderStatus,
   { label: string; short: string; icon: string; nextLabel: string | null; nextStatus: OrderStatus | null }
 > = {
+  scheduled: {
+    label: "Prenotato",
+    short: "Prenotato",
+    icon: "📅",
+    nextLabel: "Passa a Oggi / Inforna",
+    nextStatus: "preparing",
+  },
   confirmed: {
     label: "Ordine confermato",
     short: "Confermato",
@@ -129,6 +138,62 @@ export function isToday(ts: number, now = Date.now()): boolean {
   return localDayKey(ts) === localDayKey(now);
 }
 
+export function localDateKey(ts = Date.now()): string {
+  const d = new Date(ts);
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${month}-${day}`;
+}
+
+export function isValidDateKey(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.getFullYear() === Number(match[1]) &&
+    date.getMonth() === Number(match[2]) - 1 &&
+    date.getDate() === Number(match[3])
+  );
+}
+
+export function parseDateKey(key: string): Date | null {
+  if (!isValidDateKey(key)) return null;
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day, 12);
+}
+
+// Data del prossimo sabato (chiave YYYY-MM-DD). Se oggi è sabato, di default è oggi.
+export function nextSaturdayKey(now = Date.now(), allowToday = true): string {
+  const d = new Date(now);
+  let diff = (6 - d.getDay() + 7) % 7;
+  if (diff === 0 && !allowToday) diff = 7;
+  d.setDate(d.getDate() + diff);
+  return localDateKey(d.getTime());
+}
+
+export function formatScheduledDate(key: string, now = Date.now()): string {
+  const date = parseDateKey(key);
+  if (!date) return key;
+  if (key === localDateKey(now)) return "Oggi";
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  if (key === localDateKey(tomorrow.getTime())) return "Domani";
+  const label = new Intl.DateTimeFormat("it-IT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(date);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+// Giorno operativo dell'ordine: la data prenotata se c'è, altrimenti il giorno di creazione.
+export function orderDayKey(order: Pick<Order, "createdAt" | "scheduledDate">): string {
+  return order.scheduledDate && isValidDateKey(order.scheduledDate)
+    ? order.scheduledDate
+    : localDateKey(order.createdAt);
+}
+
 export function computeTotals(items: OrderLine[]): { subtotal: number; deliveryFee: number; total: number } {
   const subtotal = Math.round(items.reduce((sum, line) => sum + line.price * line.qty, 0) * 100) / 100;
   const deliveryFee = DELIVERY_FEE;
@@ -157,6 +222,12 @@ export function nextCode(orders: Order[]): string {
 export function makeOrder(input: NewOrderInput, code: string, now = Date.now()): Order {
   const items = buildOrderLines(input.items);
   const { subtotal, deliveryFee, total } = computeTotals(items);
+  const today = localDateKey(now);
+  const wanted = typeof input.scheduledDate === "string" && isValidDateKey(input.scheduledDate)
+    ? input.scheduledDate
+    : undefined;
+  // Un ordine per un giorno diverso da oggi nasce come "Prenotato" (fuori dalla lavagna di oggi).
+  const futureDate = wanted && wanted !== today ? wanted : undefined;
   return {
     id: `ord-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
     code,
@@ -164,12 +235,13 @@ export function makeOrder(input: NewOrderInput, code: string, now = Date.now()):
     phone: input.phone.trim(),
     address: input.address.trim(),
     slot: input.slot,
+    scheduledDate: futureDate,
     note: input.note?.trim() || undefined,
     items,
     subtotal,
     deliveryFee,
     total,
-    status: "confirmed",
+    status: futureDate ? "scheduled" : "confirmed",
     createdAt: now,
     updatedAt: now,
     etaAt: now + 30 * 60 * 1000,
@@ -188,6 +260,7 @@ export function createDemoOrders(now = Date.now()): Order[] {
     minutesAgo: number,
     itemIds: [string, number][],
     etaOffsetMinutes: number,
+    scheduledDate?: string,
   ): Order => {
     const lines = itemIds.map(([itemId, qty]) => {
       const item = MENU_BY_ID[itemId];
@@ -202,6 +275,7 @@ export function createDemoOrders(now = Date.now()): Order[] {
       phone,
       address,
       slot,
+      scheduledDate,
       items: lines,
       subtotal,
       deliveryFee,
@@ -260,6 +334,22 @@ export function createDemoOrders(now = Date.now()): Order[] {
       ],
       23,
     ),
+    makeDemo(
+      "OP-1041",
+      "Chiara Fontana",
+      "331 442 9087",
+      "Via Mazzini 14, Legnano",
+      "20:15 – 21:00",
+      "scheduled",
+      4,
+      [
+        ["classiche-margherita", 2],
+        ["sfizi-crocche", 1],
+        ["bevande-coca-cola", 1],
+      ],
+      0,
+      nextSaturdayKey(now, false),
+    ),
   ];
 }
 
@@ -307,7 +397,9 @@ export function buildNewOrderWhatsApp(order: Order, pizzeriaName: string): strin
     `Cliente: ${order.customerName}`,
     `Telefono: ${order.phone}`,
     `Indirizzo: ${order.address}`,
-    `Fascia orario: ${order.slot}`,
+    order.scheduledDate
+      ? `Prenotato per: ${formatScheduledDate(order.scheduledDate)} · fascia ${order.slot}`
+      : `Fascia orario: ${order.slot}`,
     order.note ? `Nota: ${order.note}` : null,
     "",
     orderSummaryLines(order),

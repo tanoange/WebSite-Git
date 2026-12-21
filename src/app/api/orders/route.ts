@@ -10,6 +10,8 @@ import {
   buildOrderLines,
   computeTotals,
   createDemoOrders,
+  isValidDateKey,
+  localDateKey,
   makeOrder,
   nextCode,
   type NewOrderInput,
@@ -133,6 +135,7 @@ export async function POST(request: NextRequest) {
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
   const address = typeof body.address === "string" ? body.address.trim() : "";
   const slot = typeof body.slot === "string" ? body.slot.trim() : "";
+  const scheduledDate = typeof body.scheduledDate === "string" ? body.scheduledDate.trim() : "";
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 180) : "";
   const rawItems = Array.isArray(body.items) ? body.items : [];
 
@@ -140,6 +143,7 @@ export async function POST(request: NextRequest) {
   if (phone.replace(/[^0-9]/g, "").length < 8) return jsonError("Inserisci un numero di telefono valido.", 400);
   if (address.length < 5) return jsonError("Inserisci l'indirizzo di consegna.", 400);
   if (!SLOTS.some((s) => s.label === slot)) return jsonError("Scegli una fascia orario valida.", 400);
+  if (scheduledDate && !isValidDateKey(scheduledDate)) return jsonError("Data di prenotazione non valida.", 400);
 
   const items = buildOrderLines(
     rawItems.map((entry) => ({
@@ -156,7 +160,15 @@ export async function POST(request: NextRequest) {
     const result = await serialize(async () => {
       const orders = await readOrders();
       const order = makeOrder(
-        { customerName, phone, address, slot, note: note || undefined, items },
+        {
+          customerName,
+          phone,
+          address,
+          slot,
+          scheduledDate: scheduledDate || undefined,
+          note: note || undefined,
+          items,
+        },
         nextCode(orders),
       );
       const updated = [order, ...orders];
@@ -191,6 +203,10 @@ export async function PATCH(request: NextRequest) {
       const current = orders[index];
       const now = Date.now();
       const next: Order = { ...current, status, updatedAt: now };
+      // Un ordine prenotato che passa in lavorazione entra nella lavagna di oggi.
+      if (current.status === "scheduled" && status !== "scheduled") {
+        next.scheduledDate = localDateKey(now);
+      }
       if (status === "delivering") {
         next.etaAt = now + DELIVERY_ETA_MIN_COUNTDOWN * 60 * 1000;
       }

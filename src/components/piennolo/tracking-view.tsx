@@ -6,7 +6,9 @@ import {
   STATUS_META,
   TRACKING_STEPS,
   formatCountdown,
+  formatScheduledDate,
   formatTime,
+  orderDayKey,
   statusIndex,
   type Order,
 } from "@/lib/orders";
@@ -114,7 +116,15 @@ export default function TrackingView({ orders, selectedId, onSelect, pizzeriaNam
             </p>
           </div>
           <div className="pn-track-countdown">
-            {isDelivered ? (
+            {selected.status === "scheduled" ? (
+              <>
+                <p className="pn-countdown-label">Ordine prenotato per</p>
+                <p className="pn-countdown-value pn-countdown-scheduled">
+                  {formatScheduledDate(orderDayKey(selected), now)}
+                </p>
+                <p className="pn-countdown-sub">Fascia orario: {selected.slot}</p>
+              </>
+            ) : isDelivered ? (
               <>
                 <p className="pn-countdown-label">Consegnato alle {formatTime(selected.updatedAt)}</p>
                 <p className="pn-countdown-value pn-countdown-done">Buon appetito! 🍕</p>
@@ -183,8 +193,14 @@ export default function TrackingView({ orders, selectedId, onSelect, pizzeriaNam
               <p>{selected.address}</p>
             </div>
             <div>
-              <span className="pn-info-label">Fascia richiesta</span>
-              <p>{selected.slot}</p>
+              <span className="pn-info-label">
+                {selected.status === "scheduled" ? "Data prenotata e fascia" : "Fascia richiesta"}
+              </span>
+              <p>
+                {selected.status === "scheduled"
+                  ? `${formatScheduledDate(orderDayKey(selected), now)} · ${selected.slot}`
+                  : selected.slot}
+              </p>
             </div>
             <div>
               <span className="pn-info-label">Ordine ricevuto</span>
