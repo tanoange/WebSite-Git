@@ -5,6 +5,7 @@ import { formatEuro } from "@/lib/menu";
 import {
   STATUS_META,
   TRACKING_STEPS,
+  brandDishName,
   formatCountdown,
   formatScheduledDate,
   formatTime,
@@ -175,7 +176,7 @@ export default function TrackingView({ orders, selectedId, onSelect, pizzeriaNam
               {selected.items.map((line) => (
                 <li key={line.itemId}>
                   <span>
-                    <strong>{line.qty}×</strong> {line.name}
+                    <strong>{line.qty}×</strong> {brandDishName(line.name, pizzeriaName)}
                   </span>
                   <span>{formatEuro(line.price * line.qty)}</span>
                 </li>

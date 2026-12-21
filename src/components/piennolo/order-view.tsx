@@ -13,6 +13,7 @@ import {
   MIN_ORDER,
   PHONE_WHATSAPP,
   SLOTS,
+  brandDishName,
   buildNewOrderWhatsApp,
   formatScheduledDate,
   nextSaturdayKey,
@@ -197,14 +198,14 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
                 className={`pn-cat-chip ${activeCategory === entry.id ? "is-active" : ""}`}
                 onClick={() => setActiveCategory(entry.id)}
               >
-                <span aria-hidden="true">{entry.icon}</span> {entry.label}
+                <span aria-hidden="true">{entry.icon}</span> {brandDishName(entry.label, pizzeriaName)}
               </button>
             ))}
           </div>
 
           <div className="pn-cat-heading">
             <h3>
-              <span aria-hidden="true">{category.icon}</span> {category.label}
+              <span aria-hidden="true">{category.icon}</span> {brandDishName(category.label, pizzeriaName)}
             </h3>
             <p>{category.note}</p>
           </div>
@@ -212,10 +213,11 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
           <div className="pn-items">
             {visibleItems.map((item) => {
               const qty = cart[item.id] ?? 0;
+              const dishName = brandDishName(item.name, pizzeriaName);
               return (
                 <article key={item.id} className={`pn-item ${qty > 0 ? "has-qty" : ""}`}>
                   <div className="pn-item-info">
-                    <h4>{item.name}</h4>
+                    <h4>{dishName}</h4>
                     <p className="pn-item-price">{formatPrice(item)}</p>
                   </div>
                   {qty === 0 ? (
@@ -223,17 +225,17 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
                       type="button"
                       className="pn-add-btn"
                       onClick={() => changeQty(item.id, 1)}
-                      aria-label={`Aggiungi ${item.name} al carrello`}
+                      aria-label={`Aggiungi ${dishName} al carrello`}
                     >
                       <span aria-hidden="true">+</span>
                     </button>
                   ) : (
-                    <div className="pn-stepper" role="group" aria-label={`Quantità di ${item.name}`}>
+                    <div className="pn-stepper" role="group" aria-label={`Quantità di ${dishName}`}>
                       <button
                         type="button"
                         className="pn-step-btn"
                         onClick={() => changeQty(item.id, -1)}
-                        aria-label={`Togli una porzione di ${item.name}`}
+                        aria-label={`Togli una porzione di ${dishName}`}
                       >
                         −
                       </button>
@@ -242,7 +244,7 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
                         type="button"
                         className="pn-step-btn"
                         onClick={() => changeQty(item.id, 1)}
-                        aria-label={`Aggiungi una porzione di ${item.name}`}
+                        aria-label={`Aggiungi una porzione di ${dishName}`}
                       >
                         +
                       </button>
@@ -253,7 +255,7 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
             })}
           </div>
           <p className="pn-menu-fine">
-            Listino reale di O&apos; Piennolo · prezzi in euro · la disponibilità è confermata dal banco.
+            Listino reale di {pizzeriaName} · prezzi in euro · la disponibilità è confermata dal banco.
           </p>
         </div>
 
@@ -279,7 +281,7 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
                 {cartEntries.map(({ item, qty }) => (
                   <li key={item.id}>
                     <span className="pn-cart-qty">{qty}×</span>
-                    <span className="pn-cart-name">{item.name}</span>
+                    <span className="pn-cart-name">{brandDishName(item.name, pizzeriaName)}</span>
                     <span className="pn-cart-amount">{formatEuro(item.price * qty)}</span>
                   </li>
                 ))}

@@ -5,6 +5,7 @@ import { formatEuro } from "@/lib/menu";
 import {
   COMMISSION_RATE,
   STATUS_META,
+  brandDishName,
   buildReviewRequestWhatsApp,
   buildRiderStartedWhatsApp,
   formatScheduledDate,
@@ -285,7 +286,7 @@ export default function BoardView({ orders, pizzeriaName, onAdvance }: Props) {
                               {order.items.map((line) => (
                                 <li key={line.itemId}>
                                   <span>
-                                    <strong>{line.qty}×</strong> {line.name}
+                                    <strong>{line.qty}×</strong> {brandDishName(line.name, pizzeriaName)}
                                   </span>
                                   <span>{formatEuro(line.price * line.qty)}</span>
                                 </li>
@@ -387,7 +388,7 @@ export default function BoardView({ orders, pizzeriaName, onAdvance }: Props) {
                       {order.items.map((line) => (
                         <li key={line.itemId}>
                           <span>
-                            <strong>{line.qty}×</strong> {line.name}
+                            <strong>{line.qty}×</strong> {brandDishName(line.name, pizzeriaName)}
                           </span>
                           <span>{formatEuro(line.price * line.qty)}</span>
                         </li>

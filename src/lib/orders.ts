@@ -129,6 +129,21 @@ export function statusIndex(status: OrderStatus): number {
   return TRACKING_STEPS.findIndex((step) => step.status === status);
 }
 
+// Sostituisce ogni riferimento al nome del locale (O'Piennolo, 'O Piennolo, O Piennolo).
+export function sanitizeBrandText(text: string, brandName: string): string {
+  const name = brandName.trim();
+  if (!name) return text;
+  return text.replace(/o['’]?\s*piennolo/gi, name);
+}
+
+// Nomi di pizze e categorie: "O'Piennolo Special" -> "Pizza Pino Special".
+export function brandDishName(name: string, brandName: string): string {
+  const clean = brandName.trim();
+  if (!clean) return name;
+  const replacement = /^pizza\b/i.test(clean) ? clean : `Pizza ${clean}`;
+  return name.replace(/o['’]?\s*piennolo/gi, replacement);
+}
+
 export function localDayKey(ts: number): string {
   const d = new Date(ts);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -378,9 +393,13 @@ export function waLink(phone: string, message: string): string {
   return `https://wa.me/${toWhatsAppNumber(phone)}?text=${encodeURIComponent(message)}`;
 }
 
-export function orderSummaryLines(order: Pick<Order, "items" | "subtotal" | "deliveryFee" | "total">): string {
+export function orderSummaryLines(
+  order: Pick<Order, "items" | "subtotal" | "deliveryFee" | "total">,
+  brandName?: string,
+): string {
   const lines = order.items.map(
-    (line) => `• ${line.qty}× ${line.name} — ${formatEuro(line.price * line.qty)}`,
+    (line) =>
+      `• ${line.qty}× ${brandName ? brandDishName(line.name, brandName) : line.name} — ${formatEuro(line.price * line.qty)}`,
   );
   lines.push("");
   lines.push(`Subtotale: ${formatEuro(order.subtotal)}`);
@@ -402,7 +421,7 @@ export function buildNewOrderWhatsApp(order: Order, pizzeriaName: string): strin
       : `Fascia orario: ${order.slot}`,
     order.note ? `Nota: ${order.note}` : null,
     "",
-    orderSummaryLines(order),
+    orderSummaryLines(order, pizzeriaName),
     "",
     "Pagamento: alla consegna",
   ]

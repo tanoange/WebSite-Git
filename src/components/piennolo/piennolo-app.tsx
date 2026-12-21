@@ -27,6 +27,25 @@ type TabId = "cliente" | "banco" | "tracking";
 type ToastTone = "new" | "info" | "success";
 type Toast = { id: number; text: string; tone: ToastTone };
 
+// Personalizzazione da URL: ?nome=...&indirizzo=...&colore=...
+type UrlBrand = {
+  name: string;
+  address: string;
+  color: string;
+};
+
+function normalizeHexColor(raw: string): string {
+  const clean = raw.trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) return `#${clean}`;
+  if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+    return `#${clean
+      .split("")
+      .map((ch) => ch + ch)
+      .join("")}`;
+  }
+  return "";
+}
+
 function mirrorLocalOrders(list: Order[]) {
   try {
     window.localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(list));
@@ -85,6 +104,19 @@ export default function PiennoloApp() {
   const [brandColor, setBrandColor] = useState(BRAND_DEFAULT);
   const [toast, setToast] = useState<Toast | null>(null);
   const [selectedTrackingId, setSelectedTrackingId] = useState<string | null>(null);
+  const [urlBrand, setUrlBrand] = useState<UrlBrand | null>(null);
+
+  // Legge i parametri URL solo nel browser, dopo il primo render.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const nome = params.get("nome")?.trim();
+    if (!nome) return;
+    setUrlBrand({
+      name: nome.slice(0, 60),
+      address: (params.get("indirizzo")?.trim() || "").slice(0, 140),
+      color: normalizeHexColor(params.get("colore") || ""),
+    });
+  }, []);
 
   const ordersRef = useRef<Order[]>([]);
   const knownIdsRef = useRef<Set<string> | null>(null);
@@ -358,15 +390,22 @@ export default function PiennoloApp() {
     showToast("Demo ripartita da zero: 3 comande fresche in lavagna. ✨", "info");
   }, [showToast]);
 
-  const displayName = pizzeriaName.trim() || PIZZERIA_DEFAULT;
+  const displayName = urlBrand?.name || pizzeriaName.trim() || PIZZERIA_DEFAULT;
+  const displayAddress = urlBrand?.address || ADDRESS;
+  const displayColor = urlBrand?.color || brandColor;
   const activeCount = useMemo(
     () => orders.filter((order) => order.status !== "delivered").length,
     [orders],
   );
 
+  useEffect(() => {
+    if (!urlBrand) return;
+    document.title = `${urlBrand.name} · Ordina Diretto & Rider Board`;
+  }, [urlBrand]);
+
   const rootStyle = {
-    "--brand": brandColor,
-    "--brand-ink": inkFor(brandColor),
+    "--brand": displayColor,
+    "--brand-ink": inkFor(displayColor),
   } as CSSProperties;
 
   function goToTracking(orderId: string) {
@@ -376,55 +415,57 @@ export default function PiennoloApp() {
 
   return (
     <div className="pn-root" style={rootStyle}>
-      <div className="pn-demo-bar" aria-label="Modalità demo live">
-        <div className="pn-demo-tag">
-          <span className="pn-demo-pulse" aria-hidden="true" /> Modalità Demo Live
-        </div>
-        <label className="pn-demo-field">
-          <span>Nome pizzeria</span>
-          <input
-            type="text"
-            value={pizzeriaName}
-            onChange={(event) => setPizzeriaName(event.target.value.slice(0, 40))}
-            maxLength={40}
-            aria-label="Nome pizzeria (modificabile in demo)"
-          />
-        </label>
-        <div className="pn-demo-field pn-demo-colors">
-          <span>Colore primario</span>
-          <div className="pn-swatches" role="group" aria-label="Scegli il colore primario della demo">
-            {BRAND_PRESETS.map((preset) => (
-              <button
-                key={preset.value}
-                type="button"
-                className={`pn-swatch ${brandColor.toLowerCase() === preset.value.toLowerCase() ? "is-active" : ""}`}
-                style={{ background: preset.value }}
-                onClick={() => setBrandColor(preset.value)}
-                aria-label={`Colore ${preset.label}`}
-                aria-pressed={brandColor.toLowerCase() === preset.value.toLowerCase()}
-                title={preset.label}
-              />
-            ))}
-            <label className="pn-color-picker" title="Colore personalizzato">
-              <input
-                type="color"
-                value={brandColor}
-                onChange={(event) => setBrandColor(event.target.value)}
-                aria-label="Colore personalizzato"
-              />
-              <span aria-hidden="true">🎨</span>
-            </label>
+      {urlBrand ? null : (
+        <div className="pn-demo-bar" aria-label="Modalità demo live">
+          <div className="pn-demo-tag">
+            <span className="pn-demo-pulse" aria-hidden="true" /> Modalità Demo Live
+          </div>
+          <label className="pn-demo-field">
+            <span>Nome pizzeria</span>
+            <input
+              type="text"
+              value={pizzeriaName}
+              onChange={(event) => setPizzeriaName(event.target.value.slice(0, 40))}
+              maxLength={40}
+              aria-label="Nome pizzeria (modificabile in demo)"
+            />
+          </label>
+          <div className="pn-demo-field pn-demo-colors">
+            <span>Colore primario</span>
+            <div className="pn-swatches" role="group" aria-label="Scegli il colore primario della demo">
+              {BRAND_PRESETS.map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  className={`pn-swatch ${brandColor.toLowerCase() === preset.value.toLowerCase() ? "is-active" : ""}`}
+                  style={{ background: preset.value }}
+                  onClick={() => setBrandColor(preset.value)}
+                  aria-label={`Colore ${preset.label}`}
+                  aria-pressed={brandColor.toLowerCase() === preset.value.toLowerCase()}
+                  title={preset.label}
+                />
+              ))}
+              <label className="pn-color-picker" title="Colore personalizzato">
+                <input
+                  type="color"
+                  value={brandColor}
+                  onChange={(event) => setBrandColor(event.target.value)}
+                  aria-label="Colore personalizzato"
+                />
+                <span aria-hidden="true">🎨</span>
+              </label>
+            </div>
+          </div>
+          <div className="pn-demo-actions">
+            <span className={`pn-sync ${apiOnline ? "is-on" : "is-off"}`}>
+              {apiOnline ? "● Lavagna sincronizzata" : "● Salvataggio locale"}
+            </span>
+            <button type="button" className="pn-reset-btn" onClick={resetDemo}>
+              ↺ Reset Demo
+            </button>
           </div>
         </div>
-        <div className="pn-demo-actions">
-          <span className={`pn-sync ${apiOnline ? "is-on" : "is-off"}`}>
-            {apiOnline ? "● Lavagna sincronizzata" : "● Salvataggio locale"}
-          </span>
-          <button type="button" className="pn-reset-btn" onClick={resetDemo}>
-            ↺ Reset Demo
-          </button>
-        </div>
-      </div>
+      )}
 
       <header className="pn-header">
         <div className="pn-brand">
@@ -447,9 +488,11 @@ export default function PiennoloApp() {
             </svg>
           </span>
           <div>
-            <p className="pn-kicker">Pizzeria verace · Legnano</p>
+            <p className="pn-kicker">
+              {urlBrand ? "Pizzeria verace" : "Pizzeria verace · Legnano"}
+            </p>
             <h1 className="pn-brand-name">{displayName}</h1>
-            <p className="pn-brand-sub">{ADDRESS}</p>
+            <p className="pn-brand-sub">{displayAddress}</p>
           </div>
         </div>
         <div className="pn-header-note">
@@ -557,10 +600,21 @@ export default function PiennoloApp() {
       </main>
 
       <footer className="pn-footer">
-        <span>
-          <strong>{displayName}</strong> · Prototipo dimostrativo del Micro-Tool AI
-        </span>
-        <span>Menu reale · I messaggi WhatsApp sono anteprime: nessun invio automatico.</span>
+        {urlBrand ? (
+          <>
+            <span>
+              <strong>{displayName}</strong> · Ordina diretto, senza commissioni
+            </span>
+            <span>Menu, lavagna live banco e rider, tracking del cliente.</span>
+          </>
+        ) : (
+          <>
+            <span>
+              <strong>{displayName}</strong> · Prototipo dimostrativo del Micro-Tool AI
+            </span>
+            <span>Menu reale · I messaggi WhatsApp sono anteprime: nessun invio automatico.</span>
+          </>
+        )}
       </footer>
 
       {toast ? (
