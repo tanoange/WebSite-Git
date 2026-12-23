@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatEuro } from "@/lib/menu";
 import {
+  PHONE_DISPLAY,
   STATUS_META,
   TRACKING_STEPS,
   brandDishName,
+  brandOrderAddress,
   formatCountdown,
   formatScheduledDate,
   formatTime,
@@ -19,9 +21,18 @@ type Props = {
   selectedId: string | null;
   onSelect: (orderId: string) => void;
   pizzeriaName: string;
+  brandAddress?: string;
+  pizzeriaPhone?: string;
 };
 
-export default function TrackingView({ orders, selectedId, onSelect, pizzeriaName }: Props) {
+export default function TrackingView({
+  orders,
+  selectedId,
+  onSelect,
+  pizzeriaName,
+  brandAddress = "",
+  pizzeriaPhone = PHONE_DISPLAY,
+}: Props) {
   const [now, setNow] = useState<number>(() => Date.now());
 
   useEffect(() => {
@@ -30,9 +41,10 @@ export default function TrackingView({ orders, selectedId, onSelect, pizzeriaNam
   }, []);
 
   const fallback = useMemo(() => {
-    const active = orders
-      .filter((order) => order.status !== "delivered")
+    const activeToday = orders
+      .filter((order) => order.status !== "delivered" && order.status !== "scheduled")
       .sort((a, b) => b.createdAt - a.createdAt)[0];
+    const active = activeToday;
     return active ?? [...orders].sort((a, b) => b.createdAt - a.createdAt)[0] ?? null;
   }, [orders]);
 
@@ -113,7 +125,10 @@ export default function TrackingView({ orders, selectedId, onSelect, pizzeriaNam
               <span aria-hidden="true">{meta.icon}</span> {meta.label}
             </h3>
             <p className="pn-track-caption">
-              {TRACKING_STEPS[Math.max(0, index)]?.caption} · {selected.customerName}
+              {selected.status === "scheduled"
+                ? "Prenotazione ricevuta: ti aspettiamo nel giorno scelto"
+                : TRACKING_STEPS[Math.max(0, index)]?.caption}{" "}
+              · {selected.customerName}
             </p>
           </div>
           <div className="pn-track-countdown">
@@ -191,7 +206,7 @@ export default function TrackingView({ orders, selectedId, onSelect, pizzeriaNam
           <div className="pn-track-info">
             <div>
               <span className="pn-info-label">Indirizzo di consegna</span>
-              <p>{selected.address}</p>
+              <p>{brandOrderAddress(selected.address, brandAddress)}</p>
             </div>
             <div>
               <span className="pn-info-label">
@@ -211,8 +226,14 @@ export default function TrackingView({ orders, selectedId, onSelect, pizzeriaNam
               <div className="pn-track-livebox">
                 <span aria-hidden="true">🛵</span>
                 <p>
-                  <strong>Il rider è partito!</strong> Se non senti il citofono, chiama{" "}
-                  <a href="tel:+393518377625">+39 351 837 7625</a>.
+                  <strong>Il rider è partito!</strong> Se non senti il citofono{" "}
+                  {pizzeriaPhone ? (
+                    <>
+                      chiama <a href={`tel:${pizzeriaPhone.replace(/\s+/g, "")}`}>{pizzeriaPhone}</a>.
+                    </>
+                  ) : (
+                    "chiama il banco."
+                  )}
                 </p>
               </div>
             ) : null}

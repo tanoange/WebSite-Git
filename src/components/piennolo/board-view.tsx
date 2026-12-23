@@ -6,6 +6,8 @@ import {
   COMMISSION_RATE,
   STATUS_META,
   brandDishName,
+  brandOrderAddress,
+  REVIEW_URL,
   buildReviewRequestWhatsApp,
   buildRiderStartedWhatsApp,
   formatScheduledDate,
@@ -22,6 +24,8 @@ import WhatsAppModal from "./whatsapp-modal";
 type Props = {
   orders: Order[];
   pizzeriaName: string;
+  brandAddress?: string;
+  reviewUrl?: string;
   onAdvance: (orderId: string, nextStatus: OrderStatus) => Promise<Order | null>;
 };
 
@@ -65,7 +69,13 @@ const COLUMNS: ColumnDef[] = [
 
 type ModalState = { kind: "rider" | "review"; order: Order } | null;
 
-export default function BoardView({ orders, pizzeriaName, onAdvance }: Props) {
+export default function BoardView({
+  orders,
+  pizzeriaName,
+  brandAddress = "",
+  reviewUrl = REVIEW_URL,
+  onAdvance,
+}: Props) {
   const [now, setNow] = useState<number>(() => Date.now());
   const [busyId, setBusyId] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
@@ -149,7 +159,7 @@ export default function BoardView({ orders, pizzeriaName, onAdvance }: Props) {
     };
   } else if (modal?.kind === "review") {
     const order = modal.order;
-    const message = buildReviewRequestWhatsApp(order, pizzeriaName);
+    const message = buildReviewRequestWhatsApp(order, pizzeriaName, reviewUrl);
     modalProps = {
       title: `Chiedi una recensione a ${order.customerName.split(" ")[0]}`,
       subtitle: `Ordine ${order.code} consegnato · porta il cliente sulla scheda Google di ${pizzeriaName}`,
@@ -277,7 +287,7 @@ export default function BoardView({ orders, pizzeriaName, onAdvance }: Props) {
                             <div className="pn-card-customer">
                               <h4>{order.customerName}</h4>
                               <p>📞 {order.phone}</p>
-                              <p>📍 {order.address}</p>
+                              <p>📍 {brandOrderAddress(order.address, brandAddress)}</p>
                               <p>🕒 Fascia {order.slot}</p>
                               {order.note ? <p className="pn-card-note">📝 {order.note}</p> : null}
                             </div>
@@ -380,7 +390,7 @@ export default function BoardView({ orders, pizzeriaName, onAdvance }: Props) {
                     <div className="pn-card-customer">
                       <h4>{order.customerName}</h4>
                       <p>📞 {order.phone}</p>
-                      <p>📍 {order.address}</p>
+                      <p>📍 {brandOrderAddress(order.address, brandAddress)}</p>
                       {order.note ? <p className="pn-card-note">📝 {order.note}</p> : null}
                     </div>
 

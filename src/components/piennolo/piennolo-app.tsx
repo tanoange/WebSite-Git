@@ -6,7 +6,10 @@ import {
   BRAND_DEFAULT,
   BRAND_PRESETS,
   DELIVERY_ETA_MIN_COUNTDOWN,
+  PHONE_DISPLAY,
+  PHONE_WHATSAPP,
   PIZZERIA_DEFAULT,
+  REVIEW_URL,
   STORAGE_ORDERS_KEY,
   STORAGE_SETTINGS_KEY,
   createDemoOrders,
@@ -14,6 +17,7 @@ import {
   inkFor,
   localDateKey,
   makeOrder,
+  mapsSearchUrl,
   nextCode,
   type NewOrderInput,
   type Order,
@@ -120,12 +124,24 @@ export default function PiennoloApp() {
 
   const ordersRef = useRef<Order[]>([]);
   const knownIdsRef = useRef<Set<string> | null>(null);
+  // Conta le modifiche in corso: il polling salta l'aggiornamento per non sovrascriverle.
+  const mutatingRef = useRef(0);
+  const [resetNonce, setResetNonce] = useState(0);
   const toastTimer = useRef<number | null>(null);
   const settingsLoaded = useRef(false);
 
   useEffect(() => {
     ordersRef.current = orders;
   }, [orders]);
+
+  const runMutation = useCallback(async <T,>(task: () => Promise<T>): Promise<T> => {
+    mutatingRef.current += 1;
+    try {
+      return await task();
+    } finally {
+      mutatingRef.current -= 1;
+    }
+  }, []);
 
   const showToast = useCallback((text: string, tone: ToastTone = "info") => {
     setToast({ id: Date.now(), text, tone });
@@ -223,22 +239,26 @@ export default function PiennoloApp() {
   useEffect(() => {
     if (loading) return;
     const interval = window.setInterval(async () => {
+      if (mutatingRef.current > 0) return;
       try {
         const res = await fetch("/api/orders", { cache: "no-store" });
         if (!res.ok) throw new Error("api");
         const data = (await res.json()) as { orders?: Order[] };
         if (!Array.isArray(data.orders)) throw new Error("api");
+        // Se una modifica è partita durante la richiesta, non applico dati vecchi.
+        if (mutatingRef.current > 0) return;
         setApiOnline(true);
         applyServerOrders(data.orders, true);
       } catch {
-        setApiOnline(false);
+        if (mutatingRef.current === 0) setApiOnline(false);
       }
     }, 3000);
     return () => window.clearInterval(interval);
   }, [loading, applyServerOrders]);
 
   const createOrder = useCallback(
-    async (input: NewOrderInput): Promise<Order> => {
+    (input: NewOrderInput): Promise<Order> =>
+      runMutation(async () => {
       const saveLocal = (): Order => {
         const order = makeOrder(input, nextCode(ordersRef.current));
         const next = [order, ...ordersRef.current];
@@ -302,12 +322,13 @@ export default function PiennoloApp() {
         "success",
       );
       return order;
-    },
-    [showToast],
+      }),
+    [runMutation, showToast],
   );
 
   const advanceOrder = useCallback(
-    async (orderId: string, nextStatus: OrderStatus): Promise<Order | null> => {
+    (orderId: string, nextStatus: OrderStatus): Promise<Order | null> =>
+      runMutation(async () => {
       const current = ordersRef.current.find((order) => order.id === orderId);
       if (!current) return null;
 
@@ -355,11 +376,11 @@ export default function PiennoloApp() {
         setApiOnline(false);
         return applyLocal();
       }
-    },
-    [],
+      }),
+    [runMutation],
   );
 
-  const resetDemo = useCallback(async () => {
+  const resetDemo = useCallback(() => runMutation(async () => {
     setPizzeriaName(PIZZERIA_DEFAULT);
     setBrandColor(BRAND_DEFAULT);
     try {
@@ -387,8 +408,9 @@ export default function PiennoloApp() {
     }
     setSelectedTrackingId(null);
     setTab("cliente");
-    showToast("Demo ripartita da zero: 3 comande fresche in lavagna. ✨", "info");
-  }, [showToast]);
+    setResetNonce((value) => value + 1);
+    showToast("Demo ripartita da zero: 3 comande di oggi e 1 prenotata. ✨", "info");
+  }), [runMutation, showToast]);
 
   const displayName = urlBrand?.name || pizzeriaName.trim() || PIZZERIA_DEFAULT;
   const displayAddress = urlBrand?.address || ADDRESS;
@@ -399,14 +421,19 @@ export default function PiennoloApp() {
   );
 
   useEffect(() => {
-    if (!urlBrand) return;
-    document.title = `${urlBrand.name} · Ordina Diretto & Rider Board`;
-  }, [urlBrand]);
+    document.title = `${displayName} · Ordina Diretto & Rider Board`;
+  }, [displayName]);
 
   const rootStyle = {
     "--brand": displayColor,
     "--brand-ink": inkFor(displayColor),
   } as CSSProperties;
+
+  const reviewUrl = urlBrand
+    ? mapsSearchUrl(urlBrand.name, displayAddress)
+    : REVIEW_URL;
+  const whatsappPhone = urlBrand ? "" : PHONE_WHATSAPP;
+  const trackingPhone = urlBrand ? "" : PHONE_DISPLAY;
 
   function goToTracking(orderId: string) {
     setSelectedTrackingId(orderId);
@@ -569,7 +596,9 @@ export default function PiennoloApp() {
               hidden={tab !== "cliente"}
             >
               <OrderView
+                key={`order-${resetNonce}`}
                 pizzeriaName={displayName}
+                whatsappPhone={whatsappPhone}
                 onCreateOrder={createOrder}
                 onGoTracking={goToTracking}
               />
@@ -580,7 +609,14 @@ export default function PiennoloApp() {
               aria-labelledby="pn-tab-banco"
               hidden={tab !== "banco"}
             >
-              <BoardView orders={orders} pizzeriaName={displayName} onAdvance={advanceOrder} />
+              <BoardView
+                key={`board-${resetNonce}`}
+                orders={orders}
+                pizzeriaName={displayName}
+                brandAddress={urlBrand ? displayAddress : ""}
+                reviewUrl={reviewUrl}
+                onAdvance={advanceOrder}
+              />
             </div>
             <div
               id="pn-panel-tracking"
@@ -593,6 +629,8 @@ export default function PiennoloApp() {
                 selectedId={selectedTrackingId}
                 onSelect={setSelectedTrackingId}
                 pizzeriaName={displayName}
+                brandAddress={urlBrand ? displayAddress : ""}
+                pizzeriaPhone={trackingPhone}
               />
             </div>
           </>

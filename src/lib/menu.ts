@@ -26,7 +26,7 @@ export type MenuItem = {
 
 export const CATEGORIES: MenuCategory[] = [
   { id: "classiche", label: "Pizze Classiche", note: "Impasto napoletano, forno a legna", icon: "🍕" },
-  { id: "rosse", label: "Le Rosse", note: "Pomodoro del Piennolo e condimenti decisi", icon: "🍅" },
+  { id: "rosse", label: "Le Rosse", note: "Pomodoro cotto e condimenti decisi", icon: "🍅" },
   { id: "bianche", label: "Le Bianche", note: "Senza pomodoro, solo bontà", icon: "🧄" },
   { id: "special", label: "O'Piennolo Special", note: "Le firme della casa", icon: "⭐" },
   { id: "fritte", label: "Pizze Fritte", note: "Fritte in olio, come a Napoli", icon: "🥟" },

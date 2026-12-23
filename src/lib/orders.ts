@@ -144,20 +144,50 @@ export function brandDishName(name: string, brandName: string): string {
   return name.replace(/o['’]?\s*piennolo/gi, replacement);
 }
 
+// Sostituisce la città dell'indirizzo del locale negli indirizzi degli ordini demo.
+export function brandOrderAddress(address: string, brandAddress: string): string {
+  const parts = brandAddress.split(",").map((part) => part.trim()).filter(Boolean);
+  const city = parts.length > 1 ? parts[parts.length - 1] : "";
+  if (city) return address.replace(/\bLegnano\b/gi, city);
+  return address.replace(/,\s*Legnano\b/gi, "");
+}
+
+// Link Google Maps per il locale passato da URL (recensione generica).
+export function mapsSearchUrl(pizzeriaName: string, address: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${pizzeriaName} ${address}`.trim())}`;
+}
+
+// Tutte le date usano il fuso del locale, così server (UTC) e browser danno lo stesso giorno.
+export const BUSINESS_TIME_ZONE = "Europe/Rome";
+
+const dateKeyFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: BUSINESS_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export function localDateKey(ts = Date.now()): string {
+  return dateKeyFormatter.format(new Date(ts));
+}
+
 export function localDayKey(ts: number): string {
-  const d = new Date(ts);
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  return localDateKey(ts);
 }
 
 export function isToday(ts: number, now = Date.now()): boolean {
   return localDayKey(ts) === localDayKey(now);
 }
 
-export function localDateKey(ts = Date.now()): string {
-  const d = new Date(ts);
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${month}-${day}`;
+function keyToUtcDate(key: string): Date {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+function utcDateToKey(date: Date): string {
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${date.getUTCFullYear()}-${month}-${day}`;
 }
 
 export function isValidDateKey(value: string): boolean {
@@ -175,26 +205,27 @@ export function isValidDateKey(value: string): boolean {
 export function parseDateKey(key: string): Date | null {
   if (!isValidDateKey(key)) return null;
   const [year, month, day] = key.split("-").map(Number);
-  return new Date(year, month - 1, day, 12);
+  return new Date(Date.UTC(year, month - 1, day, 12));
 }
 
-// Data del prossimo sabato (chiave YYYY-MM-DD). Se oggi è sabato, di default è oggi.
+// Data del prossimo sabato (chiave YYYY-MM-DD, ora italiana). Se oggi è sabato, di default è oggi.
 export function nextSaturdayKey(now = Date.now(), allowToday = true): string {
-  const d = new Date(now);
-  let diff = (6 - d.getDay() + 7) % 7;
+  const base = keyToUtcDate(localDateKey(now));
+  let diff = (6 - base.getUTCDay() + 7) % 7;
   if (diff === 0 && !allowToday) diff = 7;
-  d.setDate(d.getDate() + diff);
-  return localDateKey(d.getTime());
+  base.setUTCDate(base.getUTCDate() + diff);
+  return utcDateToKey(base);
 }
 
 export function formatScheduledDate(key: string, now = Date.now()): string {
   const date = parseDateKey(key);
   if (!date) return key;
   if (key === localDateKey(now)) return "Oggi";
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  if (key === localDateKey(tomorrow.getTime())) return "Domani";
+  const tomorrow = keyToUtcDate(localDateKey(now));
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  if (key === utcDateToKey(tomorrow)) return "Domani";
   const label = new Intl.DateTimeFormat("it-IT", {
+    timeZone: "UTC",
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -265,6 +296,16 @@ export function makeOrder(input: NewOrderInput, code: string, now = Date.now()):
 }
 
 export function createDemoOrders(now = Date.now()): Order[] {
+  // Vicino alla mezzanotte gli orari demo restano dentro il giorno di oggi (ora italiana).
+  const timeParts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: BUSINESS_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(now));
+  const pick = (type: string) => Number(timeParts.find((part) => part.type === type)?.value ?? 0);
+  const elapsedMin = Math.max(1, Math.floor(pick("hour") * 60 + pick("minute") + pick("second") / 60));
   const makeDemo = (
     code: string,
     customerName: string,
@@ -282,7 +323,8 @@ export function createDemoOrders(now = Date.now()): Order[] {
       return { itemId, name: item.name, price: item.price, qty };
     });
     const { subtotal, deliveryFee, total } = computeTotals(lines);
-    const createdAt = now - minutesAgo * 60 * 1000;
+    const safeAgo = Math.min(minutesAgo, Math.max(0, elapsedMin - 1));
+    const createdAt = now - safeAgo * 60 * 1000;
     return {
       id: `demo-${code.toLowerCase()}`,
       code,
@@ -390,6 +432,8 @@ export function toWhatsAppNumber(phone: string): string {
 }
 
 export function waLink(phone: string, message: string): string {
+  const digits = phone.replace(/[^0-9]/g, "");
+  if (!digits) return `https://wa.me/?text=${encodeURIComponent(message)}`;
   return `https://wa.me/${toWhatsAppNumber(phone)}?text=${encodeURIComponent(message)}`;
 }
 
@@ -439,12 +483,16 @@ export function buildRiderStartedWhatsApp(order: Order, pizzeriaName: string): s
   ].join("\n");
 }
 
-export function buildReviewRequestWhatsApp(order: Order, pizzeriaName: string): string {
+export function buildReviewRequestWhatsApp(
+  order: Order,
+  pizzeriaName: string,
+  reviewUrl: string = REVIEW_URL,
+): string {
   return [
     `Ciao ${order.customerName.split(" ")[0]}, grazie per aver ordinato da ${pizzeriaName}! 🍕`,
     "Com'era la pizza? Ci farebbe davvero piacere saperlo.",
     "Lascia una recensione su Google, ci aiuti a farci conoscere in città:",
-    REVIEW_URL,
+    reviewUrl,
     "Grazie e a presto!",
   ].join("\n");
 }

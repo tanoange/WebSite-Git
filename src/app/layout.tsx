@@ -16,9 +16,9 @@ const sans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "'O Piennolo · Ordina Diretto & Rider Board",
+  title: "Ordina Diretto & Rider Board",
   description:
-    "Prototipo interattivo per Pizzeria 'O Piennolo a Legnano: ordine diretto, lavagna live banco e rider, tracking del cliente.",
+    "Ordine diretto senza commissioni, lavagna live banco e rider, tracking del cliente.",
 };
 
 export const viewport: Viewport = {

@@ -144,6 +144,9 @@ export async function POST(request: NextRequest) {
   if (address.length < 5) return jsonError("Inserisci l'indirizzo di consegna.", 400);
   if (!SLOTS.some((s) => s.label === slot)) return jsonError("Scegli una fascia orario valida.", 400);
   if (scheduledDate && !isValidDateKey(scheduledDate)) return jsonError("Data di prenotazione non valida.", 400);
+  if (scheduledDate && scheduledDate < localDateKey()) {
+    return jsonError("La data di prenotazione è già passata.", 400);
+  }
 
   const items = buildOrderLines(
     rawItems.map((entry) => ({

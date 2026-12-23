@@ -262,6 +262,15 @@ textarea {
   min-width: 0;
 }
 
+.pn-brand > div {
+  min-width: 0;
+}
+
+.pn-brand-name,
+.pn-brand-sub {
+  overflow-wrap: anywhere;
+}
+
 .pn-logo {
   display: inline-grid;
   place-items: center;
@@ -1253,6 +1262,7 @@ textarea {
 .pn-board-switch {
   display: inline-flex;
   flex-wrap: wrap;
+  max-width: 100%;
   gap: 4px;
   padding: 4px;
   margin-bottom: 18px;
@@ -1260,6 +1270,24 @@ textarea {
   border: 2px solid var(--lava);
   border-radius: 999px;
   box-shadow: 3px 3px 0 rgba(27, 20, 18, 0.9);
+}
+
+@media (max-width: 560px) {
+  .pn-board-switch {
+    display: flex;
+    width: 100%;
+    border-radius: 18px;
+  }
+
+  .pn-board-switch button {
+    flex: 1 1 140px;
+    justify-content: center;
+    text-align: center;
+    border-radius: 12px;
+    padding: 9px 10px;
+    font-size: 12px;
+    white-space: normal;
+  }
 }
 
 .pn-board-switch button {
@@ -1529,6 +1557,8 @@ textarea {
 
 .pn-order-card {
   display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
   gap: 9px;
   padding: 12px;
   background: #fffdf8;

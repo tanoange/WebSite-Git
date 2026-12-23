@@ -131,7 +131,7 @@ export default function WhatsAppModal({
           </button>
         </div>
         <p className="pn-modal-fine">
-          Prototipo dimostrativo: nessun messaggio viene inviato automaticamente.
+          Controlla il testo prima di inviarlo su WhatsApp.
         </p>
       </div>
     </div>

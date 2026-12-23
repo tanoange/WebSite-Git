@@ -11,7 +11,6 @@ import {
 import {
   DELIVERY_FEE,
   MIN_ORDER,
-  PHONE_WHATSAPP,
   SLOTS,
   brandDishName,
   buildNewOrderWhatsApp,
@@ -25,13 +24,14 @@ import WhatsAppModal from "./whatsapp-modal";
 
 type Props = {
   pizzeriaName: string;
+  whatsappPhone: string;
   onCreateOrder: (input: NewOrderInput) => Promise<Order>;
   onGoTracking: (orderId: string) => void;
 };
 
 type FormErrors = Partial<Record<"name" | "phone" | "address" | "slot" | "cart", string>>;
 
-export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }: Props) {
+export default function OrderView({ pizzeriaName, whatsappPhone, onCreateOrder, onGoTracking }: Props) {
   const [activeCategory, setActiveCategory] = useState<CategoryId>("classiche");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [peakMode, setPeakMode] = useState(true);
@@ -115,7 +115,7 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
     const nextErrors: FormErrors = {};
     if (name.trim().length < 2) nextErrors.name = "Scrivi il tuo nome.";
     if (phone.replace(/[^0-9]/g, "").length < 8) nextErrors.phone = "Scrivi un numero di telefono valido.";
-    if (address.trim().length < 5) nextErrors.address = "Scrivi via, numero civico e Legnano.";
+    if (address.trim().length < 5) nextErrors.address = "Scrivi via e numero civico.";
     if (!slotLabel) nextErrors.slot = "Scegli una fascia orario per la consegna.";
     if (cartCount === 0) nextErrors.cart = "Il carrello è vuoto: aggiungi almeno una pizza.";
     else if (subtotal < MIN_ORDER) {
@@ -164,7 +164,7 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
           </h2>
           <p className="pn-lead">
             Scegli le pizze, la fascia orario e invia la comanda al banco. Minimo{" "}
-            {formatEuro(MIN_ORDER)}, consegna {formatEuro(DELIVERY_FEE)} a Legnano.
+            {formatEuro(MIN_ORDER)}, consegna {formatEuro(DELIVERY_FEE)} a domicilio.
           </p>
         </div>
         <div className="pn-promise" aria-label="Vantaggi dell'ordine diretto">
@@ -290,7 +290,7 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
 
             <div className="pn-totals">
               <div><span>Subtotale</span><span>{formatEuro(subtotal)}</span></div>
-              <div><span>Consegna a Legnano</span><span>{cartCount > 0 ? formatEuro(DELIVERY_FEE) : formatEuro(0)}</span></div>
+              <div><span>Consegna a domicilio</span><span>{cartCount > 0 ? formatEuro(DELIVERY_FEE) : formatEuro(0)}</span></div>
               <div className="pn-total-row"><span>Totale</span><span>{formatEuro(total)}</span></div>
             </div>
 
@@ -380,7 +380,7 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
                 type="text"
                 value={address}
                 onChange={(event) => { setAddress(event.target.value); setErrors((prev) => ({ ...prev, address: undefined })); }}
-                placeholder="Via, numero civico, Legnano"
+                placeholder="Via, numero civico, città"
                 autoComplete="street-address"
                 aria-invalid={Boolean(errors.address)}
               />
@@ -440,7 +440,7 @@ export default function OrderView({ pizzeriaName, onCreateOrder, onGoTracking }:
         actions={[
           {
             label: "Apri WhatsApp",
-            href: waLink(PHONE_WHATSAPP, whatsappMessage),
+            href: waLink(whatsappPhone, whatsappMessage),
             variant: "primary",
           },
           {
