@@ -35,3 +35,7 @@ Quando l utente chiede di cercare attivita in una zona o analizzare un azienda (
 
 ## Ponte Agency Agents (.cursor/rules/)
 Prima di ogni attivita (analisi, proposta commerciale, prototipo Micro-Tool AI o sito web), leggi sempre tutti i file presenti nella cartella .cursor/rules/ e lavora coordinando la squadra tramite @agents-orchestrator.mdc.
+
+
+## Brand & Contenuti (Studio Debloque)
+Per script Reel e strategia IG/TikTok attiva .

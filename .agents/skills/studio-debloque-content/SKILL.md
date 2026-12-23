@@ -1,0 +1,3 @@
+# Skill: Studio Debloque Content & Brand
+Brand: Studio Debloque - Automatizziamo cio che ti fa perdere tempo, clienti e denaro.
+Regole: Mai parlare di AI generica o ChatGPT. Focus n.1 Pizzerie (setup 250-350 euro, canone 290-350 euro/mese, mai sotto 99 euro e mai WhatsApp marketing illimitato). Format Reel 30-40s Il problema che nessuno vede: 0-3s Hook economico, 3-8s Contesto + Open Loop 1, 8-15s Tensione + Re-hook, 15-23s Spiegazione + Open Loop 2, 23-32s Dimostrazione schermo micro-tool (Prima -> Durante -> Dopo), 32-40s Payoff + domanda finale. Pura narrazione pulita senza intestazioni, niente promesse assolute, dichiara sempre se e simulazione o caso reale.
