@@ -20,6 +20,8 @@ Quando l'utente chiede un sito web con elementi 3D:
 
 ## Procedura Analisi Operativa, Micro-Tool AI e Siti Web
 
+Procedura unica, allineata a `.cursor/rules/business-strategist.mdc`: un solo percorso di report, `leads/strategia.md`.
+
 Quando l utente chiede di cercare attivita in una zona o analizzare un azienda (es. autofficine, idraulici, centri estetici, pizzerie a Legnano):
 
 1. **Raccolta Dati:** Se non esiste gia un file nella cartella leads/, esegui scraper.py sulla query richiesta.
@@ -34,8 +36,18 @@ Quando l utente chiede di cercare attivita in una zona o analizzare un azienda (
 
 
 ## Ponte Agency Agents (.cursor/rules/)
-Prima di ogni attivita (analisi, proposta commerciale, prototipo Micro-Tool AI o sito web), leggi sempre tutti i file presenti nella cartella .cursor/rules/ e lavora coordinando la squadra tramite @agents-orchestrator.mdc.
+Prima di ogni attivita (analisi, proposta commerciale, prototipo Micro-Tool AI o sito web), leggi sempre tutti i file presenti nella cartella .cursor/rules/ e lavora coordinando la squadra tramite @agents-orchestrator.mdc, unico punto di ingresso.
 
+## Sistema qualità a 7 livelli e gate di rilascio
+
+Fonte unica: `docs/qualita-e-rilascio.md`. Ruoli: Administrator/Orchestrator (`agents-orchestrator.mdc`), Software Architect (`engineering-software-architect.mdc`), Senior Developer (`engineering-senior-developer.mdc`), Test Engineer (`testing-test-automation-engineer.mdc`), Reality Checker (`testing-reality-checker.mdc`), Security Auditor (`security-auditor.mdc`), Release Manager (`release-manager.mdc`).
+
+- Chi scrive il codice non firma la verifica che lo approva. Nessun agente certifica il proprio lavoro.
+- Reality Checker e Security Auditor non modificano il codice: aprono rilievi.
+- Ogni verifica usa `PASS`, `FAIL`, `NOT TESTED` con evidenza. Default: NEEDS WORK / NO-GO.
+- Deploy di produzione solo con approvazione esplicita dell'utente e dopo Preview verificata.
+- Registro rilasci in `docs/rilasci.md`.
+- Fase 1 (documenti e regole) prima della Fase 2 (codice, test, CI).
 
 ## Brand & Contenuti (Studio Debloque)
-Per script Reel e strategia IG/TikTok attiva .
+Per script Reel e strategia IG/TikTok attiva la skill `studio-debloque-content` (`.agents/skills/studio-debloque-content/SKILL.md`). Non parlare di AI generica o ChatGPT. Nessun brand di altri locali in testi, commenti e dati demo.
