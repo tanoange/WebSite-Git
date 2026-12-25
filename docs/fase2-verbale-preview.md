@@ -1,10 +1,10 @@
 # Verbale di verifica Fase 2 — Preview e intervento correttivo
 
-Data: 24 dicembre 2026 (Europe/Rome)
-Branch: `feat/fase2-macchina-stati-sicurezza-qa` (base `871ef2c`, modifiche Fase 2 e intervento correttivo non ancora committate)
-Preview Vercel (non produzione) dell'ultimo deploy autorizzato: https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-184ieth0s.vercel.app (deployment `CA2GkmUVH4eSMwW6WbcJ2L3CRPsf`)
-Ambiente Preview: Redis dedicato `piennolo:orders:test`
-Stato: **STOP assoluto** — nessun commit, nessun push, nessun deploy (nemmeno Preview), nessuna modifica alle variabili d'ambiente o Production. Il nuovo codice correttivo **non è ancora sulla Preview**: le voci che richiedono la Preview restano `NOT TESTED`.
+Data: 25 dicembre 2026 (Europe/Rome) — aggiornamento chiusura definitiva Fase 2
+Branch: `feat/fase2-macchina-stati-sicurezza-qa` (base `871ef2c`; commit locale `6d66fbd` — push rifiutato da GitHub per scope del token, vedi §4.4)
+Preview Vercel (non produzione) verificata: https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-amv2b5zqx.vercel.app (deployment `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`, target Preview, creato da CLI da worktree pulito al commit locale `6d66fbd`; metadati Git del deployment vuoti perché l'integrazione Git del progetto non è collegata)
+Ambiente Preview: Redis dedicato `piennolo:orders:test`; `DEMO_RESET_TOKEN` configurato solo in Preview
+Stato: verifiche locali, Preview e fault injection Redis eseguite; push del branch e GitHub Actions **bloccati** dal permesso del token GitHub (`repo` senza `workflow`); nessun merge, nessun deploy Production, nessuna modifica alle variabili d'ambiente o ai dati Production. Fase 2 **NON APPROVATA** in attesa di revisione e autorizzazione esplicita dell'utente.
 
 > Nota di processo: le verifiche sotto sono state eseguite dallo stesso agente che ha coordinato le correzioni. Non sono una certificazione indipendente. La revisione indipendente (Reality Checker e Security Auditor su Preview, release gate) resta in attesa dell'ispezione dell'utente.
 
@@ -14,23 +14,23 @@ Rilievi dell'ispezione e correzioni:
 
 | # | Area | Gravità | Esito | Sintesi |
 |---|---|---|---|---|
-| 5 | C5 nell'interfaccia | Media | PASS (locale) | Flusso operatore completo in UI: PIN, token server, Cancella in IN CONSEGNA, motivo obbligatorio, conferma, logout, messaggi 400/401/403/409 |
+| 5 | C5 nell'interfaccia | Media | PASS (locale e Preview) | Flusso operatore completo in UI: PIN, token server, Cancella in IN CONSEGNA, motivo obbligatorio, conferma, logout, messaggi 400/401/403/409. Smoke UI Preview 6/6 |
 | 6 | Idempotenza POST non atomica | Alta | PASS | Script Lua atomico: chiave idempotenza + ordine + versione in un'unica operazione; semantica di chiave assente/vuota/ripetuta/payload diverso definita |
 | 7 | Concorrenza Redis e aggiornamenti persi | Alta | PASS | Controllo ottimistico di versione con CAS Lua e retry; test su Redis reale |
 | 8 | Vulnerabilità npm (dev e produzione) | Media | PASS | Aggiornati Next 16.5.3, eslint-config-next 16.5.3 e dipendenze transitive; `npm audit` completo 0 vulnerabilità |
-| 9 | Reset demo azzerabile dall'esterno | Media | Aperto con mitigazione | Rate limit + controllo stessa origine + supporto `DEMO_RESET_TOKEN`; il token non è configurato (nessuna modifica env autorizzata) → rischio residuo |
+| 9 | Reset demo azzerabile dall'esterno | Media | PASS (Preview) | `DEMO_RESET_TOKEN` generato con `openssl rand -hex 32` e configurato solo in Preview (64 hex verificati); `Origin` obbligatoria in Preview. Su Preview: token assente 401, errato 403, valido senza Origin 403, Origin esterno/`null` 403, valido con stessa origine 200 |
 | 10 | Fallback impliciti del segreto sessione | Media | PASS | `operatorSecret()` usa solo `OPERATOR_SESSION_SECRET`; se manca: login 503, verifica 403 |
-| 11 | `x-forwarded-for` per rate limit | Bassa | Aperto accettato | Su Vercel l'header è impostato dalla piattaforma; su self-hosting serve un proxy fidato |
+| 11 | `x-forwarded-for` per rate limit | Bassa | **RISCHIO ACCETTATO** | Su Vercel Preview l'header è impostato dalla piattaforma: 11 richieste con `x-forwarded-for` falsificati diversi → 10×201 e 11ª 429 con `Retry-After: 60`. In self-hosting serve un proxy attendibile + politica di estrazione IP (vedi `docs/qualita-e-rilascio.md` §5). Rischio accettato, non eliminato |
 
 ## 1. Test Engineer — esiti comandi
 
-Ambiente: Node 24.22.0, macOS; Redis Upstash locale da `.env.local` (usato solo in `tests/integration/redis-concurrency.test.ts` con chiave dedicata `vitest:orders:<random>`, mai la chiave della Preview).
+Ambiente: Node 24.22.0, macOS; Redis Upstash da `.env.local` (usato in `tests/integration/redis-concurrency.test.ts` con chiave dedicata `vitest:orders:<random>` e in `tests/integration/redis-fault-injection.test.ts` con namespace `vitest:fault:<random>`, mai la chiave della Preview `piennolo:orders:test` né le chiavi applicative).
 
 | Voce | Esito | Evidenza |
 |---|---|---|
 | `npm run lint` | PASS | exit 0, nessun errore |
 | `npx tsc --noEmit` | PASS | exit 0 |
-| `npm run test` (Vitest unit + integrazione) | PASS | Chiusura Fase 2 (25 dic 2026): 10 file, **125 test passati** (unit 113 + integrazione Redis 12), durata 9.95 s. Revisione precedente: 10 file, 121 test (unit 110 + Redis 11), durata 7.33 s. Verifica precedente: 107 test (unit 99 + Redis 8) |
+| `npm run test` (Vitest unit + integrazione) | PASS | Chiusura definitiva (25 dic 2026): 11 file, **127 test passati** (unit 113 + integrazione Redis 14 = `redis-concurrency` 12 + `redis-fault-injection` 2); `npm run verify` exit 0. Chiusura precedente: 10 file, 125 (unit 113 + Redis 12). Revisione precedente: 10 file, 121 (unit 110 + Redis 11). Verifica precedente: 107 (unit 99 + Redis 8) |
 | `npm run build` | PASS | exit 0; build con Next 16.5.3; route `/`, `/api/demo/reset`, `/api/operator/session`, `/api/orders` |
 | `npm run verify` (lint + tsc + test + build) | PASS | exit 0 |
 | `npx playwright test` (E2E locale) | PASS | Chiusura Fase 2 (25 dic 2026): **44 esecuzioni passate su 44** = 22 dichiarazioni `test()` × 2 viewport (mobile 390, desktop 1440), durata 1.4 min. Per file: board-flow 8 esecuzioni (4 test × 2), brand-url 4 (2 × 2), customer-order 4 (2 × 2), idempotency-client 20 (10 × 2), scheduled-flow 8 (4 × 2). Revisione precedente: 36/36 (18 test × 2 viewport, durata 41.1 s) |
@@ -41,36 +41,40 @@ Ambiente: Node 24.22.0, macOS; Redis Upstash locale da `.env.local` (usato solo 
 | Nuovo test errore persistenza (`tests/unit/idempotency-failure.test.ts`) | PASS | 1 test: errore → 500 senza ordine né chiave; retry → 201; replay → 200; un solo ordine |
 | Nuovi test concorrenza store (`tests/unit/store-concurrency.test.ts`) | PASS | 4 test: 20 aggiornamenti simultanei di ordini diversi senza perdite; stesso ordine uno vince; conflitto di versione rifiutato; commit idempotente in replay |
 | Nuovi test sicurezza (`tests/unit/security.test.ts`) | PASS | 16 test (7 + 9 nuovi fail-closed): reset in produzione 403, `DISABLE_DEMO_RESET` 403, `DEMO_RESET_TOKEN` 401/403/200, Origin esterno 403 / stessa origine 200, rate limit reset 429, credenziali admin 401/403/segreto mancante 403, Bearer valido 200; i 9 nuovi: Preview senza token 403, token assente 401, errato 403, valido senza Origin 403, valido con Origin 200, senza Origin e senza token 403, Production 403, locale senza Origin 200, locale stessa origine 200 |
+| Fault injection Redis reale (`tests/integration/redis-fault-injection.test.ts`) | PASS | 2 test su Redis reale con proxy HTTP locale verso Upstash: (1) SET fallita nel commit → 500, blob invariato (ordini, versione 1, mappa idempotenza), retry stessa chiave 201, replay 200, un solo ordine, operazione successiva 201; (2) 3 cicli ripetuti di SET fallita con stato sempre invariato e operazione valida successiva. Dettagli e punto di iniezione in §4.6 |
 | Test integrazione Redis reale (`tests/integration/redis-concurrency.test.ts`) | PASS | Chiusura Fase 2: **12 test** = 9 test di concorrenza/idempotenza/rate limit + 3 test C5. Revisione precedente: 11 test = 8 test di concorrenza/idempotenza + 3 test C5. Concorrenza/idempotenza: ping; 15 aggiornamenti simultanei senza perdite; conflitto di versione; due POST simultanei stessa chiave → un solo ordine e 200+201, payload diverso 409; due chiavi diverse → due ordini; rate limit raggiunto su Redis → replay con la stessa chiave 200 e un solo ordine, chiave nuova 429 con `Retry-After: 60`; PATCH simultanei su ordini diversi entrambi salvati; PATCH simultanei stesso ordine → 200+409; bake+cancel concorrenti → 200+200 (bake poi cancel, C3) oppure 200+409 (cancel poi bake), stato finale sempre `cancelled` e nessuna perdita. C5: Scenario 1 revoca prima del commit → 403 e ordine resta `delivering`; Scenario 2 commit prima della revoca → 200 e successive 403; scenario concorrente (`Promise.all`, non interleaving deterministico) → 200 o 403, stato coerente, e dopo revoca completata nessuna cancellazione viene committata con lo stesso token. Verifica precedente: 8 test |
-| Playwright completo eseguito contro la Preview | NOT TESTED | Il nuovo codice non è deployato (deploy non autorizzato); l'ultima verifica completa è in locale |
-| CI GitHub `quality.yml` | NOT TESTED | Workflow non modificato; richiede push del branch (non autorizzato) |
+| Smoke UI Playwright sulla Preview nuova | PASS | 6/6 esecuzioni = 3 test × 2 viewport (mobile 390, desktop 1440) contro `https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-amv2b5zqx.vercel.app`: apertura lavagna e creazione ordine con console pulita e nessuna richiesta API inattesa; retry dopo risposta persa, dopo 429 con `Retry-After` e dopo errore di rete senza duplicati; C5 in interfaccia (PIN errato/corretto, motivo obbligatorio, conferma, logout). Durata 40.9 s. I test completi locali restano 44/44 |
+| CI GitHub `quality.yml` | NOT TESTED (bloccata) | Push rifiutato da GitHub: il token salvato ha solo scope `repo`; la creazione di `.github/workflows/quality.yml` richiede scope `workflow`. Workflow non eseguito; nessun PASS dichiarato |
 
 ## 2. API smoke sulla Preview
 
-Gli smoke della sessione precedente sono validi solo per il deployment `CA2GkmUVH4eSMwW6WbcJ2L3CRPsf` (codice precedente all'intervento correttivo). Per il codice correttivo:
+Preview verificata: `https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-amv2b5zqx.vercel.app` (deployment `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`, target Preview, Redis `piennolo:orders:test`, `DEMO_RESET_TOKEN` presente solo in Preview).
 
 | Voce | Esito | Evidenza |
 |---|---|---|
-| Smoke API su nuova build in Preview | NOT TESTED | Nessun deploy Preview autorizzato |
-| Verifica UI su Preview (C5, sessione operatore) | NOT TESTED | Nessun deploy Preview autorizzato |
+| Smoke API su nuova build in Preview | PASS | 8/8 check: GET lavagna 200; reset demo 200 (4 ordini); creazione 201 + replay 200 stessa chiave + un solo ordine + persistenza Redis; transizioni vietate/stato arbitrario 409; bake→ready→dispatch 200 con `etaAt`; prenotato futuro→`moveToToday` 200 `confirmed` con data oggi Europe/Rome e nessuna cottura; C5 PIN errato 401, login 200, senza motivo 400, senza token 401, con token 200 e `cancelledBy`/`cancelledFrom`/`cancelledAt`/`cancelReason`; logout/revoca 200, token revocato 403 con ordine fermo in `delivering`; reset finale 200 e persistenza coerente |
+| Verifica UI su Preview (C5, sessione operatore) | PASS | Smoke Playwright 6/6 (3 test × 2 viewport): apertura lavagna e creazione ordine con console pulita, nessun `pageerror` e nessuna richiesta API inattesa; retry risposta persa + 429 (`Riprova tra 5 secondi`) + replay stessa chiave; retry errore di rete; C5 UI con PIN, motivo obbligatorio, conferma, logout; verifica server dei campi C5 |
+| Reset demo su Preview: token assente / errato / valido, Origin | PASS | Token assente + Origin → 401; token errato → 403; token valido senza Origin → 403; token valido + Origin esterno → 403; token valido + `Origin: null` → 403; token valido + stessa origine → 200 con 4 ordini |
+| Rate limit IP su Preview | PASS (RISCHIO ACCETTATO) | 11 richieste valide con `x-forwarded-for` falsificati diversi → 10×201 e 11ª 429 con `Retry-After: 60`; chiave nuova sotto limite → 429 `Retry-After: 60`; replay stessa chiave → 200 `replay: true` stesso ordine; stessa chiave payload diverso → 409. Vercel ignora l'header falsificato del client |
+| Errori Console e richieste API inattese | PASS | Test UI Preview: `consoleErrors=[]`, `pageErrors=[]`, richieste API osservate solo `GET /api/orders` e `POST /api/orders` nel flusso di creazione; nessun overflow orizzontale a 390 px |
 
 ## 3. Reality Checker — checklist (voci critiche)
 
 | Voce | Esito | Evidenza |
 |---|---|---|
-| Flusso cliente oggi: apertura senza login, minimo 10 €, consegna 2 €, fasce sature, invio, codice, WhatsApp | PASS (locale) / NOT TESTED (Preview nuova) | E2E `customer-order` (2 test × 2 viewport); Preview: da riverificare dopo deploy |
+| Flusso cliente oggi: apertura senza login, minimo 10 €, consegna 2 €, fasce sature, invio, codice, WhatsApp | PASS (locale e Preview) | E2E `customer-order` (2 test × 2 viewport); Preview: smoke UI 6/6 (apertura, creazione ordine, mobile 390 e desktop 1440) + smoke API 8/8 |
 | Prenotazione futura in PRENOTATI, fuori da lavagna oggi | PASS (locale) | E2E `scheduled-flow` |
 | Sposta a oggi → Da Preparare senza cottura; Inforna manuale; Sposta data | PASS (locale) | E2E `scheduled-flow` |
 | PRONTO, IN CONSEGNA, CONSEGNATO; `etaAt` invariato; `deliveredAt` registrato | PASS (locale) | E2E `board-flow` + test API |
 | Transizioni vietate: 409 API, nessun pulsante non valido in UI | PASS (locale) | E2E `board-flow` |
 | Cancellazione tracciata; C5 rifiutata senza autorizzazione | PASS (locale) | Test API `c5-auth`, `api-orders`; E2E C5 UI |
-| **C5 in interfaccia: login PIN, motivo obbligatorio, conferma esplicita, logout** | PASS (locale) | E2E `board-flow` "C5 in interfaccia…" su 390 px e 1440 px: PIN errato mostra messaggio e nessun accesso; PIN corretto mostra identità operatore; il campo PIN non resta compilato; il token non finisce in `localStorage`; Cancella su OP-1039 apre dialogo; Conferma disabilitata senza motivo e senza spunta; con motivo e spunta l'ordine esce dalla lavagna; Esci riporta al campo PIN |
+| **C5 in interfaccia: login PIN, motivo obbligatorio, conferma esplicita, logout** | PASS (locale e Preview) | E2E `board-flow` "C5 in interfaccia…" su 390 px e 1440 px; smoke UI Preview (mobile 390 e desktop 1440) con PIN errato/corretto, identità operatore, token non in `localStorage`, Conferma disabilitata senza motivo/spunta, motivo + conferma, verifica server `cancelledBy`/`cancelledFrom`/`cancelReason`, logout; smoke API Preview: PIN errato 401, login 200, motivo mancante 400, senza token 401, token valido 200, logout 200, token revocato 403 |
 | Pulsanti Cancella nelle altre colonne: conferma esplicita, nessun invio silenzioso di motivo vuoto | PASS (locale) | Tutte le colonne aprono lo stesso dialogo con conferma; motivo facoltativo solo per C1–C4 (contratto); E2E `scheduled-flow` aggiornato |
 | Errori UI 400/401/403/409 | PASS (locale) | `piennolo-app.tsx`: 401/403 → messaggio dedicato e sessione locale rimossa; 400/404/409/429 → messaggio del server in toast e nel dialogo; offline C5 bloccata con messaggio |
-| Reset demo: 3 ordini di oggi + 1 prenotato | PASS (locale) | E2E `board-flow`; test security |
+| Reset demo: 3 ordini di oggi + 1 prenotato | PASS (locale e Preview) | E2E `board-flow`; test security; Preview: reset con token e stessa origine 200 con 4 ordini; token assente 401, errato 403, senza Origin 403, Origin esterno/`null` 403 |
 | Personalizzazione URL: nessun residuo, barra nascosta, 390px, console vuota | PASS (locale) | E2E `brand-url` |
 | Fuso e mezzanotte | PASS | Test unitari `order-metrics` |
-| Persistenza tra ricariche (Redis) e API non disponibile | PASS (locale con Redis reale) / NOT TESTED (Preview nuova) | Test integrazione Redis; fallback locale E2E |
+| Persistenza tra ricariche (Redis) e API non disponibile | PASS (locale e Preview) | Test integrazione Redis; fallback locale E2E; Preview: ordine creato 201, replay 200, GET successiva lo restituisce (Redis `piennolo:orders:test`) |
 | Contatori coerenti (14 proprietà, partizione, `commissionSaved` intero) | PASS | Test unitari `order-metrics` |
 
 ## 4. Security Auditor — rilievi
@@ -79,12 +83,12 @@ Gli smoke della sessione precedente sono validi solo per il deployment `CA2GkmUV
 |---|---|---|---|---|---|
 | 1 | Media | Env Preview | Credenziali Preview segnaposto `y` per bug CLI Vercel | Rotazione eseguita il 24 dic (vedi §4.1); vecchie credenziali rifiutate; nessun valore in repository/log | Chiuso su Preview (Production non toccata) |
 | 2 | Bassa | Dipendenze | `npm audit` segnalava high/critical dev e moderate produzione | Aggiornamenti mirati (vedi §4.4). `npm audit`: 10 → **0 vulnerabilità**; `npm audit --omit=dev`: 0 | Chiuso |
-| 3 | Bassa | Rate limit | `x-forwarded-for` usato per l'IP | Su Vercel impostato dalla piattaforma; su self-hosting serve proxy fidato | Aperto accettato (basso) |
+| 3 | Bassa | Rate limit | `x-forwarded-for` usato per l'IP | Su Vercel l'header è impostato dalla piattaforma (verificato su Preview: header falsificati ignorati, 11ª richiesta 429 `Retry-After: 60`); in self-hosting l'header è controllabile dal client: serve un reverse proxy attendibile che sovrascriva l'header e una politica esplicita di estrazione IP (vedi `docs/qualita-e-rilascio.md` §5 e §4.6) | **RISCHIO ACCETTATO** (non eliminato; basso) |
 | 4 | Info | Contratto API | Introdotto HTTP 429 per rate limit | Formalizzato in `docs/qualita-e-rilascio.md` §3.2 e `.cursor/rules/engineering-software-architect.mdc`: `200/201, 400, 401/403, 404, 409, 429 per rate limiting superato`; nota sul 422 invariata | Chiuso / Formalizzato |
 | 5 | Media | UI C5 | Cancellazione da IN CONSEGNA non completabile dall'interfaccia | UI operatore in `board-view.tsx`/`piennolo-app.tsx`, test `c5-auth` (11) + E2E (2) | Chiuso (verifica locale) |
 | 6 | Alta | `POST /api/orders` | Controllo idempotenza e creazione non atomici → possibili duplicati | Script Lua atomico + test concorrenti unit e Redis reale (vedi §4.2) | Chiuso |
 | 7 | Alta | `src/lib/store.ts` | Serializzazione solo in memoria → aggiornamenti persi tra istanze serverless | CAS su versione con Lua, retry e test Redis reale (vedi §4.3) | Chiuso |
-| 8 | Media | Reset demo | Chiunque poteva azzerare la Preview entro il rate limit | Rate limit + controllo `Origin` + `DEMO_RESET_TOKEN` opzionale; test `security` | **Aperto** con mitigazione: `DEMO_RESET_TOKEN` non è configurato e non è stato possibile impostarlo in questo intervento (env vietate) |
+| 8 | Media | Reset demo | Chiunque poteva azzerare la Preview entro il rate limit | Rate limit + controllo `Origin` + `DEMO_RESET_TOKEN` configurato solo in Preview (64 hex verificati); su Preview 401/403/403/403/200 secondo contratto; test `security` | **Chiuso** (verifica Preview reale) |
 | 9 | Media | Sessione operatore | `operatorSecret()` aveva fallback su `ADMIN_RESET_SECRET` e token Redis | Solo `OPERATOR_SESSION_SECRET`; se manca login 503 e verifica 403; test `c5-auth` | Chiuso |
 | 10 | Bassa | Revisione dipendenze transitive | Verificare che l'aggiornamento non introduca regressioni | `verify` e Playwright 36/36 verdi dopo l'aggiornamento (vedi §4.4) | Chiuso |
 
@@ -152,7 +156,7 @@ Report iniziale: 10 vulnerabilità (1 critical, 9 moderate, 0 high; 2 moderate a
 | `cross-spawn` | 7.0.6 (transitiva di eslint) | dev | Command injection su Windows (GHSA-ghv9-86vm-4v8m), critical | 7.1.2 | Risolta |
 | `semver` | 7.8.5 (transitiva) | dev | ReDoS nel parsing dei range (GHSA-rfgr-cjwv-66j6), moderate | 7.8.6 | Risolta |
 
-Intervento: `npm install next@16.5.3 eslint-config-next@16.5.3` e `npm audit fix` **senza `--force`** e senza major non compatibili; nessun aggiornamento indiscriminato (React, Spline, Vitest, Playwright, Tailwind, TypeScript invariati). `package-lock.json` rigenerato (1 pacchetto aggiunto, 18 modificati). Compatibilità verificata in quella fase: `npm run lint` exit 0, `tsc --noEmit` exit 0, Vitest 107/107, build Next 16.5.3 exit 0, Playwright 24/24 (12 test × 2 viewport, suite di allora). Dopo l'intervento correttivo finale: Vitest 121/121, Playwright 36/36 (18 test × 2 viewport). Chiusura Fase 2 (25 dic 2026): Vitest 125/125 (unit 113 + Redis 12), Playwright 44/44 (22 test × 2 viewport).
+Intervento: `npm install next@16.5.3 eslint-config-next@16.5.3` e `npm audit fix` **senza `--force`** e senza major non compatibili; nessun aggiornamento indiscriminato (React, Spline, Vitest, Playwright, Tailwind, TypeScript invariati). `package-lock.json` rigenerato (1 pacchetto aggiunto, 18 modificati). Compatibilità verificata in quella fase: `npm run lint` exit 0, `tsc --noEmit` exit 0, Vitest 107/107, build Next 16.5.3 exit 0, Playwright 24/24 (12 test × 2 viewport, suite di allora). Dopo l'intervento correttivo finale: Vitest 121/121, Playwright 36/36 (18 test × 2 viewport). Chiusura Fase 2 (25 dic 2026): Vitest 125/125 (unit 113 + Redis 12), Playwright 44/44 (22 test × 2 viewport). Chiusura definitiva (25 dic 2026): Vitest 127/127 (unit 113 + Redis 14: `redis-concurrency` 12 + `redis-fault-injection` 2), Playwright locale 44/44, smoke UI Preview 6/6.
 
 Audit finale:
 
@@ -160,8 +164,8 @@ Audit finale:
 |---|---|---|
 | `npm audit` | PASS | 0 vulnerabilità (info 0, low 0, moderate 0, high 0, critical 0) su 544 dipendenze; rieseguito il 25 dic 2026: exit 0 |
 | `npm audit --omit=dev` | PASS | 0 vulnerabilità; rieseguito il 25 dic 2026: exit 0 |
-| Workflow CI — configurazione | PASS (solo revisione statica) | File `.github/workflows/quality.yml` non modificato: mantiene audit produzione bloccante per gravità alta e audit completo informativo. Configurazione revisionata, non eseguita |
-| Workflow CI — esecuzione GitHub Actions | NOT TESTED | Nessuna esecuzione effettiva: richiede push del branch, non autorizzato. Non dichiarare la CI superata |
+| Workflow CI — configurazione | PASS (solo revisione statica) | File `.github/workflows/quality.yml` revisionato: checkout, Node 20, `npm ci`, lint, typecheck, Vitest, build, audit produzione bloccante per gravità alta e audit completo informativo. Configurazione revisionata, non eseguita |
+| Workflow CI — esecuzione GitHub Actions | NOT TESTED (bloccata) | `git push` rifiutato da GitHub: il token salvato è un PAT classico con scope `repo`; aggiornare/creare `.github/workflows/quality.yml` richiede scope `workflow`. Il commit `6d66fbd` esiste solo in locale; nessuna esecuzione GitHub Actions; nessun PASS dichiarato |
 
 Nessuna vulnerabilità residua nota: il rilievo #2 è chiuso. Non si è usato `--force`; nessuna configurazione CI è stata modificata per nascondere problemi.
 
@@ -178,22 +182,44 @@ File: `src/components/piennolo/board-view.tsx`, `src/components/piennolo/piennol
 
 Test: vedi §1 (`c5-auth`, E2E C5) e §6.
 
+### 4.6 Fault injection Redis — metodo, punto di iniezione, esito (25 dicembre 2026)
+
+Test: `tests/integration/redis-fault-injection.test.ts` (2 test, aggiunti alla suite; girano solo con Redis configurato e in CI vengono saltati perché non ci sono credenziali Redis).
+
+- **Ambiente e isolamento:** Redis Upstash reale configurato da `.env.local` (stesso endpoint usato da Preview/Development), con namespace sacrificabile `vitest:fault:<timestamp>-<random>`; mai la chiave della Preview `piennolo:orders:test`, mai la chiave applicativa predefinita `piennolo:orders`, nessuna chiave di Produzione. Cleanup della chiave in `afterAll`.
+- **Punto di iniezione:** proxy HTTP locale (`127.0.0.1`, porta effimera) tra l'app e Upstash REST. Il proxy inoltra i comandi reali a Redis; in modalità `fail-set` riscrive **solo** la riga `redis.call('SET', ordersKey, cjson.encode(persisted))` dello script Lua di commit in `redis.call('SET', ordersKey, cjson.encode(persisted), 'PIENNOLO_INJECTED_FAULT')`. Lo script viene eseguito realmente da Redis (letture e controlli inclusi) e il comando `SET` viene rifiutato dallo stesso Redis con errore di sintassi (`ERR syntax error`) nel punto di scrittura. Non è un mock del percorso di scrittura: la richiesta di commit raggiunge Redis e fallisce sul comando `SET`.
+- **Preparazione stato noto:** POST valido → 201, versione 1, 5 ordini, 1 voce di idempotenza nel blob.
+- **Verifiche dopo la SET fallita:** risposta API 500; blob Redis identico byte per byte a prima del guasto; versione invariata (1); ordine e chiave di idempotenza del tentativo fallito assenti; nessun ordine parziale; il contatore di commit intercettati aumenta e `lastRedisError` contiene `ERR`.
+- **Rimozione del guasto e ripresa:** rimossa la modalità `fail-set`, retry con la stessa chiave e payload → 201, versione 2, un solo ordine; replay stessa chiave → 200 `replay: true` stesso ordine; operazione valida successiva con chiave nuova → 201.
+- **Riproducibilità:** test dedicato con 3 cicli consecutivi di SET fallita; a ogni ciclo lo stato resta invariato, poi il retry con la stessa chiave riesce con un solo ordine (versione incrementata di 1).
+- **Esito:** PASS (Redis reale, 2/2 test; `npm run verify` 127/127). Limite dichiarato: il guasto è iniettato riscrivendo la riga SET tramite proxy, non tramite configurazione interna di Redis (non disponibile); la scrittura è comunque eseguita sul server Redis reale e fallisce nel comando SET.
+
+### 4.7 Configurazione Preview e reset demo — prove (25 dicembre 2026)
+
+- `DEMO_RESET_TOKEN` generato con `openssl rand -hex 32`, salvato solo in un file temporaneo esterno con permessi ristretti e non stampato. Aggiunto con `vercel env add DEMO_RESET_TOKEN preview --force --yes --no-sensitive` (exit 0).
+- `vercel env ls production`: nessun `DEMO_RESET_TOKEN`; Production mantiene solo le 5 variabili KV/Redis preesistenti, non modificate. Verifica via `vercel env pull preview` in file temporaneo esterno (poi rimosso): `DEMO_RESET_TOKEN` presente, `len=64`, `hex64=True`.
+- `ORDERS_REDIS_KEY` in Preview = `piennolo:orders:test`.
+- Deploy Preview: `vercel deploy --yes` da worktree pulito al commit locale `6d66fbd` → deployment `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`, target `preview`, stato `READY`, URL `https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-amv2b5zqx.vercel.app`. Metadati Git del deployment vuoti (`VERCEL_GIT_COMMIT_SHA` assente) perché il progetto Vercel non ha l'integrazione Git collegata; la sorgente è il commit locale `6d66fbd` con working tree pulito.
+- Reset demo su Preview: 401 token assente, 403 token errato, 403 token valido senza Origin, 403 Origin esterno, 403 `Origin: null`, 200 token valido + stessa origine. Production non coinvolta.
+
 ## 5. Release Manager — checklist, nota di rilascio, rollback
 
 Checklist:
 
 - [x] Branch dedicato `feat/fase2-macchina-stati-sicurezza-qa`
 - [x] `npm run verify` verde in locale
-- [ ] CI GitHub verde sul commit → NOT TESTED (branch non committato/pushato)
-- [ ] Preview nuova build verificata → NOT TESTED (deploy non autorizzato)
-- [x] Verifiche locali (chiusura Fase 2, 25 dic 2026): Vitest 125/125 (unit 113 + Redis 12), Playwright 44/44 (22 test × 2 viewport, di cui idempotency-client 10 test × 2 = 20 esecuzioni), Redis reale 12/12. Revisione precedente: Vitest 121/121 (unit 110 + Redis 11), Playwright 36/36, Redis reale 11/11; verifica iniziale: Vitest 107/107, Redis 8/8, Playwright 24/24
-- [x] Security Audit: nessun rilievo Alta aperto; rilievo #8 (reset demo) aperto con mitigazione, rischio residuo documentato
+- [x] Commit locale `6d66fbd` sul branch; working tree pulito
+- [ ] Push del branch → **BLOCCATO**: GitHub rifiuta l'aggiornamento di `.github/workflows/quality.yml` con il token attuale (scope `repo`, manca `workflow`)
+- [ ] CI GitHub verde sul commit → NOT TESTED (push bloccato; workflow mai eseguito)
+- [x] Preview nuova build verificata → PASS (`dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`, target Preview; smoke API 8/8, smoke UI 6/6, reset demo e rate limit verificati)
+- [x] Verifiche locali (chiusura definitiva, 25 dic 2026): Vitest 127/127 (unit 113 + Redis 14, di cui fault injection 2), Playwright 44/44 (22 test × 2 viewport), Redis reale 14/14; `npm audit` 0; `npm audit --omit=dev` 0. Revisione precedente: Vitest 125/125 (unit 113 + Redis 12), Playwright 44/44
+- [x] Security Audit: nessun rilievo Alta aperto; #8 reset demo chiuso (token Preview verificato); #3 rate limit **RISCHIO ACCETTATO** documentato; fault injection Redis PASS
 - [x] Verbale con evidenze per ogni voce
 - [x] Nota di rilascio pronta
 - [x] Piano di rollback scritto
 - [ ] Approvazione esplicita dell'utente (in attesa)
-- [ ] Deploy Preview e smoke nuova build
-- [ ] Deploy Produzione e smoke post-rilascio
+- [x] Deploy Preview e smoke nuova build
+- [ ] Deploy Produzione e smoke post-rilascio (vietato in questa fase)
 - [ ] Riga in `docs/rilasci.md`
 
 Nota di rilascio: macchina a stati ufficiale con azioni (`reschedule`, `moveToToday`, `bake`, `ready`, `dispatch`, `deliver`, `cancel`) e 409 sulle transizioni vietate; `orderMetrics` 14 proprietà con partizione esatta e `commissionSaved` intero; cancellazione tracciata e C5 con sessione operatore firmata, scadenza e revoca; interfaccia operatore completa (login PIN, motivo obbligatorio, conferma, logout, messaggi di errore); `POST` con rate limit, idempotenza atomica su Redis e 409 su payload diverso; lavagna con controllo ottimistico di versione e retry su Redis; `DELETE` protetto; reset demo separato, con protezione e token opzionale; colonna PRONTO e Sforna, Sposta a oggi/data, Cancella, badge SCADUTO; dipendenze aggiornate (Next 16.5.3) con `npm audit` a 0; Vitest + Playwright + workflow CI.
@@ -208,15 +234,15 @@ Nota: le voci seguenti sono evidenze tecniche raccolte da un unico agente; non v
 
 | Ruolo | Verifica richiesta | Esito | Evidenza |
 |---|---|---|---|
-| Test Engineer | Verifica tecnica dei test | PASS | Chiusura Fase 2: Vitest 125/125 (unit 113 + Redis 12), Playwright 44/44 (22 test × 2 viewport); test Redis su istanza reale, non in memoria. Revisione precedente: Vitest 121/121, Playwright 36/36, Redis 11/11; verifica iniziale: Vitest 107/107, Redis 8/8, Playwright 24/24 |
-| Reality Checker | Flussi reali e casi limite in locale | PASS | Chiusura Fase 2: E2E C5 UI 2/2, suite completa 44/44 (22 test × 2 viewport), idempotenza client 20 esecuzioni (10 test × 2 viewport, inclusi 429, 4xx definitivo e refresh in attesa); casi limite (motivo mancante, conferma, logout, token scaduto) coperti. Revisione precedente: 36/36, idempotenza client 12 esecuzioni |
-| Reality Checker | Flussi reali su Preview nuova build | NOT TESTED | Deploy non autorizzato |
-| Security Auditor | Nuova revisione di sicurezza (segreti, endpoint, rate limit, autorizzazioni, dipendenze) | PASS con 2 rilievi aperti | Rilievi #3 (basso, accettato) e #8 (medio, mitigato, token non configurato) |
-| Release Manager | Controllo perimetro e condizioni di rilascio | PASS sul perimetro; rilascio NOT TESTED | Perimetro: nessun commit, push, deploy, modifica env; CI (esecuzione) e Preview nuova NOT TESTED |
+| Test Engineer | Verifica tecnica dei test | PASS | Chiusura definitiva: Vitest 127/127 (unit 113 + Redis 14: `redis-concurrency` 12 + fault injection 2), Playwright locale 44/44 (22 test × 2 viewport), smoke UI Preview 6/6; test Redis su istanza reale, non in memoria |
+| Reality Checker | Flussi reali e casi limite in locale | PASS | E2E C5 UI 2/2, suite completa 44/44 (22 test × 2 viewport), idempotenza client 20 esecuzioni; casi limite (motivo mancante, conferma, logout, token scaduto) coperti |
+| Reality Checker | Flussi reali su Preview nuova build | PASS | Preview `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`: smoke API 8/8, smoke UI 6/6 (mobile 390, desktop 1440), reset demo con token/Origin, rate limit con 429 e `Retry-After: 60`, replay, persistenza Redis, console pulita e nessuna richiesta API inattesa. Evidenza prodotta dallo stesso agente, non certificazione indipendente |
+| Security Auditor | Nuova revisione di sicurezza (segreti, endpoint, rate limit, autorizzazioni, dipendenze) | PASS con 1 rischio accettato | #8 chiuso (token Preview verificato), #3 **RISCHIO ACCETTATO** documentato (Vercel verificato; self-hosting richiede proxy attendibile), `npm audit` 0/0, fault injection Redis PASS; nessun rilievo Alta aperto |
+| Release Manager | Controllo perimetro e condizioni di rilascio | PASS sul perimetro; push/CI bloccati; rilascio NOT TESTED | Perimetro: commit locale `6d66fbd`, deploy solo Preview, nessun merge/Production/env Production; push rifiutato da GitHub (scope `workflow` mancante) → GitHub Actions NOT TESTED; Fase 2 NON APPROVATA |
 
 ---
 
-STOP: nessun commit, nessun push, nessun deploy (Preview o Production), nessuna modifica alle variabili d'ambiente o Production. Fase 2 **NON APPROVATA** in attesa dell'ispezione indipendente dell'utente.
+Nota di stato (25 dicembre 2026): le verifiche locali, Preview e fault injection sono state eseguite e verbalizzate; il push del branch e l'esecuzione GitHub Actions restano bloccati dal permesso del token GitHub. Nessun merge, nessun deploy Production, nessuna modifica a variabili o dati Production. Fase 2 **NON APPROVATA** in attesa di revisione e autorizzazione esplicita dell'utente. Stato aggiornato in §8.
 
 ## 7. Intervento correttivo finale (24 dicembre 2026)
 
@@ -224,14 +250,16 @@ Verifiche eseguite (24 dic 2026): `npm run verify` exit 0; Vitest 10 file 121/12
 
 Chiusura dei tre rilievi residui (25 dic 2026): `npm run verify` exit 0; Vitest 10 file **125/125** (unit 113 + Redis 12); Playwright **44/44** (22 test × 2 viewport); Redis reale 12/12; `npm audit` 0; `npm audit --omit=dev` 0. Dettagli in Rilievo A/E e §8.
 
+Chiusura definitiva (25 dic 2026): `npm run verify` exit 0; Vitest 11 file **127/127** (unit 113 + Redis 14, inclusi 2 test fault injection); Playwright locale **44/44**; Redis reale 14/14; smoke API Preview 8/8; smoke UI Preview 6/6; `npm audit` 0; `npm audit --omit=dev` 0; commit locale `6d66fbd`; push/CI bloccati dallo scope del token GitHub. Dettagli in §1, §2, §4.6, §4.7 e §8.
+
 ### Rilievo A — Idempotenza stabile nel client
 
 - **Problema iniziale:** `createOrder` in `src/components/piennolo/piennolo-app.tsx` generava un nuovo UUID a ogni invocazione; se il server creava l'ordine ma la risposta si perdeva, il tentativo successivo poteva creare un duplicato.
 - **Modifica eseguita:** la chiave e il payload dell'operazione pendente sono ora persistiti in `sessionStorage` (`piennolo-pending-order-v1`) per sopravvivere al refresh. Su errore di rete, timeout, risposta ambigua (5xx) o rate limit (429) l'operazione resta pendente (stato esplicito «ordine in verifica») con la stessa chiave e lo stesso payload; non viene eseguito `saveLocal()` come fallback. Il retry riutilizza lo stesso payload e la stessa chiave. Dopo un successo definitivo o un errore definitivo gestito (4xx di validazione o conflitto), l'operazione pendente è eliminata. Un nuovo ordine, anche identico, riceve una nuova chiave. Se l'utente modifica il carrello con un'operazione pendente, la vecchia chiave non è riutilizzata: la precedente è conservata in `piennolo-pending-recovery-v1` e la nuova riceve una nuova chiave. Test E2E Playwright dedicati (`tests/e2e/idempotency-client.spec.ts`: 10 dichiarazioni `test()` × 2 viewport = 20 esecuzioni) coprono perdita di risposta, retry, refresh, nuovo ordine identico, modifica carrello, errore di rete, 5xx, 429 con `Retry-After`, 429 ripetuti, 4xx definitivo e refresh durante l'attesa.
 - **File coinvolti:** `src/components/piennolo/piennolo-app.tsx`.
 - **Test specifici:** `tests/unit/idempotency.test.ts` (11) e `tests/integration/redis-concurrency.test.ts` (3 test POST/rate limit su Redis reale) coprono replay/retry/un solo ordine lato server; `tests/e2e/idempotency-client.spec.ts` (10 dichiarazioni `test()` × 2 viewport = 20 esecuzioni) copre perdita di risposta, retry, refresh, nuovo ordine identico, modifica carrello, errore di rete, 5xx, 429 con e senza `Retry-After`, 4xx definitivo e refresh durante l'attesa del 429.
-- **Evidenze:** Vitest 125/125; Playwright 44/44 (idempotency-client: 20 esecuzioni PASS); build exit 0.
-- **Esito:** PASS (logica client e test E2E dedicati, inclusa la perdita di risposta); la parte server è coperta da test.
+- **Evidenze:** chiusura definitiva: Vitest 127/127; Playwright locale 44/44 (idempotency-client: 20 esecuzioni PASS); smoke UI Preview 6/6; build exit 0.
+- **Esito:** PASS (logica client e test E2E dedicati, inclusa la perdita di risposta; verificato anche su Preview); la parte server è coperta da test.
 - **Rischio residuo:** se l'utente modifica il carrello tra un tentativo fallito e il successivo, la chiave cambia (nuova operazione) e il retry non deduplica; comportamento atteso.
 
 ### Rilievo B — Sicurezza delle scritture Redis in caso di errore Lua
@@ -240,9 +268,9 @@ Chiusura dei tre rilievi residui (25 dic 2026): `npm run verify` exit 0; Vitest 
 - **Modifica eseguita:** consolidamento dello stato correlato (ordini, versione, mappa idempotenza) in un **unico blob JSON** sotto `ordersKey()`, scritto con una sola `SET` atomica dentro lo script Lua. Il commit non scrive più chiavi separate per ordini/versione/idempotenza. `commitOrders` accetta anche `revokeKey` per il controllo atomico della revoca C5. `CommitResult` esteso con `revoked`.
 - **File coinvolti:** `src/lib/store.ts`, `src/app/api/orders/route.ts`.
 - **Test specifici:** `tests/unit/store-concurrency.test.ts` (4), `tests/unit/idempotency.test.ts` (11), `tests/unit/idempotency-failure.test.ts` (1), `tests/integration/redis-concurrency.test.ts` (12).
-- **Evidenze:** Vitest 125/125; Redis reale 12/12; `npm run verify` exit 0.
-- **Esito:** PASS (progettazione single-operation) + NOT TESTED per un fault-injection sintetico durante il commit su Redis reale (il mock di `commitOrders` non intercetta le chiamate interne allo stesso modulo; la protezione deriva dalla single `SET`).
-- **Rischio residuo:** un errore di rete dopo l'invio dello script non produce scritture parziali (o tutto il blob è scritto o nulla); memoria/file restano single-process.
+- **Evidenze:** Vitest 127/127; Redis reale 14/14 (inclusi 2 test fault injection); `npm run verify` exit 0.
+- **Esito (chiusura definitiva 25 dic 2026):** PASS. Fault injection reale su Redis: proxy HTTP locale verso Upstash che riscrive solo la riga `SET` dello script Lua di commit (`redis.call('SET', ordersKey, cjson.encode(persisted), 'PIENNOLO_INJECTED_FAULT')`); Redis esegue il vero script e rifiuta il comando `SET` con `ERR`. Verificati: 500, blob invariato (ordini, versione, mappa idempotenza), nessun ordine parziale, retry stessa chiave 201, replay 200, operazione successiva 201, 3 cicli ripetuti. Dettagli in §4.6.
+- **Rischio residuo:** un errore di rete dopo l'invio dello script non produce scritture parziali (o tutto il blob è scritto o nulla); memoria/file restano single-process. Il guasto è iniettato tramite proxy che altera la chiamata `SET` (non tramite configurazione interna del server Redis).
 
 ### Rilievo C — Revoca token C5 e cancellazione concorrente
 
@@ -250,8 +278,8 @@ Chiusura dei tre rilievi residui (25 dic 2026): `npm run verify` exit 0; Vitest 
 - **Modifica eseguita:** il `revokeKey` (`op:revoked:<jti>`) viene passato a `commitOrders`/`updateOrders` e verificato dentro lo stesso script Lua atomico, immediatamente prima della scrittura; se il token risulta revocato il commit è rifiutato (`revoked: true`) e il server risponde 403 senza scrivere. Il controllo rapido pre-commit resta per risposta immediata.
 - **File coinvolti:** `src/lib/store.ts`, `src/app/api/orders/route.ts`.
 - **Test specifici:** `tests/unit/c5-auth.test.ts` (13: 11 + 2 nuovi: token revocato non autorizza il commit; race concorrente cancellazione/logout) e `tests/integration/redis-concurrency.test.ts` (3 test C5 su Redis reale: Scenario 1, Scenario 2, scenario concorrente con `Promise.all`). Nella chiusura Fase 2 il test «Scenario deterministico concorrente: revoca durante commit (interleaving)» è stato rinominato «Scenario concorrente (`Promise.all`): revoca e cancellazione in parallelo → nessuna cancellazione dopo revoca completata»: usava `Promise.all` senza sincronizzazione esplicita, quindi è un test di race concorrente, non un interleaving deterministico. I due scenari sequenziali sono invariati. Il test verifica anche che, dopo revoca completata, una successiva cancellazione con lo stesso token riceva 403 e l'ordine resti `delivering`.
-- **Evidenze:** Vitest 125/125; Redis reale 12/12.
-- **Esito:** PASS (memoria e Redis reale: Scenario 1, Scenario 2 e scenario concorrente `Promise.all`; stesso script Lua). La proprietà «nessuna cancellazione committata dopo una revoca già completata» è verificata in modo deterministico dallo Scenario 1 (revoca prima del commit → 403) e dal controllo finale del test concorrente; l'ordine relativo tra commit e revoca nella race non è controllato da un clock o da un hook.
+- **Evidenze:** chiusura definitiva: Vitest 127/127; Redis reale 14/14; smoke API Preview: logout 200 e token revocato 403 con ordine fermo in `delivering`.
+- **Esito:** PASS (memoria e Redis reale: Scenario 1, Scenario 2 e scenario concorrente `Promise.all`; stesso script Lua; Preview reale). La proprietà «nessuna cancellazione committata dopo una revoca già completata» è verificata in modo deterministico dallo Scenario 1 (revoca prima del commit → 403) e dal controllo finale del test concorrente; l'ordine relativo tra commit e revoca nella race non è controllato da un clock o da un hook.
 - **Semantica temporale della revoca:** la revoca non è retroattiva. Una richiesta già autorizzata e committata prima della revoca non viene annullata; la revoca impedisce solo i commit successivi. Il token resta valido fino alla scadenza naturale per le letture, ma non per nuove scritture C5.
 - **Rischio residuo:** finestra tra il controllo pre-commit e il commit coperta dal controllo atomico in Lua; nessun commit dopo revoca.
 
@@ -261,9 +289,9 @@ Chiusura dei tre rilievi residui (25 dic 2026): `npm run verify` exit 0; Vitest 
 - **Modifica eseguita:** `src/app/api/demo/reset/route.ts` riscritto: in Preview senza token il reset è disabilitato (403); in Production disabilitato; senza token in Preview/Production extraProtection restituisce 403; con token configurato il token è verificato server-side e, in Preview/Production, è richiesto anche un `Origin` della stessa origine; un token valido senza `Origin` è rifiutato (403); `Origin` assente, malformato o esterno è rifiutato; in locale/dev la richiesta è consentita senza `Origin` (pulsante demo same-origin) e, se `Origin` è presente, viene validato. `Origin` resta protezione aggiuntiva, mai sostituto dell'autenticazione.
 - **File coinvolti:** `src/app/api/demo/reset/route.ts`, `tests/unit/security.test.ts`.
 - **Test specifici:** `tests/unit/security.test.ts` (16: 7 + 9 nuovi fail-closed: Preview senza/con token, token assente/errato/valido, senza Origin, Production, locale/dev).
-- **Evidenze:** Vitest 125/125; Playwright 44/44.
-- **Esito:** PASS (locale) + NOT TESTED su Preview reale (deploy non autorizzato; env non modificata).
-- **Rischio residuo:** il token non è stato configurato in Preview (operazione che richiede autorizzazione separata); il reset resta disabilitato in Preview finché non viene configurato.
+- **Evidenze:** Vitest 127/127; Playwright locale 44/44; Preview `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`: token assente 401, errato 403, valido senza Origin 403, Origin esterno/`null` 403, valido con stessa origine 200; configurazione solo Preview verificata (§4.7).
+- **Esito (chiusura definitiva 25 dic 2026):** PASS (locale e Preview reale). `DEMO_RESET_TOKEN` configurato solo in Preview; Production non modificata.
+- **Rischio residuo:** nessun rilievo aperto per il reset demo. Il token va ruotato secondo la procedura documentata e non deve mai essere inserito nel repository o nei log.
 
 ### Rilievo E — HTTP 429 e idempotenza client (chiusura 25 dicembre 2026)
 
@@ -272,15 +300,29 @@ Chiusura dei tre rilievi residui (25 dic 2026): `npm run verify` exit 0; Vitest 
 - **Modifica server (`src/app/api/orders/route.ts`, `src/lib/store.ts`):** prima del rate limit, se la `Idempotency-Key` corrisponde a una voce ancora valida, il server restituisce il replay (200, stesso ordine) o il conflitto di payload (409), senza scritture e senza incrementare il contatore di creazione. Le chiavi nuove restano soggette a 10 richieste/60 s per IP; il 429 include l'header `Retry-After: 60`. La verifica non permette bypass: una chiave sconosciuta non ottiene replay e consuma il contatore; una chiave nota restituisce solo l'ordine già committato. La deduplicazione atomica nel commit resta invariata.
 - **File coinvolti:** `src/components/piennolo/piennolo-app.tsx`, `src/app/api/orders/route.ts`, `src/lib/store.ts`; test `tests/unit/idempotency.test.ts`, `tests/integration/redis-concurrency.test.ts`, `tests/e2e/idempotency-client.spec.ts`.
 - **Test aggiunti:** 3 test API in memoria (replay sotto rate limit, 429 con `Retry-After` per chiave nuova, 409 con payload diverso sotto rate limit), 1 test su Redis reale, 4 test E2E (risposta persa + 429 + retry con stessa chiave; 429 ripetuti senza perdita; 4xx definitivo; refresh durante l'attesa del 429) × 2 viewport.
-- **Evidenze:** `npm run verify` exit 0; Vitest 125/125; Playwright 44/44; Redis reale 12/12.
-- **Esito:** PASS (locale, memoria e Redis reale). La verifica su Preview nuova resta NOT TESTED (deploy non autorizzato).
-- **Rischio residuo:** il rate limit è per IP da `x-forwarded-for` (rilievo #3 già accettato); il retry è manuale, non automatico; il client non mostra un conto alla rovescia, solo il messaggio con i secondi di `Retry-After`.
+- **Evidenze:** `npm run verify` exit 0; Vitest 127/127; Playwright locale 44/44; Redis reale 14/14; Preview: rate limit reale 10×201 + 429 con `Retry-After: 60`, replay sotto limite 200, payload diverso 409; smoke UI Preview: 429 con `Retry-After` → messaggio «Riprova tra 5 secondi», operazione pendente conservata, retry con stessa chiave → replay senza duplicato; errore rete → retry; risposta persa → retry.
+- **Esito (chiusura definitiva 25 dic 2026):** PASS (locale, memoria, Redis reale e Preview).
+- **Rischio residuo:** il rate limit è per IP da `x-forwarded-for` (rilievo #3, **RISCHIO ACCETTATO**); il retry è manuale, non automatico; il client non mostra un conto alla rovescia, solo il messaggio con i secondi di `Retry-After`.
+
+### Rilievo F — Rate limit e IP: formalizzazione del rischio (25 dicembre 2026)
+
+- **Classificazione:** **RISCHIO ACCETTATO**, non rischio eliminato.
+- **Comportamento verificato su Vercel Preview:** 11 richieste POST valide con `x-forwarded-for` falsificati diversi → 10×201, 11ª 429 con `Retry-After: 60`; chiave nuova sotto limite → 429 `Retry-After: 60`; replay stessa chiave → 200 `replay: true` stesso ordine; stessa chiave payload diverso → 409. L'header fornito dal client non viene usato da Vercel: l'IP è quello impostato dal proxy della piattaforma.
+- **Self-hosting:** l'header `x-forwarded-for` è controllabile dal client; serve un reverse proxy attendibile che lo sovrascriva con l'IP della connessione e una politica esplicita di estrazione dell'IP. Documentato in `docs/qualita-e-rilascio.md` §5 (S3).
+- **Implementazione:** non modificata in modo inutile; il comportamento su Vercel Preview è corretto. Nessuna vulnerabilità sfruttabile individuata su Vercel.
+- **Esito:** RISCHIO ACCETTATO documentato; nessun PASS di «rischio eliminato».
 
 ## 8. Stato finale
 
-- Fase 2: NON APPROVATA (in attesa di revisione e autorizzazione esplicita).
-- Git: branch `feat/fase2-macchina-stati-sicurezza-qa`, nessun commit/push/merge/deploy eseguito.
-- Chiusura rilievi residui (25 dic 2026): Rilievo 429/idempotenza PASS (locale, memoria e Redis reale); Rilievo C5 test/verbale PASS (test rinominato, scenari sequenziali invariati); Rilievo verbale CI PASS (configurazione revisionata, esecuzione GitHub Actions NOT TESTED).
-- Verifiche: `npm run verify` exit 0; Vitest 125/125 (10 file: unit 113 + Redis 12); Playwright 44/44 (22 dichiarazioni `test()` × 2 viewport: mobile 390 e desktop 1440; idempotency-client 10 test × 2 = 20 esecuzioni); Redis reale 12/12; `npm audit` 0; `npm audit --omit=dev` 0.
-- Preview nuova build: NOT TESTED. Esecuzione GitHub Actions: NOT TESTED (in attesa di push autorizzato). Fault injection della singola `SET` su Redis reale: NOT TESTED.
-- Pacchetto: `/tmp/verifica-fase2-chiusura.txt` (generato). Revisione precedente: `/tmp/verifica-fase2-approvazione-finale.txt`.
+- Fase 2: **NON APPROVATA** (in attesa di revisione e autorizzazione esplicita dell'utente).
+- Git: branch `feat/fase2-macchina-stati-sicurezza-qa`, commit locale `6d66fbd` («Fase 2: macchina a stati, sicurezza, idempotenza, test e CI»), base `871ef2c`. Push verso `origin` rifiutato da GitHub: il token salvato è un PAT classico con scope `repo`; creare/aggiornare `.github/workflows/quality.yml` richiede scope `workflow`. Nessun merge, nessun push riuscito.
+- Verifiche locali (25 dic 2026): `npm run verify` exit 0; Vitest 11 file **127/127** (unit 113 + Redis 14 = `redis-concurrency` 12 + `redis-fault-injection` 2); Playwright locale **44/44** (22 test × 2 viewport: mobile 390, desktop 1440; idempotency-client 10 × 2 = 20 esecuzioni); Redis reale 14/14; `npm audit` 0; `npm audit --omit=dev` 0.
+- Preview nuova: **PASS**. Deployment `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`, target Preview, URL https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-amv2b5zqx.vercel.app, creato da CLI da worktree pulito al commit locale `6d66fbd`; Redis `piennolo:orders:test`; `DEMO_RESET_TOKEN` presente solo in Preview (64 hex). Smoke API 8/8, smoke UI 6/6 (mobile/desktop, console pulita, nessuna richiesta API inattesa), reset demo 401/403/403/403/200, rate limit 10×201 + 429 `Retry-After: 60`, replay 200, payload diverso 409. Limite dichiarato: metadati Git del deployment vuoti perché l'integrazione Git del progetto non è collegata.
+- GitHub Actions: **NOT TESTED (bloccata)**. Configurazione `.github/workflows/quality.yml` revisionata staticamente; nessuna esecuzione reale perché il push è stato rifiutato dal permesso del token. Non dichiarare la CI superata.
+- Redis fault injection: **PASS** (2/2 test su Redis reale: SET fallita dentro lo script Lua, blob/versione/idempotenza invariati, retry 201, replay 200, 3 cicli ripetuti; §4.6).
+- Reset demo Preview: **PASS** (token assente 401, errato 403, valido senza Origin 403, Origin esterno/`null` 403, valido con stessa origine 200; Production non modificata).
+- Rate limit IP: **RISCHIO ACCETTATO** (non eliminato). Su Vercel Preview l'header `x-forwarded-for` è impostato dalla piattaforma (header falsificati ignorati); in self-hosting serve proxy attendibile e politica di estrazione IP (`docs/qualita-e-rilascio.md` §5).
+- Rilievi: nessun rilievo Alta aperto. #8 reset demo **chiuso**; #3 rate limit **RISCHIO ACCETTATO** (basso). Blocco push/CI: permesso del token GitHub, non un difetto di codice.
+- Production: **non modificata e non coinvolta**. Nessun deploy Production, nessun merge, nessuna modifica alle variabili o ai dati Production.
+- Pacchetto: `/tmp/verifica-fase2-chiusura-definitiva.txt` (generato). Pacchetti precedenti: `/tmp/verifica-fase2-chiusura.txt`, `/tmp/verifica-fase2-approvazione-finale.txt`.
+- STOP: la decisione finale di approvazione della Fase 2 e qualsiasi autorizzazione alla produzione restano esclusivamente all'utente.
