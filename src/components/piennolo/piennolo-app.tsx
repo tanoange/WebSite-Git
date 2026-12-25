@@ -8,6 +8,7 @@ import {
   PHONE_DISPLAY,
   PHONE_WHATSAPP,
   PIZZERIA_DEFAULT,
+  LEGACY_STORAGE_ORDERS_KEY,
   REVIEW_URL,
   STORAGE_ORDERS_KEY,
   STORAGE_SETTINGS_KEY,
@@ -17,6 +18,8 @@ import {
   mapsSearchUrl,
   nextStatusFor,
   orderMetrics,
+  toPublicOrder,
+  toPublicOrders,
   type NewOrderInput,
   type Order,
   type OrderAction,
@@ -178,12 +181,43 @@ function normalizeHexColor(raw: string): string {
   return "";
 }
 
+const ORDERS_CACHE_VERSION = 2;
+const NETWORK_TIMEOUT_MS = 8000;
+
+function timeoutSignal(): AbortSignal | undefined {
+  try {
+    return AbortSignal.timeout(NETWORK_TIMEOUT_MS);
+  } catch {
+    return undefined;
+  }
+}
+
+// Strategia cache locale (R1): localStorage contiene solo la proiezione pubblica,
+// in un involucro versionato. I dati personali non vengono mai scritti su disco.
 function mirrorLocalOrders(list: Order[]) {
   try {
-    window.localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(list));
+    window.localStorage.setItem(
+      STORAGE_ORDERS_KEY,
+      JSON.stringify({ version: ORDERS_CACHE_VERSION, orders: toPublicOrders(list) }),
+    );
   } catch {
     // Storage can be unavailable (private mode); the app keeps working in memory.
   }
+}
+
+function sanitizeCachedOrder(raw: unknown): Order | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const value = raw as Record<string, unknown>;
+  if (
+    typeof value.id !== "string" ||
+    typeof value.code !== "string" ||
+    typeof value.status !== "string" ||
+    !Array.isArray(value.items)
+  ) {
+    return null;
+  }
+  // Ri-proietto con l'allowlist pubblica: anche una cache manomessa non reintroduce dati personali.
+  return toPublicOrder(value as unknown as Order) as unknown as Order;
 }
 
 function loadLocalOrders(): Order[] | null {
@@ -191,9 +225,25 @@ function loadLocalOrders(): Order[] | null {
     const raw = window.localStorage.getItem(STORAGE_ORDERS_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? (parsed as Order[]) : null;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const envelope = parsed as { version?: unknown; orders?: unknown };
+    if (envelope.version !== ORDERS_CACHE_VERSION || !Array.isArray(envelope.orders)) return null;
+    const list = envelope.orders
+      .map(sanitizeCachedOrder)
+      .filter((order): order is Order => order !== null);
+    return list.length > 0 ? list : null;
   } catch {
     return null;
+  }
+}
+
+// La cache v1 della versione precedente poteva contenere dati personali completi:
+// viene rimossa al primo avvio e non viene mai mostrata.
+function purgeLegacyOrdersCache(): void {
+  try {
+    window.localStorage.removeItem(LEGACY_STORAGE_ORDERS_KEY);
+  } catch {
+    // Ignore.
   }
 }
 
@@ -314,6 +364,42 @@ export default function PiennoloApp() {
     toastTimer.current = window.setTimeout(() => setToast(null), 4200);
   }, []);
 
+  // R1: la lavagna completa richiede la sessione operatore; senza token si riceve la proiezione pubblica.
+  const fetchOrdersList = useCallback(async (forceToken?: string): Promise<Order[] | null> => {
+    const session = operatorSessionRef.current;
+    const token =
+      forceToken ?? (session && session.expiresAt > Date.now() ? session.token : null);
+    try {
+      const res = await fetch("/api/orders", {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        signal: timeoutSignal(),
+      });
+      if (!res.ok) return null;
+      const data = (await res.json()) as { orders?: unknown };
+      if (!Array.isArray(data.orders)) return null;
+      const list = data.orders as Order[];
+      // Se nel frattempo la sessione è stata chiusa o cambiata, non riapplico dati completi.
+      const currentToken = operatorSessionRef.current?.token;
+      if (!token || currentToken !== token) {
+        return toPublicOrders(list) as unknown as Order[];
+      }
+      return list;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  // Fail-safe logout: rimuove subito i dati personali da stato visibile e cache locale,
+  // senza dipendere dall'esito della richiesta di rete.
+  const stripPersonalFromClient = useCallback(() => {
+    const stripped = toPublicOrders(ordersRef.current) as unknown as Order[];
+    knownIdsRef.current = new Set(stripped.map((order) => order.id));
+    ordersRef.current = stripped;
+    setOrders(stripped);
+    mirrorLocalOrders(stripped);
+  }, []);
+
   const loginOperator = useCallback(
     async (pin: string): Promise<boolean> => {
       let res: Response;
@@ -354,27 +440,46 @@ export default function PiennoloApp() {
       operatorSessionRef.current = session;
       writeStoredOperatorSession(session);
       setOperatorId(session.operatorId);
+      // Con la sessione operatore ricarico la lavagna completa (dati personali inclusi).
+      const fullList = await fetchOrdersList(session.token);
+      if (fullList) {
+        knownIdsRef.current = new Set(fullList.map((order) => order.id));
+        ordersRef.current = fullList;
+        setOrders(fullList);
+        mirrorLocalOrders(fullList);
+      }
       showToast(`Operatore ${session.operatorId} autenticato.`, "success");
       return true;
     },
-    [showToast],
+    [showToast, fetchOrdersList],
   );
 
   const logoutOperator = useCallback(async () => {
     const token = operatorSessionRef.current?.token;
     clearOperatorSession();
+    // Fail-safe: pulizia immediata, prima e indipendentemente dalla rete.
+    stripPersonalFromClient();
     if (token) {
       try {
         await fetch("/api/operator/session", {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },
+          signal: timeoutSignal(),
         });
       } catch {
         // La sessione locale è già stata rimossa.
       }
     }
+    // Best-effort: ricarico la proiezione pubblica. Se la rete fallisce, resta la lista già ripulita.
+    const publicList = await fetchOrdersList();
+    if (publicList) {
+      knownIdsRef.current = new Set(publicList.map((order) => order.id));
+      ordersRef.current = publicList;
+      setOrders(publicList);
+      mirrorLocalOrders(publicList);
+    }
     showToast("Operatore disconnesso.", "info");
-  }, [clearOperatorSession, showToast]);
+  }, [clearOperatorSession, showToast, fetchOrdersList, stripPersonalFromClient]);
 
   useEffect(() => {
     return () => {
@@ -420,7 +525,13 @@ export default function PiennoloApp() {
         const fresh = list.filter((order) => !known.has(order.id));
         if (fresh.length > 0) {
           playChime();
-          showToast(`Nuova comanda da ${fresh[0].customerName}: ${fresh[0].code} 🍕`, "new");
+          const freshOrder = fresh[0];
+          showToast(
+            freshOrder.customerName
+              ? `Nuova comanda da ${freshOrder.customerName}: ${freshOrder.code} 🍕`
+              : `Nuova comanda ${freshOrder.code} 🍕`,
+            "new",
+          );
         }
       }
       knownIdsRef.current = new Set(list.map((order) => order.id));
@@ -434,17 +545,17 @@ export default function PiennoloApp() {
   useEffect(() => {
     let cancelled = false;
     async function boot() {
+      // Rimuove la cache della versione precedente (poteva contenere dati personali completi).
+      purgeLegacyOrdersCache();
       try {
-        const res = await fetch("/api/orders", { cache: "no-store" });
-        if (!res.ok) throw new Error("api");
-        const data = (await res.json()) as { orders?: Order[] };
-        if (!Array.isArray(data.orders)) throw new Error("api");
+        const list = await fetchOrdersList();
+        if (!list) throw new Error("api");
         if (cancelled) return;
         setApiOnline(true);
-        knownIdsRef.current = new Set(data.orders.map((order) => order.id));
-        ordersRef.current = data.orders;
-        setOrders(data.orders);
-        mirrorLocalOrders(data.orders);
+        knownIdsRef.current = new Set(list.map((order) => order.id));
+        ordersRef.current = list;
+        setOrders(list);
+        mirrorLocalOrders(list);
       } catch {
         if (cancelled) return;
         setApiOnline(false);
@@ -462,27 +573,25 @@ export default function PiennoloApp() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [fetchOrdersList]);
 
   useEffect(() => {
     if (loading) return;
     const interval = window.setInterval(async () => {
       if (mutatingRef.current > 0) return;
       try {
-        const res = await fetch("/api/orders", { cache: "no-store" });
-        if (!res.ok) throw new Error("api");
-        const data = (await res.json()) as { orders?: Order[] };
-        if (!Array.isArray(data.orders)) throw new Error("api");
+        const list = await fetchOrdersList();
+        if (!list) throw new Error("api");
         // Se una modifica è partita durante la richiesta, non applico dati vecchi.
         if (mutatingRef.current > 0) return;
         setApiOnline(true);
-        applyServerOrders(data.orders, true);
+        applyServerOrders(list, true);
       } catch {
         if (mutatingRef.current === 0) setApiOnline(false);
       }
     }, 3000);
     return () => window.clearInterval(interval);
-  }, [loading, applyServerOrders]);
+  }, [loading, applyServerOrders, fetchOrdersList]);
 
   const createOrder = useCallback(
     (input: NewOrderInput): Promise<Order> =>
@@ -614,9 +723,9 @@ export default function PiennoloApp() {
       if (!current) return { ok: false, error: "Ordine non trovato." };
 
       const applyLocal = (): ActionResult => {
-        // C5 (da IN CONSEGNA) richiede la verifica del server: mai autorizzata in locale.
-        if (action === "cancel" && current.status === "delivering") {
-          const message = "Cancellazione da IN CONSEGNA non disponibile offline: serve la verifica del server.";
+        // R4: ogni cancellazione richiede la verifica del server e della sessione.
+        if (action === "cancel") {
+          const message = "Cancellazione non disponibile offline: serve la verifica del server.";
           showToast(message, "info");
           return { ok: false, error: message };
         }
@@ -641,12 +750,6 @@ export default function PiennoloApp() {
         }
         if (action === "dispatch") next.etaAt = stamp + 12 * 60 * 1000;
         if (action === "deliver") next.deliveredAt = stamp;
-        if (action === "cancel") {
-          next.cancelledAt = stamp;
-          next.cancelledFrom = current.status;
-          next.cancelReason = options?.cancelReason ?? "";
-          next.cancelledBy = "locale";
-        }
         const list = ordersRef.current.map((order) => (order.id === orderId ? next : order));
         knownIdsRef.current?.add(next.id);
         ordersRef.current = list;
@@ -655,10 +758,11 @@ export default function PiennoloApp() {
         return { ok: true, order: next };
       };
 
-      // Se la sessione locale è scaduta, il token non viene inviato.
+      // Se la sessione locale è scaduta, il token non viene inviato e i dati completi vengono rimossi.
       const session = operatorSessionRef.current;
       if (session && session.expiresAt <= Date.now()) {
         clearOperatorSession();
+        stripPersonalFromClient();
       }
       const activeSession = operatorSessionRef.current;
       const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -681,6 +785,7 @@ export default function PiennoloApp() {
                 ? `Accesso negato: ${data.error}`
                 : "Accesso negato.";
           clearOperatorSession();
+          stripPersonalFromClient();
           showToast(message, "info");
           return { ok: false, status: res.status, error: message };
         }
@@ -708,7 +813,7 @@ export default function PiennoloApp() {
         return applyLocal();
       }
       }),
-    [runMutation, showToast, clearOperatorSession],
+    [runMutation, showToast, clearOperatorSession, stripPersonalFromClient],
   );
 
   const resetDemo = useCallback(() => runMutation(async () => {

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { NextRequest } from "next/server";
-import { PATCH, POST } from "@/app/api/orders/route";
+import { GET, PATCH, POST } from "@/app/api/orders/route";
 import { DELETE as OPERATOR_LOGOUT, POST as OPERATOR_LOGIN } from "@/app/api/operator/session/route";
 import { issueOperatorSession } from "@/lib/auth";
 import { resetMemoryStore } from "@/lib/store";
@@ -35,11 +35,17 @@ const orderBody = {
   items: [{ itemId: "classiche-margherita", qty: 2 }],
 };
 
-async function createOrder(): Promise<string> {
-  const res = await POST(req(BASE, "POST", orderBody, { "x-forwarded-for": nextIp() }));
+async function createOrder(extra: Record<string, unknown> = {}): Promise<string> {
+  const res = await POST(req(BASE, "POST", { ...orderBody, ...extra }, { "x-forwarded-for": nextIp() }));
   expect(res.status).toBe(201);
   const data = (await res.json()) as { order: { id: string } };
   return data.order.id;
+}
+
+async function statusOf(id: string): Promise<string> {
+  const res = await GET(new Request(BASE) as unknown as NextRequest);
+  const data = (await res.json()) as { orders: { id: string; status: string }[] };
+  return data.orders.find((order) => order.id === id)?.status ?? "unknown";
 }
 
 async function patch(body: Record<string, unknown>, headers: Record<string, string> = {}) {
@@ -248,20 +254,91 @@ describe("C5 — cancellazione da IN CONSEGNA", () => {
     expect(res.res.status).toBe(403);
   });
 
-  it("le altre cancellazioni restano invariate: banco senza token, operatore se autenticato", async () => {
+  it("R4: C1-C4 senza token 401; token scaduto 401; token invalido 403; stato invariato", async () => {
+    const future = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const scheduled = await createOrder({ scheduledDate: future });
+    const confirmed = await createOrder();
+    const preparing = await createOrder();
+    expect((await patch({ id: preparing, action: "bake" })).res.status).toBe(200);
+    const ready = await createOrder();
+    expect((await patch({ id: ready, action: "bake" })).res.status).toBe(200);
+    expect((await patch({ id: ready, action: "ready" })).res.status).toBe(200);
+
+    const expired = issueOperatorSession(
+      "operatore-test",
+      "test-session-secret",
+      Date.now() - 2 * 60 * 60 * 1000,
+      60,
+    );
+    const cases: { id: string; status: string }[] = [
+      { id: scheduled, status: "scheduled" },
+      { id: confirmed, status: "confirmed" },
+      { id: preparing, status: "preparing" },
+      { id: ready, status: "ready" },
+    ];
+
+    for (const entry of cases) {
+      expect((await patch({ id: entry.id, action: "cancel" })).res.status).toBe(401);
+      expect(
+        (
+          await patch(
+            { id: entry.id, action: "cancel" },
+            { Authorization: `Bearer ${expired.token}` },
+          )
+        ).res.status,
+      ).toBe(401);
+      expect(
+        (
+          await patch(
+            { id: entry.id, action: "cancel" },
+            { Authorization: "Bearer fake.token" },
+          )
+        ).res.status,
+      ).toBe(403);
+      expect(await statusOf(entry.id)).toBe(entry.status);
+    }
+  });
+
+  it("R4: token valido per C1-C4, cancelledBy dal server e spoofing ignorato", async () => {
     const first = await createOrder();
-    const plain = await patch({ id: first, action: "cancel" });
-    expect(plain.res.status).toBe(200);
-    expect((plain.data.order as Record<string, unknown>).cancelledBy).toBe("banco");
+    const { data } = await login();
+    const auth = { Authorization: `Bearer ${data.token}` };
+    const cancelled = await patch({ id: first, action: "cancel" }, auth);
+    expect(cancelled.res.status).toBe(200);
+    expect((cancelled.data.order as Record<string, unknown>).cancelledBy).toBe("operatore-test");
+    expect((cancelled.data.order as Record<string, unknown>).cancelledFrom).toBe("confirmed");
 
     const second = await createOrder();
-    const { data } = await login();
-    const auth = await patch(
-      { id: second, action: "cancel", cancelReason: "Cliente ha chiamato" },
-      { Authorization: `Bearer ${data.token}` },
+    const spoof = await patch(
+      {
+        id: second,
+        action: "cancel",
+        cancelledBy: "admin",
+        cancelAuthorized: true,
+      },
+      auth,
     );
-    expect(auth.res.status).toBe(200);
-    expect((auth.data.order as Record<string, unknown>).cancelledBy).toBe("operatore-test");
+    expect(spoof.res.status).toBe(200);
+    expect((spoof.data.order as Record<string, unknown>).cancelledBy).toBe("operatore-test");
+  });
+
+  it("R4: token revocato su C1-C4 → 403 e stato invariato", async () => {
+    const id = await createOrder();
+    const { data } = await login();
+    const auth = { Authorization: `Bearer ${data.token}` };
+    const logout = await OPERATOR_LOGOUT(
+      new Request(OPERATOR_URL, { method: "DELETE", headers: auth }) as unknown as NextRequest,
+    );
+    expect(logout.status).toBe(200);
+    expect((await patch({ id, action: "cancel" }, auth)).res.status).toBe(403);
+    expect(await statusOf(id)).toBe("confirmed");
+  });
+
+  it("R4: ADMIN_RESET_SECRET e x-admin-token da soli non cancellano", async () => {
+    const id = await createOrder();
+    expect((await patch({ id, action: "cancel" }, { "x-admin-token": "test-admin-secret" })).res.status).toBe(401);
+    expect((await patch({ id, action: "cancel" }, { Authorization: "Bearer test-admin-secret" })).res.status).toBe(403);
+    expect(await statusOf(id)).toBe("confirmed");
   });
 });
 

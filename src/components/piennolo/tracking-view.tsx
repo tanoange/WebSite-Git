@@ -114,7 +114,9 @@ export default function TrackingView({
               aria-pressed={isSelected}
             >
               <span className="pn-track-chip-code">{order.code}</span>
-              <span className="pn-track-chip-name">{order.customerName}</span>
+              {order.customerName ? (
+                <span className="pn-track-chip-name">{order.customerName}</span>
+              ) : null}
               <span className="pn-track-chip-status">
                 <span aria-hidden="true">{chipMeta.icon}</span> {chipMeta.short}
               </span>
@@ -135,8 +137,8 @@ export default function TrackingView({
                 ? "Prenotazione ricevuta: ti aspettiamo nel giorno scelto"
                 : isCancelled
                   ? "Ordine cancellato dal banco"
-                  : TRACKING_STEPS[Math.max(0, index)]?.caption}{" "}
-              · {selected.customerName}
+                  : TRACKING_STEPS[Math.max(0, index)]?.caption}
+              {selected.customerName ? ` · ${selected.customerName}` : ""}
             </p>
           </div>
           <div className="pn-track-countdown">
@@ -219,10 +221,12 @@ export default function TrackingView({
           </div>
 
           <div className="pn-track-info">
-            <div>
-              <span className="pn-info-label">Indirizzo di consegna</span>
-              <p>{brandOrderAddress(selected.address, brandAddress)}</p>
-            </div>
+            {selected.address ? (
+              <div>
+                <span className="pn-info-label">Indirizzo di consegna</span>
+                <p>{brandOrderAddress(selected.address, brandAddress)}</p>
+              </div>
+            ) : null}
             <div>
               <span className="pn-info-label">
                 {selected.status === "scheduled" ? "Data prenotata e fascia" : "Fascia richiesta"}

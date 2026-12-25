@@ -139,8 +139,17 @@ export default function OrderView({ pizzeriaName, whatsappPhone, onCreateOrder, 
         note: note.trim() || undefined,
         items: cartEntries.map((entry) => ({ itemId: entry.item.id, qty: entry.qty })),
       });
-      setPlacedOrder(order);
-      setLastOrder(order);
+      // La risposta pubblica non contiene i dati personali (R1): per il riepilogo e
+      // l'anteprima WhatsApp uso i dati inseriti dall'utente nel form.
+      const displayOrder: Order = {
+        ...order,
+        customerName: name.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        note: note.trim() || undefined,
+      };
+      setPlacedOrder(displayOrder);
+      setLastOrder(displayOrder);
       setCart({});
       setSlotLabel(null);
       setSlotNotice(null);

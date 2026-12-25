@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
 let resetCounter = 0;
+let pageIpCounter = 0;
 
 async function resetDemo(request: APIRequestContext) {
   resetCounter += 1;
@@ -11,13 +12,25 @@ async function resetDemo(request: APIRequestContext) {
 }
 
 test.describe("Lavagna banco e transizioni vietate", () => {
-  test.beforeEach(async ({ request }) => {
+  test.beforeEach(async ({ page, request }) => {
+    // IP distinto per test: il rate limit di login è per IP.
+    pageIpCounter += 1;
+    await page.setExtraHTTPHeaders({
+      "x-forwarded-for": `10.4.1.${(pageIpCounter % 200) + 1}`,
+    });
     await resetDemo(request);
   });
 
   test("colonne oggi con PRONTO: Sforna, Rider partito, Consegnato", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("tab", { name: /Lavagna Live/ }).click();
+
+    // R1: la lavagna pubblica non mostra i dati cliente; con il PIN operatore
+    // la lavagna ricarica i dati completi e il modal WhatsApp funziona.
+    await page.getByLabel("PIN operatore").fill("e2e-operator-pin");
+    await page.getByRole("button", { name: "Accedi", exact: true }).click();
+    await expect(page.getByText(/Operatore:/)).toBeVisible();
+    await expect(page.getByText("Marco Bianchi").first()).toBeVisible();
 
     // Colonne della lavagna oggi.
     for (const name of ["Da Preparare", "In Cottura", "Pronto", "In Consegna Rider", "Consegnato"]) {
@@ -67,16 +80,109 @@ test.describe("Lavagna banco e transizioni vietate", () => {
     });
     expect(c5.status()).toBe(401);
 
+    // R4: servono una sessione operatore valida e un token verificato.
+    const login = await request.post("/api/operator/session", {
+      data: { pin: "e2e-operator-pin" },
+    });
+    expect(login.status()).toBe(200);
+    const { token } = (await login.json()) as { token: string };
+
     // Cancellazione normale tracciata (C3 da preparing).
     const cancel = await request.patch("/api/orders", {
       data: { id: preparing.id, action: "cancel" },
+      headers: { Authorization: `Bearer ${token}` },
     });
     expect(cancel.status()).toBe(200);
     const body = (await cancel.json()) as { order: Record<string, unknown> };
     expect(body.order.status).toBe("cancelled");
+    // R4: la risposta autenticata contiene i campi di audit e l'identità verificata.
     expect(body.order.cancelledFrom).toBe("preparing");
     expect(typeof body.order.cancelledAt).toBe("number");
-    expect(body.order.cancelledBy).toBe("banco");
+    expect(body.order.cancelledBy).toBe("operatore-banco");
+
+    // R1: la GET pubblica non espone dati personali né campi di audit.
+    const publicList = await request.get("/api/orders");
+    const publicOrders = ((await publicList.json()) as { orders: Record<string, unknown>[] }).orders;
+    const publicOrder = publicOrders.find((order) => order.id === preparing.id)!;
+    expect(publicOrder).not.toHaveProperty("cancelledFrom");
+    expect(publicOrder).not.toHaveProperty("cancelledAt");
+    expect(publicOrder).not.toHaveProperty("cancelledBy");
+    expect(publicOrder).not.toHaveProperty("customerName");
+    expect(publicOrder).not.toHaveProperty("phone");
+    expect(publicOrder).not.toHaveProperty("address");
+
+    // I campi tracciati restano persistiti e visibili con sessione operatore.
+    const fullList = await request.get("/api/orders", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const full = (await fullList.json()) as { orders: Record<string, unknown>[] };
+    const stored = full.orders.find((o) => o.id === preparing.id)!;
+    expect(stored.cancelledFrom).toBe("preparing");
+    expect(typeof stored.cancelledAt).toBe("number");
+    expect(stored.cancelledBy).toBe("operatore-banco");
+  });
+
+  test("R4: senza login i pulsanti Cancella sono disabilitati con invito ad accedere", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("tab", { name: /Lavagna Live/ }).click();
+
+    await expect(page.getByText("Accedi come operatore per cancellare gli ordini.")).toBeVisible();
+    const card = page.getByRole("article").filter({ hasText: "OP-1040" });
+    await expect(card.getByRole("button", { name: /Cancella/ })).toBeDisabled();
+  });
+
+  test("R4: 403 dal server non lascia l'ordine cancellato e chiude la sessione", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("tab", { name: /Lavagna Live/ }).click();
+    await page.getByLabel("PIN operatore").fill("e2e-operator-pin");
+    await page.getByRole("button", { name: "Accedi", exact: true }).click();
+    await expect(page.getByText(/Operatore:/)).toBeVisible();
+
+    await page.route("**/api/orders", (route) =>
+      route.request().method() === "PATCH"
+        ? route.fulfill({
+            status: 403,
+            contentType: "application/json",
+            body: JSON.stringify({ ok: false, error: "Credenziale revocata." }),
+          })
+        : route.fallback(),
+    );
+
+    const card = page.getByRole("article").filter({ hasText: "OP-1040" });
+    await card.getByRole("button", { name: /Cancella/ }).click();
+    const dialog = page.getByRole("dialog", { name: /Cancella ordine OP-1040/ });
+    await dialog.getByRole("checkbox").check();
+    await dialog.getByRole("button", { name: "Conferma cancellazione" }).click();
+
+    await expect(page.locator(".pn-toast")).toContainText("Accesso negato");
+    await expect(dialog).toBeVisible();
+    await expect(card.getByText("🔥 In cottura")).toBeVisible();
+    await expect(page.getByLabel("PIN operatore")).toBeVisible();
+  });
+
+  test("R4: cancellazione offline rifiutata senza mutare lo stato locale", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("tab", { name: /Lavagna Live/ }).click();
+    await page.getByLabel("PIN operatore").fill("e2e-operator-pin");
+    await page.getByRole("button", { name: "Accedi", exact: true }).click();
+    await expect(page.getByText(/Operatore:/)).toBeVisible();
+
+    await page.route("**/api/orders", (route) =>
+      route.request().method() === "PATCH" ? route.abort() : route.fallback(),
+    );
+
+    const card = page.getByRole("article").filter({ hasText: "OP-1040" });
+    await card.getByRole("button", { name: /Cancella/ }).click();
+    const dialog = page.getByRole("dialog", { name: /Cancella ordine OP-1040/ });
+    await dialog.getByRole("checkbox").check();
+    await dialog.getByRole("button", { name: "Conferma cancellazione" }).click();
+
+    await expect(page.locator(".pn-toast")).toContainText(
+      "Cancellazione non disponibile offline: serve la verifica del server.",
+    );
+    await expect(dialog).toBeVisible();
+    await expect(card.getByText("🔥 In cottura")).toBeVisible();
+    await expect(card.getByRole("button", { name: /Cancella/ })).toBeEnabled();
   });
 
   test("C5 in interfaccia: login PIN, motivo obbligatorio, conferma, logout", async ({ page }) => {

@@ -37,6 +37,7 @@ const OPERATOR_LOGOUT = operatorSessionModule.DELETE;
 const { commitOrders, getRedis, kvIncrWindow, ordersKey, readOrdersState, updateOrders } =
   await import("@/lib/store");
 const { makeOrder } = await import("@/lib/orders");
+const { issueOperatorSession } = await import("@/lib/auth");
 
 const BASE = "http://127.0.0.1/api/orders";
 const createdKeys: string[] = [];
@@ -90,6 +91,9 @@ describeRedis("Redis reale — concorrenza e idempotenza", () => {
     delete process.env.VERCEL;
     delete process.env.VERCEL_ENV;
     process.env.ORDERS_REDIS_KEY = `vitest:orders:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    process.env.OPERATOR_PIN = "e2e-operator-pin";
+    process.env.OPERATOR_SESSION_SECRET = "e2e-operator-session-secret";
+    process.env.OPERATOR_ID = "operatore-concorrenza";
     createdKeys.push(ordersKey(), `${ordersKey()}:version`);
   });
 
@@ -244,9 +248,19 @@ describeRedis("Redis reale — concorrenza e idempotenza", () => {
   it("PATCH simultanei con azioni concorrenti (bake e cancel) sullo stesso ordine: nessuna perdita, esito coerente", async () => {
     const res = await POST(req("POST", orderBody));
     const id = ((await res.json()) as { order: { id: string } }).order.id;
+    const login = await OPERATOR_LOGIN(
+      new Request("http://127.0.0.1/api/operator/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": nextIp() },
+        body: JSON.stringify({ pin: "e2e-operator-pin" }),
+      }) as unknown as NextRequest,
+    );
+    expect(login.status).toBe(200);
+    const { token } = (await login.json()) as { token: string };
+    const auth = { Authorization: `Bearer ${token}` };
     const [a, b] = await Promise.all([
       PATCH(req("PATCH", { id, action: "bake" })),
-      PATCH(req("PATCH", { id, action: "cancel", cancelReason: "prova" })),
+      PATCH(req("PATCH", { id, action: "cancel", cancelReason: "prova" }, auth)),
     ]);
     // Entrambe le sequenze sono valide: cancel vince per prima (bake → 409) oppure bake vince
     // e cancel è ammesso anche da IN COTTURA (C3). In ogni caso lo stato finale è "cancelled".
@@ -294,7 +308,7 @@ describeRedis("Redis reale — C5 revoca e cancellazione", () => {
     const res = await OPERATOR_LOGIN(
       new Request(OP_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.99.1.1" },
+        headers: { "Content-Type": "application/json", "x-forwarded-for": nextIp() },
         body: JSON.stringify({ pin: "e2e-operator-pin" }),
       }) as unknown as NextRequest,
     );
@@ -302,10 +316,25 @@ describeRedis("Redis reale — C5 revoca e cancellazione", () => {
     return data.token;
   }
 
-  async function createOrder(): Promise<string> {
-    const res = await POST(req("POST", orderBody));
+  async function createOrder(extra: Record<string, unknown> = {}): Promise<string> {
+    const res = await POST(req("POST", { ...orderBody, ...extra }));
+    expect(res.status).toBe(201);
     const data = (await res.json()) as { order: { id: string } };
     return data.order.id;
+  }
+
+  async function persistedOrder(id: string) {
+    const { orders } = await readOrdersState();
+    return orders.find((order) => order.id === id);
+  }
+
+  async function expectUnchanged(id: string, status: string): Promise<void> {
+    const stored = await persistedOrder(id);
+    expect(stored?.status, `stato persistito per ${id}`).toBe(status);
+    expect(stored?.cancelledAt, `cancelledAt per ${id}`).toBeUndefined();
+    expect(stored?.cancelledFrom, `cancelledFrom per ${id}`).toBeUndefined();
+    expect(stored?.cancelledBy, `cancelledBy per ${id}`).toBeUndefined();
+    expect(stored?.cancelReason, `cancelReason per ${id}`).toBeUndefined();
   }
 
   async function getOrderStatus(id: string): Promise<string> {
@@ -314,13 +343,55 @@ describeRedis("Redis reale — C5 revoca e cancellazione", () => {
     return data.orders.find((o) => o.id === id)?.status ?? "unknown";
   }
 
-  it("Scenario 1 — revoca prima del commit: cancellazione rifiutata, ordine resta delivering", async () => {
+  it("Scenario 1 — revoca prima del commit: C1-C4/C5 rifiutate, stato persistito invariato", async () => {
     const id = await createOrder();
     await toDelivering(id);
+
+    const future = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const c1 = await createOrder({ scheduledDate: future });
+    const c2 = await createOrder();
+    const c3 = await createOrder();
+    expect((await PATCH(req("PATCH", { id: c3, action: "bake" }))).status).toBe(200);
+    const c4 = await createOrder();
+    expect((await PATCH(req("PATCH", { id: c4, action: "bake" }))).status).toBe(200);
+    expect((await PATCH(req("PATCH", { id: c4, action: "ready" }))).status).toBe(200);
+    const cases: { id: string; status: string }[] = [
+      { id: c1, status: "scheduled" },
+      { id: c2, status: "confirmed" },
+      { id: c3, status: "preparing" },
+      { id: c4, status: "ready" },
+    ];
+    const expired = issueOperatorSession(
+      "operatore-redis-test",
+      "e2e-operator-session-secret",
+      Date.now() - 2 * 60 * 60 * 1000,
+      60,
+    );
+
+    // Rifiuti espliciti prima della revoca: nessuna scrittura, audit assente.
+    for (const entry of cases) {
+      expect((await PATCH(req("PATCH", { id: entry.id, action: "cancel" }))).status).toBe(401);
+      expect(
+        (
+          await PATCH(
+            req("PATCH", { id: entry.id, action: "cancel" }, { Authorization: `Bearer ${expired.token}` }),
+          )
+        ).status,
+      ).toBe(401);
+      expect(
+        (
+          await PATCH(
+            req("PATCH", { id: entry.id, action: "cancel" }, { Authorization: "Bearer fake.token" }),
+          )
+        ).status,
+      ).toBe(403);
+      await expectUnchanged(entry.id, entry.status);
+    }
+
     const token = await loginOperator();
     const auth = { Authorization: `Bearer ${token}` };
 
-    // Revoca deterministica PRIMA del commit.
+    // Revoca deterministica PRIMA del commit C5.
     const logout = await OPERATOR_LOGOUT(
       new Request(OP_URL, { method: "DELETE", headers: auth }) as unknown as NextRequest,
     );
@@ -330,26 +401,62 @@ describeRedis("Redis reale — C5 revoca e cancellazione", () => {
       req("PATCH", { id, action: "cancel", cancelReason: "dopo revoca" }, auth),
     );
     expect(after.status).toBe(403);
+    await expectUnchanged(id, "delivering");
 
-    const status = await getOrderStatus(id);
-    expect(status).toBe("delivering");
+    // Token revocato su C1-C4: nessuna scrittura e stato persistito invariato.
+    for (const entry of cases) {
+      expect((await PATCH(req("PATCH", { id: entry.id, action: "cancel" }, auth))).status).toBe(403);
+      await expectUnchanged(entry.id, entry.status);
+    }
+    expect(await getOrderStatus(id)).toBe("delivering");
   });
 
-  it("Scenario 2 — commit prima della revoca: cancellazione valida, successive rifiutate", async () => {
+  it("Scenario 2 — commit prima della revoca: C1-C4/C5 valide, identità e stato persistito", async () => {
     const id = await createOrder();
     await toDelivering(id);
     const token = await loginOperator();
     const auth = { Authorization: `Bearer ${token}` };
 
-    // Commit PRIMA della revoca.
+    // Commit PRIMA della revoca C5.
     const first = await PATCH(
       req("PATCH", { id, action: "cancel", cancelReason: "prima revoca" }, auth),
     );
     expect(first.status).toBe(200);
-    const firstBody = (await first.json()) as { order?: { status: string; cancelledBy: string } };
-    if (firstBody.order) {
-      expect(firstBody.order.status).toBe("cancelled");
-      expect(firstBody.order.cancelledBy).toBe("operatore-redis-test");
+    const stored5 = await persistedOrder(id);
+    expect(stored5?.status).toBe("cancelled");
+    expect(stored5?.cancelledBy).toBe("operatore-redis-test");
+    expect(stored5?.cancelledFrom).toBe("delivering");
+    expect(typeof stored5?.cancelledAt).toBe("number");
+
+    // Cancellazioni autenticate C1-C4: identità e audit devono essere persistiti.
+    const future = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const c1 = await createOrder({ scheduledDate: future });
+    const c2 = await createOrder();
+    const c3 = await createOrder();
+    expect((await PATCH(req("PATCH", { id: c3, action: "bake" }))).status).toBe(200);
+    const c4 = await createOrder();
+    expect((await PATCH(req("PATCH", { id: c4, action: "bake" }))).status).toBe(200);
+    expect((await PATCH(req("PATCH", { id: c4, action: "ready" }))).status).toBe(200);
+    const cases: { id: string; status: string }[] = [
+      { id: c1, status: "scheduled" },
+      { id: c2, status: "confirmed" },
+      { id: c3, status: "preparing" },
+      { id: c4, status: "ready" },
+    ];
+    for (const entry of cases) {
+      const cancelled = await PATCH(
+        req(
+          "PATCH",
+          { id: entry.id, action: "cancel", cancelledBy: "spoof", cancelAuthorized: false },
+          auth,
+        ),
+      );
+      expect(cancelled.status).toBe(200);
+      const stored = await persistedOrder(entry.id);
+      expect(stored?.status).toBe("cancelled");
+      expect(stored?.cancelledBy).toBe("operatore-redis-test");
+      expect(stored?.cancelledFrom).toBe(entry.status);
+      expect(typeof stored?.cancelledAt).toBe("number");
     }
 
     // Revoca successiva.
@@ -365,33 +472,29 @@ describeRedis("Redis reale — C5 revoca e cancellazione", () => {
       req("PATCH", { id: id2, action: "cancel", cancelReason: "dopo revoca" }, auth),
     );
     expect(after.status).toBe(403);
-    const status2 = await getOrderStatus(id2);
-    expect(status2).toBe("delivering");
+    expect(await getOrderStatus(id2)).toBe("delivering");
+    await expectUnchanged(id2, "delivering");
   });
 
-  it("Scenario concorrente (Promise.all): revoca e cancellazione in parallelo → nessuna cancellazione dopo revoca completata", async () => {
+  it("Scenario concorrente: race logout/cancel C1-C4/C5 e retry con revoca già presente", async () => {
     const id = await createOrder();
     await toDelivering(id);
     const token = await loginOperator();
     const auth = { Authorization: `Bearer ${token}` };
 
-    // Race concorrente (non interleaving deterministico): commit e revoca partono insieme.
+    // Race concorrente C5 (non interleaving deterministico).
     const [cancelRes, logoutRes] = await Promise.all([
       PATCH(req("PATCH", { id, action: "cancel", cancelReason: "race" }, auth)),
       OPERATOR_LOGOUT(new Request(OP_URL, { method: "DELETE", headers: auth }) as unknown as NextRequest),
     ]);
     expect(logoutRes.status).toBe(200);
-    // Il cancel può essere 200 (committato prima della revoca) o 403 (revocato prima).
     expect([200, 403]).toContain(cancelRes.status);
     if (cancelRes.status === 403) {
-      const status = await getOrderStatus(id);
-      expect(status).toBe("delivering");
+      await expectUnchanged(id, "delivering");
     } else {
-      const cancelBody = (await cancelRes.json()) as { order?: { status: string; cancelledBy: string } };
-      expect(cancelBody.order?.status).toBe("cancelled");
-      expect(cancelBody.order?.cancelledBy).toBe("operatore-redis-test");
-      const status = await getOrderStatus(id);
-      expect(status).toBe("cancelled");
+      const stored = await persistedOrder(id);
+      expect(stored?.status).toBe("cancelled");
+      expect(stored?.cancelledBy).toBe("operatore-redis-test");
     }
 
     // Revoca già completata: nessuna cancellazione successiva viene committata con quel token.
@@ -402,5 +505,85 @@ describeRedis("Redis reale — C5 revoca e cancellazione", () => {
     );
     expect(afterRevoke.status).toBe(403);
     expect(await getOrderStatus(id2)).toBe("delivering");
+    await expectUnchanged(id2, "delivering");
+
+    // Race logout/cancel per C1-C4: lo stato persistito deve essere coerente con l'esito.
+    const future = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const raceC1 = await createOrder({ scheduledDate: future });
+    const raceC2 = await createOrder();
+    const raceC3 = await createOrder();
+    expect((await PATCH(req("PATCH", { id: raceC3, action: "bake" }))).status).toBe(200);
+    const raceC4 = await createOrder();
+    expect((await PATCH(req("PATCH", { id: raceC4, action: "bake" }))).status).toBe(200);
+    expect((await PATCH(req("PATCH", { id: raceC4, action: "ready" }))).status).toBe(200);
+    const raceCases: { id: string; status: string }[] = [
+      { id: raceC1, status: "scheduled" },
+      { id: raceC2, status: "confirmed" },
+      { id: raceC3, status: "preparing" },
+      { id: raceC4, status: "ready" },
+    ];
+    for (const entry of raceCases) {
+      const raceToken = await loginOperator();
+      const raceAuth = { Authorization: `Bearer ${raceToken}` };
+      const [raceCancel, raceLogout] = await Promise.all([
+        PATCH(req("PATCH", { id: entry.id, action: "cancel" }, raceAuth)),
+        OPERATOR_LOGOUT(
+          new Request(OP_URL, { method: "DELETE", headers: raceAuth }) as unknown as NextRequest,
+        ),
+      ]);
+      expect(raceLogout.status).toBe(200);
+      expect([200, 403]).toContain(raceCancel.status);
+      const stored = await persistedOrder(entry.id);
+      if (raceCancel.status === 403) {
+        await expectUnchanged(entry.id, entry.status);
+      } else {
+        expect(stored?.status).toBe("cancelled");
+        expect(stored?.cancelledBy).toBe("operatore-redis-test");
+        expect(stored?.cancelledFrom).toBe(entry.status);
+      }
+    }
+
+    // Conflitto di versione deterministico: la prima callback resta sospesa,
+    // un'altra scrittura cambia versione, poi la revoca precede il retry.
+    const conflictId = await createOrder();
+    const conflictToken = await loginOperator();
+    const conflictAuth = { Authorization: `Bearer ${conflictToken}` };
+    const payload = JSON.parse(
+      Buffer.from(conflictToken.split(".")[0]!, "base64url").toString("utf8"),
+    ) as { jti?: unknown };
+    expect(typeof payload.jti).toBe("string");
+    let attempts = 0;
+    let entered = () => {};
+    const enteredP = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    let release = () => {};
+    const releaseP = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const pendingCancel = updateOrders<never>(async (orders) => {
+      attempts += 1;
+      if (attempts === 1) {
+        entered();
+        await releaseP;
+      }
+      return {
+        next: orders.map((order) =>
+          order.id === conflictId
+            ? { ...order, status: "cancelled" as const, updatedAt: Date.now() }
+            : order,
+        ),
+        revokeKey: `op:revoked:${String(payload.jti)}`,
+      };
+    });
+    await enteredP;
+    expect((await POST(req("POST", orderBody))).status).toBe(201);
+    const conflictLogout = await OPERATOR_LOGOUT(
+      new Request(OP_URL, { method: "DELETE", headers: conflictAuth }) as unknown as NextRequest,
+    );
+    expect(conflictLogout.status).toBe(200);
+    release();
+    expect(await pendingCancel).toEqual({ ok: false, revoked: true });
+    await expectUnchanged(conflictId, "confirmed");
   });
 });

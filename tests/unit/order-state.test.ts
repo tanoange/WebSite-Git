@@ -23,10 +23,28 @@ describe("macchina a stati — nextStatusFor", () => {
       const result = nextStatusFor(from, action, {
         now: NOW,
         newDate: action === "reschedule" ? "2026-12-26" : undefined,
+        ...(action === "cancel"
+          ? { cancelAuthorized: true, cancelledBy: "operatore-banco" }
+          : {}),
       });
       expect(result).toEqual({ ok: true, status: to });
     });
   }
+
+  it("nessuna cancellazione senza autorizzazione e identità, per tutti gli stati", () => {
+    for (const status of ["scheduled", "confirmed", "preparing", "ready", "delivering"] as OrderStatus[]) {
+      expect(
+        nextStatusFor(status, "cancel", { now: NOW, cancelReason: "motivo" }),
+      ).toMatchObject({ ok: false, code: 409 });
+      expect(
+        nextStatusFor(status, "cancel", {
+          now: NOW,
+          cancelReason: "motivo",
+          cancelAuthorized: true,
+        }),
+      ).toMatchObject({ ok: false, code: 409 });
+    }
+  });
 
   it("C5 delivering + cancel richiede autorizzazione, motivo e identità", () => {
     expect(

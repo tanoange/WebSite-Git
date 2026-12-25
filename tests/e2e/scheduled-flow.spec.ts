@@ -70,6 +70,9 @@ test.describe("Prenotazioni e Sposta a oggi", () => {
 
     await page.goto("/");
     await page.getByRole("tab", { name: /Lavagna Live/ }).click();
+    await page.getByLabel("PIN operatore").fill("e2e-operator-pin");
+    await page.getByRole("button", { name: "Accedi", exact: true }).click();
+    await expect(page.getByText(/Operatore:/)).toBeVisible();
     await page.getByRole("tab", { name: /Prenotati Prossimi Giorni/ }).click();
 
     const card = page.getByRole("article").filter({ hasText: created.order.code });

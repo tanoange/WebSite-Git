@@ -7,6 +7,7 @@ import {
   STATUS_META,
   brandDishName,
   brandOrderAddress,
+  hasPersonalData,
   REVIEW_URL,
   buildReviewRequestWhatsApp,
   buildRiderStartedWhatsApp,
@@ -195,7 +196,7 @@ export default function BoardView({
     setBusyId(order.id);
     try {
       const result = await onAction(order.id, action, options);
-      if (result.ok && action === "dispatch") {
+      if (result.ok && action === "dispatch" && hasPersonalData(result.order)) {
         setModal({ kind: "rider", order: result.order });
       }
       return result;
@@ -264,7 +265,7 @@ export default function BoardView({
     badge: string;
   } | null = null;
 
-  if (modal?.kind === "rider") {
+  if (modal?.kind === "rider" && hasPersonalData(modal.order)) {
     const order = modal.order;
     const message = buildRiderStartedWhatsApp(order, pizzeriaName);
     modalProps = {
@@ -277,7 +278,7 @@ export default function BoardView({
         { label: "Chiudi", onClick: () => setModal(null), variant: "ghost" },
       ],
     };
-  } else if (modal?.kind === "review") {
+  } else if (modal?.kind === "review" && hasPersonalData(modal.order)) {
     const order = modal.order;
     const message = buildReviewRequestWhatsApp(order, pizzeriaName, reviewUrl);
     modalProps = {
@@ -323,7 +324,9 @@ export default function BoardView({
             </button>
           </>
         ) : (
-          <form className="pn-operator-form" onSubmit={handleLogin}>
+          <>
+            <span className="pn-operator-state">Accedi come operatore per cancellare gli ordini.</span>
+            <form className="pn-operator-form" onSubmit={handleLogin}>
             <label htmlFor="pn-operator-pin">PIN operatore</label>
             <input
               id="pn-operator-pin"
@@ -337,7 +340,8 @@ export default function BoardView({
             <button type="submit" className="pn-btn pn-btn-primary" disabled={loggingIn || !pin.trim()}>
               {loggingIn ? "Verifico..." : "Accedi"}
             </button>
-          </form>
+            </form>
+          </>
         )}
       </section>
 
@@ -445,11 +449,21 @@ export default function BoardView({
                             </header>
 
                             <div className="pn-card-customer">
-                              <h4>{order.customerName}</h4>
-                              <p>📞 {order.phone}</p>
-                              <p>📍 {brandOrderAddress(order.address, brandAddress)}</p>
-                              <p>🕒 Fascia {order.slot}</p>
-                              {order.note ? <p className="pn-card-note">📝 {order.note}</p> : null}
+                              {hasPersonalData(order) ? (
+                                <>
+                                  <h4>{order.customerName}</h4>
+                                  <p>📞 {order.phone}</p>
+                                  <p>📍 {brandOrderAddress(order.address, brandAddress)}</p>
+                                  <p>🕒 Fascia {order.slot}</p>
+                                  {order.note ? <p className="pn-card-note">📝 {order.note}</p> : null}
+                                </>
+                              ) : (
+                                <>
+                                  <h4>Dati cliente riservati</h4>
+                                  <p>Accedi come operatore per vedere nome, telefono e indirizzo.</p>
+                                  <p>🕒 Fascia {order.slot}</p>
+                                </>
+                              )}
                             </div>
 
                             <ul className="pn-card-items">
@@ -492,13 +506,14 @@ export default function BoardView({
                                   type="button"
                                   className="pn-btn pn-btn-soft pn-card-secondary"
                                   onClick={() => openCancel(order)}
-                                  disabled={isBusy}
+                                  disabled={isBusy || !operatorId}
+                                  title={!operatorId ? "Accedi come operatore per cancellare" : undefined}
                                 >
                                   🚫 Cancella
                                 </button>
                               ) : null}
 
-                              {order.status === "delivering" ? (
+                              {order.status === "delivering" && hasPersonalData(order) ? (
                                 <button
                                   type="button"
                                   className="pn-btn pn-btn-soft pn-card-secondary"
@@ -508,7 +523,7 @@ export default function BoardView({
                                 </button>
                               ) : null}
 
-                              {order.status === "delivered" ? (
+                              {order.status === "delivered" && hasPersonalData(order) ? (
                                 <button
                                   type="button"
                                   className={`pn-btn pn-card-secondary ${reviewRequested.has(order.id) ? "pn-btn-done" : "pn-btn-soft"}`}
@@ -568,10 +583,19 @@ export default function BoardView({
                     </div>
 
                     <div className="pn-card-customer">
-                      <h4>{order.customerName}</h4>
-                      <p>📞 {order.phone}</p>
-                      <p>📍 {brandOrderAddress(order.address, brandAddress)}</p>
-                      {order.note ? <p className="pn-card-note">📝 {order.note}</p> : null}
+                      {hasPersonalData(order) ? (
+                        <>
+                          <h4>{order.customerName}</h4>
+                          <p>📞 {order.phone}</p>
+                          <p>📍 {brandOrderAddress(order.address, brandAddress)}</p>
+                          {order.note ? <p className="pn-card-note">📝 {order.note}</p> : null}
+                        </>
+                      ) : (
+                        <>
+                          <h4>Dati cliente riservati</h4>
+                          <p>Accedi come operatore per vedere nome, telefono e indirizzo.</p>
+                        </>
+                      )}
                     </div>
 
                     <ul className="pn-card-items">
@@ -643,7 +667,8 @@ export default function BoardView({
                         type="button"
                         className="pn-btn pn-btn-soft pn-card-secondary"
                         onClick={() => openCancel(order)}
-                        disabled={isBusy}
+                        disabled={isBusy || !operatorId}
+                        title={!operatorId ? "Accedi come operatore per cancellare" : undefined}
                       >
                         🚫 Cancella
                       </button>

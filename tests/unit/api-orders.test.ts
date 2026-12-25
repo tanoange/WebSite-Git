@@ -38,6 +38,13 @@ async function patch(body: Record<string, unknown>, headers: Record<string, stri
   return { res, data: (await res.json()) as Record<string, unknown> };
 }
 
+async function loginOperator(): Promise<{ Authorization: string }> {
+  const res = await OPERATOR_LOGIN(req("http://127.0.0.1/api/operator/session", "POST", { pin: "test-pin-1234" }));
+  expect(res.status).toBe(200);
+  const data = (await res.json()) as { token: string };
+  return { Authorization: `Bearer ${data.token}` };
+}
+
 async function toDelivering(id: string) {
   expect((await patch({ id, action: "bake" })).res.status).toBe(200);
   expect((await patch({ id, action: "ready" })).res.status).toBe(200);
@@ -174,7 +181,7 @@ describe("PATCH /api/orders — macchina a stati (S1)", () => {
     await patch({ id, action: "dispatch" });
     await patch({ id, action: "deliver" });
     expect((await patch({ id, action: "bake" })).res.status).toBe(409);
-    expect((await patch({ id, action: "cancel" })).res.status).toBe(409);
+    expect((await patch({ id, action: "cancel" }, await loginOperator())).res.status).toBe(409);
   });
 
   it("reschedule accetta solo date future, altrimenti 400; moveToToday porta in confirmed", async () => {
@@ -205,20 +212,41 @@ describe("PATCH /api/orders — macchina a stati (S1)", () => {
   it("cancellazione tracciata con tutti i campi; non riattivabile", async () => {
     const { data } = await createOrder();
     const id = data.order!.id;
-    const cancel = await patch({ id, action: "cancel" });
+    const auth = await loginOperator();
+    const cancel = await patch({ id, action: "cancel" }, auth);
     expect(cancel.res.status).toBe(200);
-    const cancelled = cancel.data.order as {
-      status: string;
-      cancelledAt?: number;
-      cancelledFrom?: string;
-      cancelReason?: string;
-      cancelledBy?: string;
+    // Con sessione operatore la risposta è completa e contiene l'audit verificato.
+    const authenticatedOrder = cancel.data.order as Record<string, unknown>;
+    expect(authenticatedOrder.status).toBe("cancelled");
+    expect(authenticatedOrder.cancelledBy).toBe("operatore-test");
+    expect(typeof authenticatedOrder.cancelledAt).toBe("number");
+    expect(authenticatedOrder.cancelledFrom).toBe("confirmed");
+    // La proiezione pubblica resta priva dei campi di audit (R1).
+    const publicRes = await GET(new Request(BASE) as unknown as NextRequest);
+    const publicOrders = ((await publicRes.json()) as { orders: Record<string, unknown>[] }).orders;
+    const publicOrder = publicOrders.find((order) => order.id === id)!;
+    expect(publicOrder).not.toHaveProperty("cancelledAt");
+    expect(publicOrder).not.toHaveProperty("cancelledFrom");
+    expect(publicOrder).not.toHaveProperty("cancelReason");
+    expect(publicOrder).not.toHaveProperty("cancelledBy");
+    // I campi tracciati restano persistiti e visibili solo con credenziale autorizzata.
+    const fullRes = await GET(
+      new Request(BASE, { headers: { Authorization: "Bearer test-admin-secret" } }) as unknown as NextRequest,
+    );
+    const full = (await fullRes.json()) as {
+      orders: {
+        id: string;
+        cancelledAt?: number;
+        cancelledFrom?: string;
+        cancelReason?: string;
+        cancelledBy?: string;
+      }[];
     };
-    expect(cancelled.status).toBe("cancelled");
-    expect(typeof cancelled.cancelledAt).toBe("number");
-    expect(cancelled.cancelledFrom).toBe("confirmed");
-    expect(cancelled.cancelReason).toBe("");
-    expect(cancelled.cancelledBy).toBe("banco");
+    const stored = full.orders.find((o) => o.id === id)!;
+    expect(typeof stored.cancelledAt).toBe("number");
+    expect(stored.cancelledFrom).toBe("confirmed");
+    expect(stored.cancelReason).toBe("");
+    expect(stored.cancelledBy).toBe("operatore-test");
     expect((await patch({ id, action: "bake" })).res.status).toBe(409);
   });
 });

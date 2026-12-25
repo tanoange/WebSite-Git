@@ -72,6 +72,90 @@ export type Order = {
   cancelledBy?: string;
 };
 
+/**
+ * Proiezione pubblica di un ordine (R1): allowlist esplicita dei soli campi
+ * necessari al client pubblico. Esclude i dati personali del cliente
+ * (customerName, phone, address, note) e i campi di audit della cancellazione.
+ */
+export type PublicOrder = {
+  id: string;
+  code: string;
+  slot: string;
+  scheduledDate?: string;
+  items: OrderLine[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  status: OrderStatus;
+  createdAt: number;
+  updatedAt: number;
+  etaAt: number;
+  source: "direct";
+  deliveredAt?: number;
+};
+
+export const PUBLIC_ORDER_KEYS = [
+  "id",
+  "code",
+  "slot",
+  "scheduledDate",
+  "items",
+  "subtotal",
+  "deliveryFee",
+  "total",
+  "status",
+  "createdAt",
+  "updatedAt",
+  "etaAt",
+  "source",
+  "deliveredAt",
+] as const;
+
+export function toPublicOrder(order: Order): PublicOrder {
+  const projected: PublicOrder = {
+    id: order.id,
+    code: order.code,
+    slot: order.slot,
+    items: order.items.map((line) => ({
+      itemId: line.itemId,
+      name: line.name,
+      price: line.price,
+      qty: line.qty,
+    })),
+    subtotal: order.subtotal,
+    deliveryFee: order.deliveryFee,
+    total: order.total,
+    status: order.status,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+    etaAt: order.etaAt,
+    source: order.source,
+  };
+  if (typeof order.scheduledDate === "string" && order.scheduledDate) {
+    projected.scheduledDate = order.scheduledDate;
+  }
+  if (typeof order.deliveredAt === "number") {
+    projected.deliveredAt = order.deliveredAt;
+  }
+  return projected;
+}
+
+export function toPublicOrders(orders: Order[]): PublicOrder[] {
+  return orders.map(toPublicOrder);
+}
+
+/** Vero solo se l'ordine contiene i dati personali del cliente (vista autorizzata). */
+export function hasPersonalData(order: Order): boolean {
+  return (
+    typeof order.customerName === "string" &&
+    order.customerName.length > 0 &&
+    typeof order.phone === "string" &&
+    order.phone.length > 0 &&
+    typeof order.address === "string" &&
+    order.address.length > 0
+  );
+}
+
 export type NewOrderInput = {
   customerName: string;
   phone: string;
@@ -345,6 +429,10 @@ export function nextStatusFor(
       }
       return { ok: true, status: "delivered" };
     case "cancel": {
+      // R4: nessuna cancellazione è ammessa senza identità verificata lato server.
+      if (!ctx.cancelAuthorized || !ctx.cancelledBy) {
+        return { ok: false, code: 409, reason: "Cancellazione non autorizzata." };
+      }
       if (current === "delivered") {
         return { ok: false, code: 409, reason: "Un ordine CONSEGNATO non può essere cancellato." };
       }
@@ -352,9 +440,6 @@ export function nextStatusFor(
         return { ok: false, code: 409, reason: "L'ordine è già cancellato." };
       }
       if (current === "delivering") {
-        if (!ctx.cancelAuthorized || !ctx.cancelledBy) {
-          return { ok: false, code: 409, reason: "Cancellazione da IN CONSEGNA non autorizzata." };
-        }
         if (!ctx.cancelReason || !ctx.cancelReason.trim()) {
           return { ok: false, code: 400, reason: "Per cancellare da IN CONSEGNA serve un motivo." };
         }
@@ -727,5 +812,8 @@ export function inkFor(hex: string): string {
   return luminance(hex) > 0.62 ? "#1B1412" : "#FFF8EC";
 }
 
-export const STORAGE_ORDERS_KEY = "piennolo-orders-v1";
+// Cache locale ordini: la v2 contiene solo la proiezione pubblica (nessun dato personale).
+// La chiave v1 della versione precedente può contenere dati personali completi e va rimossa al boot.
+export const STORAGE_ORDERS_KEY = "piennolo-orders-v2";
+export const LEGACY_STORAGE_ORDERS_KEY = "piennolo-orders-v1";
 export const STORAGE_SETTINGS_KEY = "piennolo-settings-v1";

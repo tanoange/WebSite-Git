@@ -13,9 +13,12 @@ import {
   makeOrder,
   nextCode,
   nextStatusFor,
+  toPublicOrder,
+  toPublicOrders,
   type NewOrderInput,
   type Order,
   type OrderAction,
+  type PublicOrder,
 } from "@/lib/orders";
 import { bearerToken, constantTimeEqual, operatorSecret, verifyOperatorToken } from "@/lib/auth";
 import {
@@ -34,6 +37,40 @@ const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9:_-]{1,100}$/;
 
 function sortOrders(orders: Order[]): Order[] {
   return [...orders].sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/**
+ * R1: la lavagna completa (dati personali inclusi) è disponibile solo a chi presenta
+ * una credenziale già esistente e verificata lato server: token admin (stesso meccanismo
+ * di DELETE /api/orders) oppure sessione operatore valida e non revocata.
+ * In assenza di credenziale valida si restituisce solo la proiezione pubblica.
+ */
+async function hasPrivilegedRead(request: Request): Promise<boolean> {
+  const token = bearerToken(request);
+  const adminSecret = process.env.ADMIN_RESET_SECRET;
+  const adminProvided = request.headers.get("x-admin-token")?.trim() || token || "";
+  if (adminSecret && adminProvided && constantTimeEqual(adminProvided, adminSecret)) {
+    return true;
+  }
+  if (!token) return false;
+  const verified = verifyOperatorToken(token, operatorSecret());
+  if (!verified.ok) return false;
+  try {
+    const revoked = await kvGet(`op:revoked:${verified.payload.jti}`);
+    return !revoked;
+  } catch {
+    // Fail-closed: se la revoca non è verificabile, nessun accesso completo.
+    return false;
+  }
+}
+
+function orderForResponse(order: Order, full: boolean): Order | PublicOrder {
+  return full ? order : toPublicOrder(order);
+}
+
+function ordersForResponse(orders: Order[], full: boolean): (Order | PublicOrder)[] {
+  const sorted = sortOrders(orders);
+  return full ? sorted : toPublicOrders(sorted);
 }
 
 function jsonError(message: string, status: number): Response {
@@ -91,6 +128,7 @@ function parseStoredIdempotency(value: string): StoredIdempotency {
 async function replayIdempotent(
   storedValue: string,
   payloadHash: string,
+  full: boolean,
 ): Promise<Response | null> {
   const stored = parseStoredIdempotency(storedValue);
   if (stored.hash && stored.hash !== payloadHash) {
@@ -101,7 +139,12 @@ async function replayIdempotent(
   if (!existing) {
     return jsonError("Chiave di idempotenza già utilizzata.", 409);
   }
-  return Response.json({ ok: true, order: existing, orders: sortOrders(orders), replay: true });
+  return Response.json({
+    ok: true,
+    order: orderForResponse(existing, full),
+    orders: ordersForResponse(orders, full),
+    replay: true,
+  });
 }
 
 export async function GET(request: Request) {
@@ -110,10 +153,11 @@ export async function GET(request: Request) {
   const blocked = unavailableResponse();
   if (blocked) return blocked;
   try {
+    const full = await hasPrivilegedRead(request);
     const { orders } = await readOrdersState();
     return Response.json({
       ok: true,
-      orders: sortOrders(orders),
+      orders: ordersForResponse(orders, full),
       commissionRate: COMMISSION_RATE,
       savedAt: Date.now(),
     });
@@ -203,13 +247,14 @@ export async function POST(request: NextRequest) {
     .digest("hex");
 
   try {
+    const full = await hasPrivilegedRead(request);
     // Replay prima del rate limit: una chiave già registrata e non scaduta ottiene lo stesso
     // ordine (200) o il conflitto di payload (409), senza consumare il contatore di creazione
     // e senza alcuna scrittura. Le chiavi nuove restano sottoposte al rate limit per IP.
     if (idempotencyKey) {
       const recorded = await readIdempotencyEntry(idemStoreKey);
       if (recorded) {
-        const replay = await replayIdempotent(recorded.value, payloadHash);
+        const replay = await replayIdempotent(recorded.value, payloadHash, full);
         if (replay) return replay;
       }
     }
@@ -252,14 +297,17 @@ export async function POST(request: NextRequest) {
     if (!outcome.ok) {
       if ("stop" in outcome) return outcome.stop;
       if ("replay" in outcome) {
-        const replay = await replayIdempotent(outcome.replay, payloadHash);
+        const replay = await replayIdempotent(outcome.replay, payloadHash, full);
         if (replay) return replay;
       }
       return jsonError("Lavagna occupata da un'altra modifica. Riprova.", 409);
     }
     const order = createdOrder as Order | null;
     if (!order) return jsonError("Impossibile salvare l'ordine.", 500);
-    return Response.json({ ok: true, order, orders: sortOrders(outcome.orders) }, { status: 201 });
+    return Response.json(
+      { ok: true, order: orderForResponse(order, full), orders: ordersForResponse(outcome.orders, full) },
+      { status: 201 },
+    );
   } catch {
     return jsonError("Impossibile salvare l'ordine.", 500);
   }
@@ -293,45 +341,48 @@ export async function PATCH(request: NextRequest) {
   const cancelReason = typeof rawBody.cancelReason === "string" ? rawBody.cancelReason.trim() : "";
 
   try {
+    const full = await hasPrivilegedRead(request);
     let updatedOrder: Order | null = null;
-    let revokeKey: string | undefined;
     const outcome = await updateOrders<Response>(async (orders) => {
+      let revokeKey: string | undefined;
       const index = orders.findIndex((order) => order.id === id);
       if (index === -1) return { stop: jsonError("Ordine non trovato.", 404) };
       const current = orders[index];
       const now = Date.now();
 
+      // R4: ogni cancellazione C1-C5 richiede una sessione operatore valida.
       // cancelledBy e autorizzazione vengono solo dal token verificato lato server.
       // Nessun campo del body (cancelledBy, cancelAuthorized, ...) viene letto.
-      let cancelledBy = "banco";
+      let cancelledBy: string | undefined;
       let cancelAuthorized = false;
-      const requiresC5 = orderAction === "cancel" && current.status === "delivering";
+      const isCancellation = orderAction === "cancel";
+      const requiresC5 = isCancellation && current.status === "delivering";
 
-      if (requiresC5) {
+      if (isCancellation) {
         const token = bearerToken(request);
         const verified = verifyOperatorToken(token, operatorSecret(), now);
         if (!verified.ok) {
           return { stop: jsonError(verified.error, verified.code) };
         }
-        const revoked = await kvGet(`op:revoked:${verified.payload.jti}`);
+        let revoked: string | null;
+        try {
+          revoked = await kvGet(`op:revoked:${verified.payload.jti}`);
+        } catch {
+          // Fail-closed: senza verifica della revoca non si cancella.
+          return {
+            stop: jsonError("Verifica della revoca non disponibile: cancellazione rifiutata.", 503),
+          };
+        }
         if (revoked) {
           return { stop: jsonError("Credenziale revocata.", 403) };
         }
-        if (!cancelReason) {
+        if (requiresC5 && !cancelReason) {
           return { stop: jsonError("Per cancellare da IN CONSEGNA serve un motivo.", 400) };
         }
         cancelledBy = verified.payload.sub;
         cancelAuthorized = true;
+        // Revoca verificata atomicamente con il commit, per tutte le cancellazioni.
         revokeKey = `op:revoked:${verified.payload.jti}`;
-      } else if (orderAction === "cancel") {
-        const token = bearerToken(request);
-        if (token) {
-          const verified = verifyOperatorToken(token, operatorSecret(), now);
-          if (verified.ok) {
-            const revoked = await kvGet(`op:revoked:${verified.payload.jti}`);
-            if (!revoked) cancelledBy = verified.payload.sub;
-          }
-        }
       }
 
       const transition = nextStatusFor(current.status, orderAction, {
@@ -368,8 +419,9 @@ export async function PATCH(request: NextRequest) {
       updatedOrder = next;
       const nextOrders = [...orders];
       nextOrders[index] = next;
+      // Il commit rilegge questo valore nello stesso step: la revoca è atomica.
       return { next: nextOrders, revokeKey };
-    }, revokeKey ? { revokeKey } : {});
+    });
     if (!outcome.ok) {
       if ("stop" in outcome) return outcome.stop;
       if ("revoked" in outcome && outcome.revoked) return jsonError("Credenziale revocata.", 403);
@@ -377,7 +429,11 @@ export async function PATCH(request: NextRequest) {
     }
     const order = updatedOrder as Order | null;
     if (!order) return jsonError("Impossibile aggiornare l'ordine.", 500);
-    return Response.json({ ok: true, order, orders: sortOrders(outcome.orders) });
+    return Response.json({
+      ok: true,
+      order: orderForResponse(order, full),
+      orders: ordersForResponse(outcome.orders, full),
+    });
   } catch {
     return jsonError("Impossibile aggiornare l'ordine.", 500);
   }

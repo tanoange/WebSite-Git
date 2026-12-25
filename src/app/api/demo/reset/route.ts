@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { bearerToken, constantTimeEqual } from "@/lib/auth";
-import { createDemoOrders } from "@/lib/orders";
+import { createDemoOrders, toPublicOrders } from "@/lib/orders";
 import { kvIncrWindow, updateOrders } from "@/lib/store";
 
 const DEMO_RESET_RATE_LIMIT = 10;
@@ -95,9 +95,10 @@ export async function POST(request: NextRequest) {
     const demo = createDemoOrders();
     const outcome = await updateOrders<never>(() => ({ next: demo }));
     if (!outcome.ok) return jsonError("Lavagna occupata da un'altra modifica. Riprova.", 409);
+    // R1: anche il reset demo restituisce solo la proiezione pubblica (allowlist, nessun dato personale).
     return Response.json({
       ok: true,
-      orders: [...outcome.orders].sort((a, b) => b.createdAt - a.createdAt),
+      orders: toPublicOrders([...outcome.orders].sort((a, b) => b.createdAt - a.createdAt)),
     });
   } catch {
     return jsonError("Impossibile resettare la demo.", 500);
