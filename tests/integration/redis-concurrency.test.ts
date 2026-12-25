@@ -24,6 +24,12 @@ const hasRedis = Boolean(
     (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN),
 );
 
+// Fail-closed: in CI i test Redis sono obbligatori e non devono essere saltati.
+const requireRedis = process.env.CI === "true" || process.env.REQUIRE_REDIS_TESTS === "1";
+const describeRedis = hasRedis || requireRedis ? describe : describe.skip;
+const REDIS_REQUIRED_MESSAGE =
+  "Redis obbligatorio in CI: impostare KV_REST_API_URL/KV_REST_API_TOKEN (o UPSTASH_REDIS_REST_URL/UPSTASH_REDIS_REST_TOKEN).";
+
 const { GET, PATCH, POST } = await import("@/app/api/orders/route");
 const operatorSessionModule = await import("@/app/api/operator/session/route");
 const OPERATOR_LOGIN = operatorSessionModule.POST;
@@ -77,8 +83,9 @@ function sampleOrder(seed: number) {
   );
 }
 
-describe.skipIf(!hasRedis)("Redis reale — concorrenza e idempotenza", () => {
+describeRedis("Redis reale — concorrenza e idempotenza", () => {
   beforeAll(() => {
+    if (!hasRedis) throw new Error(REDIS_REQUIRED_MESSAGE);
     delete process.env.ORDERS_STORAGE;
     delete process.env.VERCEL;
     delete process.env.VERCEL_ENV;
@@ -252,10 +259,11 @@ describe.skipIf(!hasRedis)("Redis reale — concorrenza e idempotenza", () => {
 });
 
 // C5 — revoca token e cancellazione su Redis reale (sincronizzazione deterministica).
-describe.skipIf(!hasRedis)("Redis reale — C5 revoca e cancellazione", () => {
+describeRedis("Redis reale — C5 revoca e cancellazione", () => {
   const C5_BASE = "http://127.0.0.1/api/orders";
   const OP_URL = "http://127.0.0.1/api/operator/session";
   beforeAll(() => {
+    if (!hasRedis) throw new Error(REDIS_REQUIRED_MESSAGE);
     delete process.env.ORDERS_STORAGE;
     delete process.env.VERCEL;
     delete process.env.VERCEL_ENV;

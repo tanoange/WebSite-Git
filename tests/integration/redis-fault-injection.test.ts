@@ -26,6 +26,12 @@ const upstreamUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_RES
 const upstreamToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
 const hasRedis = Boolean(upstreamUrl && upstreamToken);
 
+// Fail-closed: in CI i test Redis sono obbligatori e non devono essere saltati.
+const requireRedis = process.env.CI === "true" || process.env.REQUIRE_REDIS_TESTS === "1";
+const describeRedis = hasRedis || requireRedis ? describe : describe.skip;
+const REDIS_REQUIRED_MESSAGE =
+  "Redis obbligatorio in CI: impostare KV_REST_API_URL/KV_REST_API_TOKEN (o UPSTASH_REDIS_REST_URL/UPSTASH_REDIS_REST_TOKEN).";
+
 const { GET, POST } = await import("@/app/api/orders/route");
 const { getRedis, ordersKey } = await import("@/lib/store");
 
@@ -181,8 +187,9 @@ async function rawBoard(): Promise<string> {
   return JSON.stringify(raw ?? null);
 }
 
-describe.skipIf(!hasRedis)("Redis reale — fault injection sul comando SET del commit", () => {
+describeRedis("Redis reale — fault injection sul comando SET del commit", () => {
   beforeAll(async () => {
+    if (!hasRedis) throw new Error(REDIS_REQUIRED_MESSAGE);
     // Stato persistente sul namespace sacrificabile, non sulla chiave della Preview.
     delete process.env.ORDERS_STORAGE;
     delete process.env.VERCEL;

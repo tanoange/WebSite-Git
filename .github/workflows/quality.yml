@@ -28,7 +28,7 @@ jobs:
         run: npm run typecheck
 
       - name: Unit and API tests (Vitest)
-        run: npm run test
+        run: npm run test:unit
 
       - name: Build
         run: npm run build
@@ -41,3 +41,159 @@ jobs:
       - name: Audit completo dipendenze (informativo)
         run: npm audit --audit-level=high
         continue-on-error: true
+
+  redis-integration:
+    name: Redis integration (Redis reale effimero + SRH)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: "redis:7.2-alpine@sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335"
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      srh:
+        image: "hiett/serverless-redis-http:0.0.10@sha256:65128347949bca511e448fd7238780d624573d74c22b79155a7563db19e9b678"
+        env:
+          SRH_MODE: env
+          SRH_TOKEN: ci-srh-token-not-a-secret
+          SRH_CONNECTION_STRING: redis://redis:6379
+        ports:
+          - 8079:80
+    env:
+      KV_REST_API_URL: http://127.0.0.1:8079
+      KV_REST_API_TOKEN: ci-srh-token-not-a-secret
+      UPSTASH_REDIS_REST_URL: http://127.0.0.1:8079
+      UPSTASH_REDIS_REST_TOKEN: ci-srh-token-not-a-secret
+      REQUIRE_REDIS_TESTS: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Preflight SRH (Redis REST raggiungibile e PONG)
+        run: |
+          for attempt in $(seq 1 30); do
+            response=$(curl -fsS --max-time 5 -X POST "$KV_REST_API_URL" \
+              -H "Authorization: Bearer $KV_REST_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d '["PING"]' 2>/dev/null) || response=""
+            if [ -n "$response" ] && node -e 'const r = JSON.parse(process.argv[1]); if (r.result !== "PONG") process.exit(1);' "$response" 2>/dev/null; then
+              echo "SRH raggiungibile al tentativo $attempt: $response"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "SRH/Redis non raggiungibile o risposta PING non valida: job fallito" >&2
+          exit 1
+
+      - name: Redis integration tests (Vitest)
+        run: npm run test:integration -- --reporter=verbose --reporter=json --outputFile=/tmp/redis-integration.json
+
+      - name: Verify Redis test report (14 passed, 0 skipped, 0 failed)
+        run: |
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const reportPath = "/tmp/redis-integration.json";
+          const expectedPassed = 14;
+
+          let report;
+          try {
+            report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+          } catch (error) {
+            console.error(`Report Redis non disponibile o malformato (${reportPath}): ${error.message}`);
+            process.exit(1);
+          }
+
+          if (!report || typeof report !== "object" || Array.isArray(report)) {
+            console.error("Report Redis malformato: il contenuto non è un oggetto JSON.");
+            process.exit(1);
+          }
+
+          const requiredFields = [
+            "numTotalTests",
+            "numPassedTests",
+            "numFailedTests",
+            "numPendingTests",
+            "numTodoTests",
+            "numFailedTestSuites",
+            "success",
+          ];
+          const missingFields = requiredFields.filter((field) => !(field in report));
+          if (missingFields.length > 0) {
+            console.error(`Report Redis incompleto: campi mancanti: ${missingFields.join(", ")}`);
+            process.exit(1);
+          }
+
+          const summary = {
+            total: report.numTotalTests,
+            passed: report.numPassedTests,
+            failed: report.numFailedTests,
+            skipped: report.numPendingTests,
+            todo: report.numTodoTests,
+            failedSuites: report.numFailedTestSuites,
+          };
+          console.log("Redis integration:", JSON.stringify(summary));
+
+          if (
+            report.success !== true ||
+            summary.total !== expectedPassed ||
+            summary.passed !== expectedPassed ||
+            summary.failed !== 0 ||
+            summary.skipped !== 0 ||
+            summary.todo !== 0 ||
+            summary.failedSuites !== 0
+          ) {
+            console.error(
+              `Redis integration non valido: attesi ${expectedPassed} test passati, 0 saltati, 0 falliti, 0 suite fallite.`,
+            );
+            process.exit(1);
+          }
+          NODE
+
+  e2e:
+    name: Playwright E2E (Chromium, storage memory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: quality
+    env:
+      CI: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests (Playwright)
+        run: npm run test:e2e
+
+      - name: Upload report and traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-artifacts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore
