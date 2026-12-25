@@ -1,12 +1,10 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
-import { Redis } from "@upstash/redis";
+import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
 import {
   COMMISSION_RATE,
   DELIVERY_ETA_MIN_COUNTDOWN,
+  ORDER_ACTIONS,
   SLOTS,
-  STATUS_META,
   buildOrderLines,
   computeTotals,
   createDemoOrders,
@@ -14,79 +12,25 @@ import {
   localDateKey,
   makeOrder,
   nextCode,
+  nextStatusFor,
   type NewOrderInput,
   type Order,
-  type OrderStatus,
+  type OrderAction,
 } from "@/lib/orders";
+import { bearerToken, constantTimeEqual, operatorSecret, verifyOperatorToken } from "@/lib/auth";
+import {
+  getRedis,
+  kvGet,
+  kvIncrWindow,
+  readIdempotencyEntry,
+  readOrdersState,
+  updateOrders,
+} from "@/lib/store";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const DATA_FILE = path.join(DATA_DIR, "orders.json");
-
-// Shared board stored in Upstash Redis (Vercel Marketplace) so iPhone and Mac see the same orders.
-const REDIS_KEY = "piennolo:orders";
-
-let queue: Promise<unknown> = Promise.resolve();
-
-function serialize<T>(task: () => Promise<T>): Promise<T> {
-  const run = queue.then(task, task);
-  queue = run.catch(() => undefined);
-  return run;
-}
-
-function getRedis(): Redis | null {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
-  return new Redis({ url, token });
-}
-
-function parseOrders(raw: unknown): Order[] | null {
-  let value = raw;
-  if (typeof value === "string") {
-    try {
-      value = JSON.parse(value);
-    } catch {
-      return null;
-    }
-  }
-  if (Array.isArray(value)) return value as Order[];
-  if (value && typeof value === "object" && Array.isArray((value as { orders?: unknown }).orders)) {
-    return (value as { orders: Order[] }).orders;
-  }
-  return null;
-}
-
-async function readOrders(): Promise<Order[]> {
-  const redis = getRedis();
-  if (redis) {
-    const raw = await redis.get(REDIS_KEY);
-    const parsed = parseOrders(raw);
-    if (parsed) return parsed;
-    const demo = createDemoOrders();
-    await writeOrders(demo);
-    return demo;
-  }
-  try {
-    const raw = await fs.readFile(DATA_FILE, "utf8");
-    const parsed = JSON.parse(raw) as { orders?: Order[] };
-    if (Array.isArray(parsed.orders)) return parsed.orders;
-  } catch {
-    // File missing or unreadable: seed the demo board.
-  }
-  const demo = createDemoOrders();
-  await writeOrders(demo);
-  return demo;
-}
-
-async function writeOrders(orders: Order[]): Promise<void> {
-  const redis = getRedis();
-  if (redis) {
-    await redis.set(REDIS_KEY, { orders });
-    return;
-  }
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(DATA_FILE, JSON.stringify({ orders }, null, 2), "utf8");
-}
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
+const IDEMPOTENCY_TTL_SECONDS = 600;
+const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9:_-]{1,100}$/;
 
 function sortOrders(orders: Order[]): Order[] {
   return [...orders].sort((a, b) => b.createdAt - a.createdAt);
@@ -96,11 +40,68 @@ function jsonError(message: string, status: number): Response {
   return Response.json({ ok: false, error: message }, { status });
 }
 
+function rateLimitResponse(): Response {
+  return Response.json(
+    { ok: false, error: "Troppe richieste. Riprova tra un minuto." },
+    { status: 429, headers: { "Retry-After": String(RATE_LIMIT_WINDOW_SECONDS) } },
+  );
+}
+
 // Vercel functions have no shared disk: without Redis the preview runs in local mode (browser storage).
 function unavailableResponse(): Response | null {
   if (!process.env.VERCEL) return null;
   if (getRedis()) return null;
   return jsonError("Anteprima Vercel: salvataggio locale nel browser.", 503);
+}
+
+function clientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first.slice(0, 80);
+  }
+  const real = request.headers.get("x-real-ip");
+  return real ? real.slice(0, 80) : "local";
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+type StoredIdempotency = { id: string; hash?: string };
+
+function parseStoredIdempotency(value: string): StoredIdempotency {
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      typeof (parsed as { id?: unknown }).id === "string" &&
+      (parsed as { id: string }).id.length > 0
+    ) {
+      const hash = (parsed as { hash?: unknown }).hash;
+      return { id: (parsed as { id: string }).id, hash: typeof hash === "string" ? hash : undefined };
+    }
+  } catch {
+    // Valore legacy: solo l'id dell'ordine.
+  }
+  return { id: value };
+}
+
+async function replayIdempotent(
+  storedValue: string,
+  payloadHash: string,
+): Promise<Response | null> {
+  const stored = parseStoredIdempotency(storedValue);
+  if (stored.hash && stored.hash !== payloadHash) {
+    return jsonError("Chiave di idempotenza già usata con un payload diverso.", 409);
+  }
+  const { orders } = await readOrdersState();
+  const existing = orders.find((order) => order.id === stored.id);
+  if (!existing) {
+    return jsonError("Chiave di idempotenza già utilizzata.", 409);
+  }
+  return Response.json({ ok: true, order: existing, orders: sortOrders(orders), replay: true });
 }
 
 export async function GET(request: Request) {
@@ -109,7 +110,7 @@ export async function GET(request: Request) {
   const blocked = unavailableResponse();
   if (blocked) return blocked;
   try {
-    const orders = await serialize(readOrders);
+    const { orders } = await readOrdersState();
     return Response.json({
       ok: true,
       orders: sortOrders(orders),
@@ -124,12 +125,15 @@ export async function GET(request: Request) {
 export async function POST(request: NextRequest) {
   const blocked = unavailableResponse();
   if (blocked) return blocked;
-  let body: Partial<NewOrderInput>;
+
+  let rawBody: unknown;
   try {
-    body = (await request.json()) as Partial<NewOrderInput>;
+    rawBody = await request.json();
   } catch {
     return jsonError("Richiesta non valida.", 400);
   }
+  if (!isPlainObject(rawBody)) return jsonError("Richiesta non valida.", 400);
+  const body = rawBody as Partial<NewOrderInput> & { clientOrderId?: unknown };
 
   const customerName = typeof body.customerName === "string" ? body.customerName.trim() : "";
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
@@ -139,46 +143,123 @@ export async function POST(request: NextRequest) {
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 180) : "";
   const rawItems = Array.isArray(body.items) ? body.items : [];
 
-  if (customerName.length < 2) return jsonError("Inserisci il nome del cliente.", 400);
-  if (phone.replace(/[^0-9]/g, "").length < 8) return jsonError("Inserisci un numero di telefono valido.", 400);
-  if (address.length < 5) return jsonError("Inserisci l'indirizzo di consegna.", 400);
+  if (customerName.length < 2 || customerName.length > 80) {
+    return jsonError("Inserisci il nome del cliente (max 80 caratteri).", 400);
+  }
+  if (phone.replace(/[^0-9]/g, "").length < 8 || phone.length > 30) {
+    return jsonError("Inserisci un numero di telefono valido.", 400);
+  }
+  if (address.length < 5 || address.length > 160) {
+    return jsonError("Inserisci l'indirizzo di consegna (max 160 caratteri).", 400);
+  }
   if (!SLOTS.some((s) => s.label === slot)) return jsonError("Scegli una fascia orario valida.", 400);
-  if (scheduledDate && !isValidDateKey(scheduledDate)) return jsonError("Data di prenotazione non valida.", 400);
+  if (scheduledDate && !isValidDateKey(scheduledDate)) {
+    return jsonError("Data di prenotazione non valida.", 400);
+  }
   if (scheduledDate && scheduledDate < localDateKey()) {
     return jsonError("La data di prenotazione è già passata.", 400);
   }
+  if (rawItems.length > 40) return jsonError("Troppi articoli nell'ordine.", 400);
 
   const items = buildOrderLines(
-    rawItems.map((entry) => ({
-      itemId: String(entry?.itemId ?? ""),
-      qty: Number(entry?.qty ?? 0),
-    })),
+    rawItems.map((entry) => {
+      const row: Record<string, unknown> = isPlainObject(entry) ? entry : {};
+      return { itemId: String(row.itemId ?? ""), qty: Number(row.qty ?? 0) };
+    }),
   );
   if (items.length === 0) return jsonError("Il carrello è vuoto.", 400);
 
   const { subtotal } = computeTotals(items);
   if (subtotal < 10) return jsonError("L'ordine minimo è di 10,00 €.", 400);
 
+  // Chiave di idempotenza: header Idempotency-Key oppure clientOrderId nel body.
+  // - assente: nessuna protezione anti-duplicato (comportamento consentito);
+  // - presente ma vuota o non valida: 400;
+  // - già usata con lo stesso payload: 200 con lo stesso ordine (replay);
+  // - già usata con payload diverso: 409.
+  const idemHeaderRaw = request.headers.get("idempotency-key");
+  const idemHeader = idemHeaderRaw === null ? "" : idemHeaderRaw.trim();
+  if (idemHeaderRaw !== null && !idemHeader) {
+    return jsonError("Chiave di idempotenza non valida.", 400);
+  }
+  const clientOrderId = typeof body.clientOrderId === "string" ? body.clientOrderId.trim() : "";
+  const idempotencyKey = idemHeader || clientOrderId;
+  if (idempotencyKey && !IDEMPOTENCY_KEY_PATTERN.test(idempotencyKey)) {
+    return jsonError("Chiave di idempotenza non valida.", 400);
+  }
+  const idemStoreKey = idempotencyKey ? `idem:orders:${idempotencyKey}` : "";
+  const payloadHash = createHash("sha256")
+    .update(
+      JSON.stringify({
+        customerName,
+        phone,
+        address,
+        slot,
+        scheduledDate,
+        note,
+        items: items.map((line) => ({ itemId: line.itemId, qty: line.qty })),
+      }),
+    )
+    .digest("hex");
+
   try {
-    const result = await serialize(async () => {
-      const orders = await readOrders();
-      const order = makeOrder(
-        {
-          customerName,
-          phone,
-          address,
-          slot,
-          scheduledDate: scheduledDate || undefined,
-          note: note || undefined,
-          items,
-        },
-        nextCode(orders),
-      );
-      const updated = [order, ...orders];
-      await writeOrders(updated);
-      return { order, orders: sortOrders(updated) };
-    });
-    return Response.json({ ok: true, ...result }, { status: 201 });
+    // Replay prima del rate limit: una chiave già registrata e non scaduta ottiene lo stesso
+    // ordine (200) o il conflitto di payload (409), senza consumare il contatore di creazione
+    // e senza alcuna scrittura. Le chiavi nuove restano sottoposte al rate limit per IP.
+    if (idempotencyKey) {
+      const recorded = await readIdempotencyEntry(idemStoreKey);
+      if (recorded) {
+        const replay = await replayIdempotent(recorded.value, payloadHash);
+        if (replay) return replay;
+      }
+    }
+    // Rate limiting per IP/sessione (S3).
+    const hits = await kvIncrWindow(
+      `rl:orders:${clientIp(request)}`,
+      RATE_LIMIT_WINDOW_SECONDS,
+    );
+    if (hits > RATE_LIMIT_MAX) {
+      return rateLimitResponse();
+    }
+    // La deduplicazione è gestita atomicamente dal commit (idempotency dentro lo stato consolidato).
+    // Nessun pre-check separato: evita race e stati parziali.
+
+    let createdOrder: Order | null = null;
+    const outcome = await updateOrders<Response>(
+      (orders) => {
+        const order = makeOrder(
+          {
+            customerName,
+            phone,
+            address,
+            slot,
+            scheduledDate: scheduledDate || undefined,
+            note: note || undefined,
+            items,
+          },
+          nextCode(orders),
+        );
+        createdOrder = order;
+        return {
+          next: [order, ...orders],
+          idemValue: idempotencyKey
+            ? JSON.stringify({ id: order.id, hash: payloadHash })
+            : undefined,
+        };
+      },
+      idempotencyKey ? { idemKey: idemStoreKey, idemTtlSeconds: IDEMPOTENCY_TTL_SECONDS } : {},
+    );
+    if (!outcome.ok) {
+      if ("stop" in outcome) return outcome.stop;
+      if ("replay" in outcome) {
+        const replay = await replayIdempotent(outcome.replay, payloadHash);
+        if (replay) return replay;
+      }
+      return jsonError("Lavagna occupata da un'altra modifica. Riprova.", 409);
+    }
+    const order = createdOrder as Order | null;
+    if (!order) return jsonError("Impossibile salvare l'ordine.", 500);
+    return Response.json({ ok: true, order, orders: sortOrders(outcome.orders) }, { status: 201 });
   } catch {
     return jsonError("Impossibile salvare l'ordine.", 500);
   }
@@ -187,57 +268,136 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   const blocked = unavailableResponse();
   if (blocked) return blocked;
-  let body: { id?: string; status?: string };
+
+  let rawBody: unknown;
   try {
-    body = (await request.json()) as { id?: string; status?: string };
+    rawBody = await request.json();
   } catch {
     return jsonError("Richiesta non valida.", 400);
   }
+  if (!isPlainObject(rawBody)) return jsonError("Richiesta non valida.", 400);
 
-  const id = typeof body.id === "string" ? body.id : "";
-  const status = body.status as OrderStatus;
-  if (!id || !(status in STATUS_META)) return jsonError("Ordine o stato non valido.", 400);
+  const id = typeof rawBody.id === "string" ? rawBody.id.trim() : "";
+  if (!id || id.length > 120) return jsonError("Ordine non valido.", 400);
+
+  // S1: un PATCH con uno stato arbitrario non è una transizione ammessa.
+  if (rawBody.status !== undefined && rawBody.action === undefined) {
+    return jsonError("Transizione non ammessa: usare una azione valida.", 409);
+  }
+  const action = rawBody.action;
+  if (typeof action !== "string" || !ORDER_ACTIONS.includes(action as OrderAction)) {
+    return jsonError("Azione non valida.", 400);
+  }
+  const orderAction = action as OrderAction;
+  const scheduledDate = typeof rawBody.scheduledDate === "string" ? rawBody.scheduledDate.trim() : undefined;
+  const cancelReason = typeof rawBody.cancelReason === "string" ? rawBody.cancelReason.trim() : "";
 
   try {
-    const result = await serialize(async () => {
-      const orders = await readOrders();
+    let updatedOrder: Order | null = null;
+    let revokeKey: string | undefined;
+    const outcome = await updateOrders<Response>(async (orders) => {
       const index = orders.findIndex((order) => order.id === id);
-      if (index === -1) return null;
+      if (index === -1) return { stop: jsonError("Ordine non trovato.", 404) };
       const current = orders[index];
       const now = Date.now();
-      const next: Order = { ...current, status, updatedAt: now };
-      // Un ordine prenotato che passa in lavorazione entra nella lavagna di oggi.
-      if (current.status === "scheduled" && status !== "scheduled") {
+
+      // cancelledBy e autorizzazione vengono solo dal token verificato lato server.
+      // Nessun campo del body (cancelledBy, cancelAuthorized, ...) viene letto.
+      let cancelledBy = "banco";
+      let cancelAuthorized = false;
+      const requiresC5 = orderAction === "cancel" && current.status === "delivering";
+
+      if (requiresC5) {
+        const token = bearerToken(request);
+        const verified = verifyOperatorToken(token, operatorSecret(), now);
+        if (!verified.ok) {
+          return { stop: jsonError(verified.error, verified.code) };
+        }
+        const revoked = await kvGet(`op:revoked:${verified.payload.jti}`);
+        if (revoked) {
+          return { stop: jsonError("Credenziale revocata.", 403) };
+        }
+        if (!cancelReason) {
+          return { stop: jsonError("Per cancellare da IN CONSEGNA serve un motivo.", 400) };
+        }
+        cancelledBy = verified.payload.sub;
+        cancelAuthorized = true;
+        revokeKey = `op:revoked:${verified.payload.jti}`;
+      } else if (orderAction === "cancel") {
+        const token = bearerToken(request);
+        if (token) {
+          const verified = verifyOperatorToken(token, operatorSecret(), now);
+          if (verified.ok) {
+            const revoked = await kvGet(`op:revoked:${verified.payload.jti}`);
+            if (!revoked) cancelledBy = verified.payload.sub;
+          }
+        }
+      }
+
+      const transition = nextStatusFor(current.status, orderAction, {
+        now,
+        newDate: scheduledDate,
+        cancelReason,
+        cancelAuthorized,
+        cancelledBy,
+      });
+      if (!transition.ok) {
+        return { stop: jsonError(transition.reason, transition.code) };
+      }
+
+      const next: Order = { ...current, status: transition.status, updatedAt: now };
+      if (orderAction === "reschedule") {
+        next.scheduledDate = scheduledDate;
+      }
+      if (orderAction === "moveToToday") {
         next.scheduledDate = localDateKey(now);
       }
-      if (status === "delivering") {
+      if (orderAction === "dispatch") {
         next.etaAt = now + DELIVERY_ETA_MIN_COUNTDOWN * 60 * 1000;
       }
-      if (status === "delivered") {
-        next.etaAt = Math.min(next.etaAt, now);
+      if (orderAction === "deliver") {
+        // T6: etaAt resta la stima originale, si registra solo deliveredAt.
+        next.deliveredAt = now;
       }
-      orders[index] = next;
-      await writeOrders(orders);
-      return { order: next, orders: sortOrders(orders) };
-    });
-    if (!result) return jsonError("Ordine non trovato.", 404);
-    return Response.json({ ok: true, ...result });
+      if (orderAction === "cancel") {
+        next.cancelledAt = now;
+        next.cancelledFrom = current.status;
+        next.cancelReason = cancelReason;
+        next.cancelledBy = cancelledBy;
+      }
+      updatedOrder = next;
+      const nextOrders = [...orders];
+      nextOrders[index] = next;
+      return { next: nextOrders, revokeKey };
+    }, revokeKey ? { revokeKey } : {});
+    if (!outcome.ok) {
+      if ("stop" in outcome) return outcome.stop;
+      if ("revoked" in outcome && outcome.revoked) return jsonError("Credenziale revocata.", 403);
+      return jsonError("Ordine modificato da un'altra operazione. Riprova.", 409);
+    }
+    const order = updatedOrder as Order | null;
+    if (!order) return jsonError("Impossibile aggiornare l'ordine.", 500);
+    return Response.json({ ok: true, order, orders: sortOrders(outcome.orders) });
   } catch {
     return jsonError("Impossibile aggiornare l'ordine.", 500);
   }
 }
 
+// S2: reset amministrativo protetto da credenziale lato server (header x-admin-token o Bearer).
 export async function DELETE(request: Request) {
   void request.url;
   const blocked = unavailableResponse();
   if (blocked) return blocked;
+  const secret = process.env.ADMIN_RESET_SECRET;
+  const provided = request.headers.get("x-admin-token")?.trim() || bearerToken(request) || "";
+  if (!provided) return jsonError("Autenticazione richiesta.", 401);
+  if (!secret) return jsonError("Reset non configurato su questo ambiente.", 403);
+  if (!constantTimeEqual(provided, secret)) return jsonError("Credenziale non valida.", 403);
   try {
-    const result = await serialize(async () => {
-      const demo = createDemoOrders();
-      await writeOrders(demo);
-      return { orders: sortOrders(demo) };
-    });
-    return Response.json({ ok: true, ...result });
+    const demo = createDemoOrders();
+    const outcome = await updateOrders<never>(() => ({ next: demo }));
+    if (!outcome.ok) return jsonError("Lavagna occupata da un'altra modifica. Riprova.", 409);
+    return Response.json({ ok: true, orders: sortOrders(outcome.orders) });
   } catch {
     return jsonError("Impossibile resettare la demo.", 500);
   }

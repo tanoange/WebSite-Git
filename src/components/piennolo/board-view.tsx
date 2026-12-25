@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { formatEuro } from "@/lib/menu";
 import {
   COMMISSION_RATE,
@@ -15,18 +15,28 @@ import {
   localDateKey,
   minutesSince,
   orderDayKey,
+  orderMetrics,
   waLink,
   type Order,
-  type OrderStatus,
+  type OrderAction,
 } from "@/lib/orders";
 import WhatsAppModal from "./whatsapp-modal";
+
+export type ActionOptions = { scheduledDate?: string; cancelReason?: string };
+
+export type ActionResult =
+  | { ok: true; order: Order }
+  | { ok: false; status?: number; error: string };
 
 type Props = {
   orders: Order[];
   pizzeriaName: string;
   brandAddress?: string;
   reviewUrl?: string;
-  onAdvance: (orderId: string, nextStatus: OrderStatus) => Promise<Order | null>;
+  operatorId: string | null;
+  onOperatorLogin: (pin: string) => Promise<boolean>;
+  onOperatorLogout: () => Promise<void>;
+  onAction: (orderId: string, action: OrderAction, options?: ActionOptions) => Promise<ActionResult>;
 };
 
 type ColumnDef = {
@@ -34,20 +44,53 @@ type ColumnDef = {
   title: string;
   caption: string;
   icon: string;
-  accent: "ember" | "basil" | "cream";
-  statuses: OrderStatus[];
+  accent: "ember" | "basil" | "cream" | "gold";
+  status: "confirmed" | "preparing" | "ready" | "delivering" | "delivered";
+  action: OrderAction | null;
+  actionLabel: string;
+  actionIcon: string;
+  cancellable?: boolean;
+  requiresReason?: boolean;
 };
 
 type BoardViewMode = "today" | "scheduled";
 
 const COLUMNS: ColumnDef[] = [
   {
-    id: "kitchen",
-    title: "In Preparazione / Forno",
-    caption: "Comanda confermata, poi nel forno a legna",
+    id: "confirmed",
+    title: "Da Preparare",
+    caption: "Comanda di oggi accettata, non ancora in forno",
+    icon: "📝",
+    accent: "ember",
+    status: "confirmed",
+    action: "bake",
+    actionLabel: "Inforna",
+    actionIcon: "🔥",
+    cancellable: true,
+  },
+  {
+    id: "preparing",
+    title: "In Cottura",
+    caption: "Pizza nel forno a legna",
     icon: "🔥",
     accent: "ember",
-    statuses: ["confirmed", "preparing"],
+    status: "preparing",
+    action: "ready",
+    actionLabel: "Sforna",
+    actionIcon: "🍕",
+    cancellable: true,
+  },
+  {
+    id: "ready",
+    title: "Pronto",
+    caption: "Pizza sfornata, pronta per il rider",
+    icon: "🍕",
+    accent: "gold",
+    status: "ready",
+    action: "dispatch",
+    actionLabel: "Rider partito",
+    actionIcon: "🛵",
+    cancellable: true,
   },
   {
     id: "rider",
@@ -55,7 +98,12 @@ const COLUMNS: ColumnDef[] = [
     caption: "Il rider della casa è in strada",
     icon: "🛵",
     accent: "basil",
-    statuses: ["delivering"],
+    status: "delivering",
+    action: "deliver",
+    actionLabel: "Consegnato",
+    actionIcon: "✅",
+    cancellable: true,
+    requiresReason: true,
   },
   {
     id: "done",
@@ -63,24 +111,47 @@ const COLUMNS: ColumnDef[] = [
     caption: "Pizza a destinazione, buon appetito",
     icon: "✅",
     accent: "cream",
-    statuses: ["delivered"],
+    status: "delivered",
+    action: null,
+    actionLabel: "",
+    actionIcon: "",
   },
 ];
 
 type ModalState = { kind: "rider" | "review"; order: Order } | null;
+
+function addDaysKey(key: string, days: number): string {
+  const [year, month, day] = key.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${date.getUTCFullYear()}-${m}-${d}`;
+}
 
 export default function BoardView({
   orders,
   pizzeriaName,
   brandAddress = "",
   reviewUrl = REVIEW_URL,
-  onAdvance,
+  operatorId,
+  onOperatorLogin,
+  onOperatorLogout,
+  onAction,
 }: Props) {
   const [now, setNow] = useState<number>(() => Date.now());
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [pin, setPin] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelConfirmed, setCancelConfirmed] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+  const [cancelling, setCancelling] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
   const [reviewRequested, setReviewRequested] = useState<Set<string>>(new Set());
   const [view, setView] = useState<BoardViewMode>("today");
+  const [moveChoice, setMoveChoice] = useState<Record<string, "today" | "future">>({});
+  const [moveDate, setMoveDate] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 15000);
@@ -88,10 +159,14 @@ export default function BoardView({
   }, []);
 
   const todayKey = localDateKey(now);
+  const metrics = useMemo(() => orderMetrics(orders, now), [orders, now]);
   const todayOrders = useMemo(
     () =>
       orders.filter(
-        (order) => order.status !== "scheduled" && orderDayKey(order) === todayKey,
+        (order) =>
+          order.status !== "scheduled" &&
+          order.status !== "cancelled" &&
+          orderDayKey(order) === todayKey,
       ),
     [orders, todayKey],
   );
@@ -107,24 +182,69 @@ export default function BoardView({
         ),
     [orders],
   );
-  const commissionSaved = useMemo(
-    () => todayOrders.reduce((sum, order) => sum + order.subtotal * COMMISSION_RATE, 0),
-    [todayOrders],
-  );
-  const revenueToday = useMemo(
-    () => todayOrders.reduce((sum, order) => sum + order.total, 0),
-    [todayOrders],
-  );
 
-  async function advance(order: Order, nextStatus: OrderStatus) {
+  const columnCounts: Record<ColumnDef["status"], number> = {
+    confirmed: metrics.confirmedToday,
+    preparing: metrics.preparing,
+    ready: metrics.readyToday,
+    delivering: metrics.deliveringToday,
+    delivered: metrics.deliveredToday,
+  };
+
+  async function act(order: Order, action: OrderAction, options?: ActionOptions): Promise<ActionResult> {
     setBusyId(order.id);
     try {
-      const updated = await onAdvance(order.id, nextStatus);
-      if (updated && nextStatus === "delivering") {
-        setModal({ kind: "rider", order: updated });
+      const result = await onAction(order.id, action, options);
+      if (result.ok && action === "dispatch") {
+        setModal({ kind: "rider", order: result.order });
       }
+      return result;
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!pin.trim() || loggingIn) return;
+    setLoggingIn(true);
+    try {
+      await onOperatorLogin(pin);
+      setPin("");
+    } finally {
+      setLoggingIn(false);
+    }
+  }
+
+  function openCancel(order: Order) {
+    setCancelTarget(order);
+    setCancelReason("");
+    setCancelConfirmed(false);
+    setCancelError("");
+  }
+
+  async function confirmCancel() {
+    if (!cancelTarget) return;
+    const reason = cancelReason.trim();
+    if (cancelTarget.status === "delivering" && !reason) {
+      setCancelError("Per cancellare da IN CONSEGNA serve un motivo.");
+      return;
+    }
+    if (!cancelConfirmed) {
+      setCancelError("Conferma esplicitamente la cancellazione.");
+      return;
+    }
+    setCancelling(true);
+    setCancelError("");
+    try {
+      const result = await act(cancelTarget, "cancel", { cancelReason: reason });
+      if (result.ok) {
+        setCancelTarget(null);
+      } else {
+        setCancelError(result.error);
+      }
+    } finally {
+      setCancelling(false);
     }
   }
 
@@ -192,6 +312,35 @@ export default function BoardView({
         </p>
       </section>
 
+      <section className="pn-operator" aria-label="Sessione operatore">
+        {operatorId ? (
+          <>
+            <span className="pn-operator-state">
+              👤 Operatore: <strong>{operatorId}</strong>
+            </span>
+            <button type="button" className="pn-btn pn-btn-soft" onClick={() => void onOperatorLogout()}>
+              Esci
+            </button>
+          </>
+        ) : (
+          <form className="pn-operator-form" onSubmit={handleLogin}>
+            <label htmlFor="pn-operator-pin">PIN operatore</label>
+            <input
+              id="pn-operator-pin"
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={120}
+              value={pin}
+              onChange={(event) => setPin(event.target.value)}
+            />
+            <button type="submit" className="pn-btn pn-btn-primary" disabled={loggingIn || !pin.trim()}>
+              {loggingIn ? "Verifico..." : "Accedi"}
+            </button>
+          </form>
+        )}
+      </section>
+
       <div className="pn-board-switch" role="tablist" aria-label="Scegli cosa vedere in lavagna">
         <button
           type="button"
@@ -201,7 +350,7 @@ export default function BoardView({
           onClick={() => setView("today")}
         >
           <span aria-hidden="true">🔥</span> Lavagna Oggi
-          <span className="pn-board-switch-count">{todayOrders.length}</span>
+          <span className="pn-board-switch-count">{metrics.today}</span>
         </button>
         <button
           type="button"
@@ -211,7 +360,7 @@ export default function BoardView({
           onClick={() => setView("scheduled")}
         >
           <span aria-hidden="true">📅</span> Prenotati Prossimi Giorni
-          <span className="pn-board-switch-count">{scheduledOrders.length}</span>
+          <span className="pn-board-switch-count">{metrics.scheduled}</span>
         </button>
       </div>
 
@@ -220,19 +369,19 @@ export default function BoardView({
           <section className="pn-stats" aria-label="Contatori della serata">
             <article className="pn-stat pn-stat-main">
               <p className="pn-stat-label">Commissioni Just Eat risparmiate oggi</p>
-              <p className="pn-stat-value">{formatEuro(commissionSaved)}</p>
+              <p className="pn-stat-value">{formatEuro(metrics.commissionSaved / 100)}</p>
               <p className="pn-stat-note">
                 Stima: {Math.round(COMMISSION_RATE * 100)}% di commissione sulle vendite dirette di oggi.
               </p>
             </article>
             <article className="pn-stat">
               <p className="pn-stat-label">Ordini diretti acquisiti</p>
-              <p className="pn-stat-value">{todayOrders.length}</p>
+              <p className="pn-stat-value">{metrics.today}</p>
               <p className="pn-stat-note">Comande arrivate dal canale diretto.</p>
             </article>
             <article className="pn-stat">
               <p className="pn-stat-label">Incasso diretto oggi</p>
-              <p className="pn-stat-value">{formatEuro(revenueToday)}</p>
+              <p className="pn-stat-value">{formatEuro(metrics.revenueToday)}</p>
               <p className="pn-stat-note">Totale con consegna inclusa.</p>
             </article>
           </section>
@@ -240,7 +389,7 @@ export default function BoardView({
           <div className="pn-columns">
             {COLUMNS.map((column) => {
               const columnOrders = todayOrders
-                .filter((order) => column.statuses.includes(order.status))
+                .filter((order) => order.status === column.status)
                 .sort((a, b) =>
                   column.id === "done" ? b.updatedAt - a.updatedAt : a.createdAt - b.createdAt,
                 );
@@ -253,27 +402,38 @@ export default function BoardView({
                       </h3>
                       <p>{column.caption}</p>
                     </div>
-                    <span className="pn-column-count" aria-label={`${columnOrders.length} ordini`}>
-                      {columnOrders.length}
+                    <span className="pn-column-count" aria-label={`${columnCounts[column.status]} ordini`}>
+                      {columnCounts[column.status]}
                     </span>
                   </header>
 
                   <div className="pn-column-body">
                     {columnOrders.length === 0 ? (
                       <div className="pn-column-empty">
-                        <span aria-hidden="true">{column.id === "done" ? "🧾" : column.id === "rider" ? "🛵" : "🍕"}</span>
-                        <p>
-                          {column.id === "kitchen"
-                            ? "Nessuna comanda in cottura. Il forno riposa."
+                        <span aria-hidden="true">
+                          {column.id === "done"
+                            ? "🧾"
                             : column.id === "rider"
-                              ? "Nessun rider in strada. Pronto a partire."
-                              : "Ancora nessuna consegna completata."}
+                              ? "🛵"
+                              : column.id === "ready"
+                                ? "🍕"
+                                : "🍅"}
+                        </span>
+                        <p>
+                          {column.id === "confirmed"
+                            ? "Nessun ordine da preparare."
+                            : column.id === "preparing"
+                              ? "Nessuna comanda in cottura. Il forno riposa."
+                              : column.id === "ready"
+                                ? "Nessuna pizza pronta sul banco."
+                                : column.id === "rider"
+                                  ? "Nessun rider in strada. Pronto a partire."
+                                  : "Ancora nessuna consegna completata."}
                         </p>
                       </div>
                     ) : (
                       columnOrders.map((order) => {
                         const meta = STATUS_META[order.status];
-                        const canAdvance = meta.nextStatus !== null;
                         const isBusy = busyId === order.id;
                         return (
                           <article key={order.id} className={`pn-order-card pn-status-${order.status}`}>
@@ -305,26 +465,36 @@ export default function BoardView({
 
                             <div className="pn-card-total">
                               <span>
-                                Totale · {order.status === "delivered" ? `${meta.label} alle ${formatTime(order.updatedAt)}` : `da ${minutesSince(order.createdAt, now)} min`}
+                                Totale ·{" "}
+                                {order.status === "delivered"
+                                  ? `${meta.label} alle ${formatTime(order.deliveredAt ?? order.updatedAt)}`
+                                  : `da ${minutesSince(order.createdAt, now)} min`}
                               </span>
                               <strong>{formatEuro(order.total)}</strong>
                             </div>
 
                             <div className="pn-card-actions">
-                              {canAdvance && meta.nextStatus ? (
+                              {column.action ? (
                                 <button
                                   type="button"
                                   className="pn-btn pn-btn-primary pn-card-primary"
-                                  onClick={() => advance(order, meta.nextStatus as OrderStatus)}
+                                  onClick={() => act(order, column.action as OrderAction)}
                                   disabled={isBusy}
                                 >
                                   {isBusy
                                     ? "Aggiorno..."
-                                    : order.status === "confirmed"
-                                      ? `🔥 ${meta.nextLabel}`
-                                      : order.status === "preparing"
-                                        ? `🛵 ${meta.nextLabel}`
-                                        : `✅ ${meta.nextLabel}`}
+                                    : `${column.actionIcon} ${column.actionLabel}`}
+                                </button>
+                              ) : null}
+
+                              {column.cancellable ? (
+                                <button
+                                  type="button"
+                                  className="pn-btn pn-btn-soft pn-card-secondary"
+                                  onClick={() => openCancel(order)}
+                                  disabled={isBusy}
+                                >
+                                  🚫 Cancella
                                 </button>
                               ) : null}
 
@@ -362,7 +532,8 @@ export default function BoardView({
         <section aria-label="Ordini prenotati per i prossimi giorni">
           <p className="pn-sched-intro">
             <span aria-hidden="true">📅</span> Comande prenotate per i prossimi giorni. Non occupano il forno di oggi:
-            quando è il momento giusto premi <strong>Passa a Oggi / Inforna</strong>.
+            scegli <strong>Sposta a</strong> (Oggi o un altro giorno futuro) e premi <strong>Sposta</strong>. Un ordine
+            spostato a oggi arriva in <strong>Da Preparare</strong>, senza avviare la cottura.
           </p>
           {scheduledOrders.length === 0 ? (
             <div className="pn-scheduled-empty">
@@ -373,11 +544,17 @@ export default function BoardView({
             <div className="pn-scheduled-grid">
               {scheduledOrders.map((order) => {
                 const isBusy = busyId === order.id;
+                const dayKey = orderDayKey(order);
+                const expired = dayKey < todayKey;
+                const choice = moveChoice[order.id] ?? "today";
+                const futureDate = moveDate[order.id] ?? addDaysKey(todayKey, 1);
+                const selectId = `pn-move-${order.id}`;
+                const dateId = `pn-move-date-${order.id}`;
                 return (
                   <article key={order.id} className="pn-order-card pn-scheduled-card">
                     <header className="pn-sched-when">
                       <span className="pn-sched-day">
-                        📅 {formatScheduledDate(orderDayKey(order), now)}
+                        📅 {formatScheduledDate(dayKey, now)}
                       </span>
                       <span className="pn-sched-slot">🕒 {order.slot}</span>
                     </header>
@@ -385,6 +562,9 @@ export default function BoardView({
                     <div className="pn-card-head">
                       <span className="pn-order-code">{order.code}</span>
                       <span className="pn-status-chip pn-chip-scheduled">📅 Prenotato</span>
+                      {expired ? (
+                        <span className="pn-status-chip pn-chip-expired" role="status">⚠️ SCADUTO</span>
+                      ) : null}
                     </div>
 
                     <div className="pn-card-customer">
@@ -411,13 +591,61 @@ export default function BoardView({
                     </div>
 
                     <div className="pn-card-actions">
+                      <label htmlFor={selectId} className="pn-move-label">
+                        Sposta a:
+                      </label>
+                      <select
+                        id={selectId}
+                        className="pn-select"
+                        value={choice}
+                        onChange={(event) =>
+                          setMoveChoice((prev) => ({
+                            ...prev,
+                            [order.id]: event.target.value === "future" ? "future" : "today",
+                          }))
+                        }
+                        disabled={isBusy}
+                      >
+                        <option value="today">Oggi</option>
+                        <option value="future">Altro giorno futuro</option>
+                      </select>
+                      {choice === "future" ? (
+                        <>
+                          <label htmlFor={dateId} className="pn-move-label">
+                            Nuova data:
+                          </label>
+                          <input
+                            id={dateId}
+                            type="date"
+                            className="pn-select"
+                            min={addDaysKey(todayKey, 1)}
+                            value={futureDate}
+                            onChange={(event) =>
+                              setMoveDate((prev) => ({ ...prev, [order.id]: event.target.value }))
+                            }
+                            disabled={isBusy}
+                          />
+                        </>
+                      ) : null}
                       <button
                         type="button"
                         className="pn-btn pn-btn-primary pn-card-primary"
-                        onClick={() => advance(order, "preparing")}
+                        onClick={() =>
+                          choice === "today"
+                            ? act(order, "moveToToday")
+                            : act(order, "reschedule", { scheduledDate: futureDate })
+                        }
+                        disabled={isBusy || (choice === "future" && futureDate <= todayKey)}
+                      >
+                        {isBusy ? "Aggiorno..." : choice === "today" ? "Sposta a oggi" : "Sposta data"}
+                      </button>
+                      <button
+                        type="button"
+                        className="pn-btn pn-btn-soft pn-card-secondary"
+                        onClick={() => openCancel(order)}
                         disabled={isBusy}
                       >
-                        {isBusy ? "Aggiorno..." : "🔥 Passa a Oggi / Inforna"}
+                        🚫 Cancella
                       </button>
                     </div>
                   </article>
@@ -427,6 +655,78 @@ export default function BoardView({
           )}
         </section>
       )}
+
+      {cancelTarget ? (
+        <div className="pn-dialog-backdrop">
+          <div
+            className="pn-cancel-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Cancella ordine ${cancelTarget.code}`}
+          >
+            <h3>Cancella ordine {cancelTarget.code}</h3>
+            <p>La cancellazione è definitiva. L&apos;ordine resta in archivio come CANCELLATO.</p>
+            {cancelTarget.status === "delivering" ? (
+              <p className="pn-cancel-warn">
+                Ordine IN CONSEGNA: servono l&apos;accesso operatore con PIN e un motivo.
+              </p>
+            ) : null}
+            <label htmlFor="pn-cancel-reason">
+              {cancelTarget.status === "delivering"
+                ? "Motivo della cancellazione (obbligatorio)"
+                : "Motivo della cancellazione (facoltativo)"}
+            </label>
+            <textarea
+              id="pn-cancel-reason"
+              value={cancelReason}
+              onChange={(event) => {
+                setCancelReason(event.target.value);
+                setCancelError("");
+              }}
+              maxLength={240}
+              rows={2}
+            />
+            <label className="pn-cancel-confirm">
+              <input
+                type="checkbox"
+                checked={cancelConfirmed}
+                onChange={(event) => {
+                  setCancelConfirmed(event.target.checked);
+                  setCancelError("");
+                }}
+              />
+              Confermo la cancellazione dell&apos;ordine {cancelTarget.code}
+            </label>
+            {cancelError ? (
+              <p role="alert" className="pn-cancel-error">
+                {cancelError}
+              </p>
+            ) : null}
+            <div className="pn-cancel-actions">
+              <button
+                type="button"
+                className="pn-btn pn-btn-primary"
+                onClick={() => void confirmCancel()}
+                disabled={
+                  cancelling ||
+                  !cancelConfirmed ||
+                  (cancelTarget.status === "delivering" && !cancelReason.trim())
+                }
+              >
+                {cancelling ? "Cancello..." : "Conferma cancellazione"}
+              </button>
+              <button
+                type="button"
+                className="pn-btn pn-btn-soft"
+                onClick={() => setCancelTarget(null)}
+                disabled={cancelling}
+              >
+                Annulla
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {modal && modalProps ? (
         <WhatsAppModal

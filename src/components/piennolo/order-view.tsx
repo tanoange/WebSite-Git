@@ -415,7 +415,7 @@ export default function OrderView({ pizzeriaName, whatsappPhone, onCreateOrder, 
             <strong>{cartCount} {cartCount === 1 ? "articolo" : "articoli"}</strong>
             <span>{formatEuro(total)} · consegna inclusa</span>
           </div>
-          <a href="#pn-cart" className="pn-btn pn-btn-primary pn-btn-small">Vai all'ordine ↑</a>
+          <a href="#pn-cart" className="pn-btn pn-btn-primary pn-btn-small">Vai all&apos;ordine ↑</a>
         </div>
       ) : null}
 

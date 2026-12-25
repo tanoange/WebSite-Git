@@ -51,3 +51,11 @@ Fonte unica: `docs/qualita-e-rilascio.md`. Ruoli: Administrator/Orchestrator (`a
 
 ## Brand & Contenuti (Studio Debloque)
 Per script Reel e strategia IG/TikTok attiva la skill `studio-debloque-content` (`.agents/skills/studio-debloque-content/SKILL.md`). Non parlare di AI generica o ChatGPT. Nessun brand di altri locali in testi, commenti e dati demo.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

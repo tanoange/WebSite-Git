@@ -35,10 +35,7 @@ export default function WhatsAppModal({
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (!open) {
-      setCopied(false);
-      return;
-    }
+    if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };

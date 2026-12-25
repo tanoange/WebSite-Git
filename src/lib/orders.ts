@@ -1,6 +1,44 @@
 import { MENU_BY_ID, formatEuro } from "./menu";
 
-export type OrderStatus = "scheduled" | "confirmed" | "preparing" | "delivering" | "delivered";
+export type OrderStatus =
+  | "scheduled"
+  | "confirmed"
+  | "preparing"
+  | "ready"
+  | "delivering"
+  | "delivered"
+  | "cancelled";
+
+export type OrderAction =
+  | "reschedule"
+  | "moveToToday"
+  | "bake"
+  | "ready"
+  | "dispatch"
+  | "deliver"
+  | "cancel";
+
+export const ORDER_ACTIONS: OrderAction[] = [
+  "reschedule",
+  "moveToToday",
+  "bake",
+  "ready",
+  "dispatch",
+  "deliver",
+  "cancel",
+];
+
+export type TransitionContext = {
+  now: number;
+  newDate?: string;
+  cancelReason?: string;
+  cancelAuthorized?: boolean;
+  cancelledBy?: string;
+};
+
+export type TransitionResult =
+  | { ok: true; status: OrderStatus }
+  | { ok: false; code: 400 | 409; reason: string };
 
 export type OrderLine = {
   itemId: string;
@@ -27,6 +65,11 @@ export type Order = {
   updatedAt: number;
   etaAt: number;
   source: "direct";
+  deliveredAt?: number;
+  cancelledAt?: number;
+  cancelledFrom?: OrderStatus;
+  cancelReason?: string;
+  cancelledBy?: string;
 };
 
 export type NewOrderInput = {
@@ -85,20 +128,27 @@ export const STATUS_META: Record<
     label: "Prenotato",
     short: "Prenotato",
     icon: "📅",
-    nextLabel: "Passa a Oggi / Inforna",
-    nextStatus: "preparing",
+    nextLabel: "Sposta a oggi",
+    nextStatus: "confirmed",
   },
   confirmed: {
-    label: "Ordine confermato",
-    short: "Confermato",
+    label: "Da preparare",
+    short: "Da preparare",
     icon: "📝",
     nextLabel: "Inforna",
     nextStatus: "preparing",
   },
   preparing: {
     label: "Nel forno a legna",
-    short: "Nel forno",
+    short: "In cottura",
     icon: "🔥",
+    nextLabel: "Sforna",
+    nextStatus: "ready",
+  },
+  ready: {
+    label: "Pronto per il rider",
+    short: "Pronto",
+    icon: "🍕",
     nextLabel: "Rider partito",
     nextStatus: "delivering",
   },
@@ -116,12 +166,20 @@ export const STATUS_META: Record<
     nextLabel: null,
     nextStatus: null,
   },
+  cancelled: {
+    label: "Cancellato",
+    short: "Cancellato",
+    icon: "🚫",
+    nextLabel: null,
+    nextStatus: null,
+  },
 };
 
 export const TRACKING_STEPS: { status: OrderStatus; label: string; caption: string }[] = [
-  { status: "confirmed", label: "Ordine confermato", caption: "Il banco ha ricevuto la comanda" },
-  { status: "preparing", label: "Nel forno a legna", caption: "La tua pizza sta cuocendo" },
-  { status: "delivering", label: "Rider in viaggio", caption: "Il rider è partito verso di te" },
+  { status: "confirmed", label: "Da preparare", caption: "Il banco ha ricevuto la comanda" },
+  { status: "preparing", label: "In cottura", caption: "La tua pizza sta cuocendo" },
+  { status: "ready", label: "Pronto", caption: "La pizza è sfornata e pronta per il rider" },
+  { status: "delivering", label: "In consegna", caption: "Il rider è partito verso di te" },
   { status: "delivered", label: "Consegnato", caption: "Buon appetito!" },
 ];
 
@@ -240,6 +298,166 @@ export function orderDayKey(order: Pick<Order, "createdAt" | "scheduledDate">): 
     : localDateKey(order.createdAt);
 }
 
+export const CANCELLABLE_FROM: OrderStatus[] = ["scheduled", "confirmed", "preparing", "ready"];
+
+// Tabella unica delle transizioni ammesse (Sezione 3.1 di docs/qualita-e-rilascio.md).
+export function nextStatusFor(
+  current: OrderStatus,
+  action: OrderAction,
+  ctx: TransitionContext,
+): TransitionResult {
+  const now = ctx.now;
+  switch (action) {
+    case "reschedule":
+      if (current !== "scheduled") {
+        return { ok: false, code: 409, reason: "Solo un ordine PRENOTATO può spostare la data." };
+      }
+      if (!ctx.newDate || !isValidDateKey(ctx.newDate)) {
+        return { ok: false, code: 400, reason: "Data di prenotazione non valida." };
+      }
+      if (ctx.newDate <= localDateKey(now)) {
+        return { ok: false, code: 400, reason: "La nuova data deve essere strettamente futura. Per oggi usa Sposta a oggi." };
+      }
+      return { ok: true, status: "scheduled" };
+    case "moveToToday":
+      if (current !== "scheduled") {
+        return { ok: false, code: 409, reason: "Solo un ordine PRENOTATO può essere spostato a oggi." };
+      }
+      return { ok: true, status: "confirmed" };
+    case "bake":
+      if (current !== "confirmed") {
+        return { ok: false, code: 409, reason: "Si può infornare solo un ordine DA PREPARARE." };
+      }
+      return { ok: true, status: "preparing" };
+    case "ready":
+      if (current !== "preparing") {
+        return { ok: false, code: 409, reason: "Si può sfornare solo un ordine IN COTTURA." };
+      }
+      return { ok: true, status: "ready" };
+    case "dispatch":
+      if (current !== "ready") {
+        return { ok: false, code: 409, reason: "Si può assegnare al rider solo un ordine PRONTO." };
+      }
+      return { ok: true, status: "delivering" };
+    case "deliver":
+      if (current !== "delivering") {
+        return { ok: false, code: 409, reason: "Si può consegnare solo un ordine IN CONSEGNA." };
+      }
+      return { ok: true, status: "delivered" };
+    case "cancel": {
+      if (current === "delivered") {
+        return { ok: false, code: 409, reason: "Un ordine CONSEGNATO non può essere cancellato." };
+      }
+      if (current === "cancelled") {
+        return { ok: false, code: 409, reason: "L'ordine è già cancellato." };
+      }
+      if (current === "delivering") {
+        if (!ctx.cancelAuthorized || !ctx.cancelledBy) {
+          return { ok: false, code: 409, reason: "Cancellazione da IN CONSEGNA non autorizzata." };
+        }
+        if (!ctx.cancelReason || !ctx.cancelReason.trim()) {
+          return { ok: false, code: 400, reason: "Per cancellare da IN CONSEGNA serve un motivo." };
+        }
+        return { ok: true, status: "cancelled" };
+      }
+      if (!CANCELLABLE_FROM.includes(current)) {
+        return { ok: false, code: 409, reason: "Transizione non ammessa." };
+      }
+      return { ok: true, status: "cancelled" };
+    }
+    default:
+      return { ok: false, code: 400, reason: "Azione non valida." };
+  }
+}
+
+export type OrderMetrics = {
+  total: number;
+  today: number;
+  scheduled: number;
+  preparing: number;
+  ready: number;
+  delivering: number;
+  delivered: number;
+  cancelled: number;
+  revenueToday: number;
+  commissionSaved: number;
+  confirmedToday: number;
+  readyToday: number;
+  deliveringToday: number;
+  deliveredToday: number;
+};
+
+export function subtotalCents(order: Pick<Order, "items">): number {
+  return order.items.reduce((sum, line) => sum + Math.round(line.price * 100) * line.qty, 0);
+}
+
+// Formula unica approvata: 25% del subtotale prodotti, arrotondato una sola volta, in centesimi interi.
+export function commissionSavedCents(totalProductSubtotalCents: number): number {
+  return Math.floor((totalProductSubtotalCents * 25 + 50) / 100);
+}
+
+export function orderMetrics(
+  orders: Pick<Order, "status" | "items" | "total" | "createdAt" | "scheduledDate">[],
+  now = Date.now(),
+): OrderMetrics {
+  const todayKey = localDateKey(now);
+  let total = 0;
+  let today = 0;
+  let scheduled = 0;
+  let preparing = 0;
+  let ready = 0;
+  let delivering = 0;
+  let delivered = 0;
+  let cancelled = 0;
+  let revenueCents = 0;
+  let productSubtotalCents = 0;
+  let confirmedToday = 0;
+  let readyToday = 0;
+  let deliveringToday = 0;
+  let deliveredToday = 0;
+
+  for (const order of orders) {
+    if (order.status === "cancelled") {
+      cancelled += 1;
+      continue;
+    }
+    total += 1;
+    const isToday = orderDayKey(order) === todayKey;
+    if (order.status === "scheduled") {
+      scheduled += 1;
+    } else if (isToday) {
+      today += 1;
+      revenueCents += Math.round(order.total * 100);
+      productSubtotalCents += subtotalCents(order);
+      if (order.status === "confirmed") confirmedToday += 1;
+      if (order.status === "preparing") preparing += 1;
+      if (order.status === "ready") readyToday += 1;
+      if (order.status === "delivering") deliveringToday += 1;
+      if (order.status === "delivered") deliveredToday += 1;
+    }
+    if (order.status === "ready") ready += 1;
+    if (order.status === "delivering") delivering += 1;
+    if (order.status === "delivered") delivered += 1;
+  }
+
+  return {
+    total,
+    today,
+    scheduled,
+    preparing,
+    ready,
+    delivering,
+    delivered,
+    cancelled,
+    revenueToday: revenueCents / 100,
+    commissionSaved: commissionSavedCents(productSubtotalCents),
+    confirmedToday,
+    readyToday,
+    deliveringToday,
+    deliveredToday,
+  };
+}
+
 export function computeTotals(items: OrderLine[]): { subtotal: number; deliveryFee: number; total: number } {
   const subtotal = Math.round(items.reduce((sum, line) => sum + line.price * line.qty, 0) * 100) / 100;
   const deliveryFee = DELIVERY_FEE;
@@ -342,6 +560,7 @@ export function createDemoOrders(now = Date.now()): Order[] {
       updatedAt: createdAt,
       etaAt: now + etaOffsetMinutes * 60 * 1000,
       source: "direct",
+      deliveredAt: status === "delivered" ? now - 20 * 60 * 1000 : undefined,
     };
   };
 

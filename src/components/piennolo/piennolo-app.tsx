@@ -5,7 +5,6 @@ import {
   ADDRESS,
   BRAND_DEFAULT,
   BRAND_PRESETS,
-  DELIVERY_ETA_MIN_COUNTDOWN,
   PHONE_DISPLAY,
   PHONE_WHATSAPP,
   PIZZERIA_DEFAULT,
@@ -15,21 +14,150 @@ import {
   createDemoOrders,
   formatScheduledDate,
   inkFor,
-  localDateKey,
-  makeOrder,
   mapsSearchUrl,
-  nextCode,
+  nextStatusFor,
+  orderMetrics,
   type NewOrderInput,
   type Order,
-  type OrderStatus,
+  type OrderAction,
 } from "@/lib/orders";
-import BoardView from "./board-view";
+import BoardView, { type ActionResult, type ActionOptions } from "./board-view";
 import OrderView from "./order-view";
 import TrackingView from "./tracking-view";
 
 type TabId = "cliente" | "banco" | "tracking";
 type ToastTone = "new" | "info" | "success";
 type Toast = { id: number; text: string; tone: ToastTone };
+
+// Token sessione operatore: solo in sessionStorage (mai il PIN, mai in localStorage).
+const OPERATOR_SESSION_KEY = "piennolo-operator-session-v1";
+
+type StoredOperatorSession = { token: string; operatorId: string; expiresAt: number };
+
+function readStoredOperatorSession(): StoredOperatorSession | null {
+  try {
+    const raw = window.sessionStorage.getItem(OPERATOR_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredOperatorSession>;
+    if (
+      typeof parsed.token === "string" &&
+      typeof parsed.operatorId === "string" &&
+      typeof parsed.expiresAt === "number" &&
+      parsed.expiresAt > Date.now()
+    ) {
+      return { token: parsed.token, operatorId: parsed.operatorId, expiresAt: parsed.expiresAt };
+    }
+  } catch {
+    // Storage non disponibile.
+  }
+  return null;
+}
+
+function writeStoredOperatorSession(session: StoredOperatorSession | null): void {
+  try {
+    if (session) window.sessionStorage.setItem(OPERATOR_SESSION_KEY, JSON.stringify(session));
+    else window.sessionStorage.removeItem(OPERATOR_SESSION_KEY);
+  } catch {
+    // Storage non disponibile: la sessione resta solo in memoria.
+  }
+}
+
+// Operazione di creazione ordine pendente: chiave + payload, persistita in sessionStorage
+// per sopravvivere al refresh e riutilizzata sui retry; eliminata solo a esito definitivo.
+type PendingOrder = { key: string; input: NewOrderInput; createdAt: number };
+const PENDING_ORDER_STORAGE_KEY = "piennolo-pending-order-v1";
+const PENDING_RECOVERY_STORAGE_KEY = "piennolo-pending-recovery-v1";
+
+function readPendingOrder(): PendingOrder | null {
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_ORDER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingOrder>;
+    if (
+      typeof parsed.key === "string" &&
+      parsed.key.length > 0 &&
+      parsed.input &&
+      typeof parsed.input === "object"
+    ) {
+      return {
+        key: parsed.key,
+        input: parsed.input as NewOrderInput,
+        createdAt: typeof parsed.createdAt === "number" ? parsed.createdAt : Date.now(),
+      };
+    }
+  } catch {
+    // Storage non disponibile o dato corrotto.
+  }
+  return null;
+}
+
+function writePendingOrder(pending: PendingOrder | null): void {
+  try {
+    if (pending) window.sessionStorage.setItem(PENDING_ORDER_STORAGE_KEY, JSON.stringify(pending));
+    else window.sessionStorage.removeItem(PENDING_ORDER_STORAGE_KEY);
+  } catch {
+    // Storage non disponibile: lo stato resta solo in memoria.
+  }
+}
+
+function readRecoveryList(): PendingOrder[] {
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_RECOVERY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PendingOrder[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRecoveryList(list: PendingOrder[]): void {
+  try {
+    if (list.length > 0) window.sessionStorage.setItem(PENDING_RECOVERY_STORAGE_KEY, JSON.stringify(list));
+    else window.sessionStorage.removeItem(PENDING_RECOVERY_STORAGE_KEY);
+  } catch {
+    // Storage non disponibile.
+  }
+}
+
+function payloadEqual(a: NewOrderInput, b: NewOrderInput): boolean {
+  try {
+    return JSON.stringify(a) === JSON.stringify(b);
+  } catch {
+    return false;
+  }
+}
+
+// Legge l'header Retry-After (secondi o data HTTP): null se assente o non valido.
+function parseRetryAfterSeconds(res: Response): number | null {
+  const raw = res.headers.get("retry-after");
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number.parseInt(trimmed, 10);
+    return seconds > 0 ? seconds : null;
+  }
+  const date = Date.parse(trimmed);
+  if (Number.isNaN(date)) return null;
+  const delta = Math.ceil((date - Date.now()) / 1000);
+  return delta > 0 ? delta : 1;
+}
+
+function newIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+// Migrazione dal vecchio formato (solo chiave): se presente, la rimuoviamo per non confondere.
+function migrateLegacyIdempotencyKey(): void {
+  try {
+    window.sessionStorage.removeItem("piennolo-idempotency-key-v1");
+  } catch {
+    // Ignore.
+  }
+}
 
 // Personalizzazione da URL: ?nome=...&indirizzo=...&colore=...
 type UrlBrand = {
@@ -109,12 +237,49 @@ export default function PiennoloApp() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [selectedTrackingId, setSelectedTrackingId] = useState<string | null>(null);
   const [urlBrand, setUrlBrand] = useState<UrlBrand | null>(null);
+  const [operatorId, setOperatorId] = useState<string | null>(null);
+  const operatorSessionRef = useRef<StoredOperatorSession | null>(null);
+  const pendingOrderRef = useRef<PendingOrder | null>(null);
+  const [pendingOrder, setPendingOrder] = useState<PendingOrder | null>(null);
+  const [recoveryList, setRecoveryList] = useState<PendingOrder[]>([]);
+
+  // Rilegge la sessione operatore da sessionStorage a ogni caricamento della pagina.
+  useEffect(() => {
+    const stored = readStoredOperatorSession();
+    if (!stored) {
+      writeStoredOperatorSession(null);
+      return;
+    }
+    operatorSessionRef.current = stored;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOperatorId(stored.operatorId);
+  }, []);
+
+  // Ripristina l'operazione pendente sopravvissuta al refresh.
+  useEffect(() => {
+    migrateLegacyIdempotencyKey();
+    const restored = readPendingOrder();
+    if (restored) {
+      pendingOrderRef.current = restored;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPendingOrder(restored);
+    }
+    const restoredRecovery = readRecoveryList();
+    if (restoredRecovery.length > 0) setRecoveryList(restoredRecovery);
+  }, []);
+
+  const clearOperatorSession = useCallback(() => {
+    operatorSessionRef.current = null;
+    setOperatorId(null);
+    writeStoredOperatorSession(null);
+  }, []);
 
   // Legge i parametri URL solo nel browser, dopo il primo render.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const nome = params.get("nome")?.trim();
     if (!nome) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUrlBrand({
       name: nome.slice(0, 60),
       address: (params.get("indirizzo")?.trim() || "").slice(0, 140),
@@ -149,6 +314,68 @@ export default function PiennoloApp() {
     toastTimer.current = window.setTimeout(() => setToast(null), 4200);
   }, []);
 
+  const loginOperator = useCallback(
+    async (pin: string): Promise<boolean> => {
+      let res: Response;
+      try {
+        res = await fetch("/api/operator/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin }),
+        });
+      } catch {
+        showToast("Operatore non raggiungibile. Riprova.", "info");
+        return false;
+      }
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        token?: string;
+        operatorId?: string;
+        expiresAt?: number;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || typeof data.token !== "string" || typeof data.operatorId !== "string") {
+        const fallback =
+          res.status === 401
+            ? "PIN operatore non valido."
+            : res.status === 429
+              ? "Troppi tentativi di accesso. Riprova tra un minuto."
+              : res.status === 503
+                ? "Accesso operatore non configurato su questo ambiente."
+                : "Accesso operatore non riuscito.";
+        showToast(typeof data.error === "string" ? data.error : fallback, "info");
+        return false;
+      }
+      const session: StoredOperatorSession = {
+        token: data.token,
+        operatorId: data.operatorId,
+        expiresAt: typeof data.expiresAt === "number" ? data.expiresAt : Date.now() + 30 * 60 * 1000,
+      };
+      operatorSessionRef.current = session;
+      writeStoredOperatorSession(session);
+      setOperatorId(session.operatorId);
+      showToast(`Operatore ${session.operatorId} autenticato.`, "success");
+      return true;
+    },
+    [showToast],
+  );
+
+  const logoutOperator = useCallback(async () => {
+    const token = operatorSessionRef.current?.token;
+    clearOperatorSession();
+    if (token) {
+      try {
+        await fetch("/api/operator/session", {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch {
+        // La sessione locale è già stata rimossa.
+      }
+    }
+    showToast("Operatore disconnesso.", "info");
+  }, [clearOperatorSession, showToast]);
+
   useEffect(() => {
     return () => {
       if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -161,6 +388,7 @@ export default function PiennoloApp() {
       if (raw) {
         const parsed = JSON.parse(raw) as { pizzeriaName?: unknown; brandColor?: unknown };
         if (typeof parsed.pizzeriaName === "string" && parsed.pizzeriaName.trim()) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setPizzeriaName(parsed.pizzeriaName.slice(0, 40));
         }
         if (typeof parsed.brandColor === "string" && /^#[0-9a-fA-F]{6}$/.test(parsed.brandColor)) {
@@ -259,35 +487,75 @@ export default function PiennoloApp() {
   const createOrder = useCallback(
     (input: NewOrderInput): Promise<Order> =>
       runMutation(async () => {
-      const saveLocal = (): Order => {
-        const order = makeOrder(input, nextCode(ordersRef.current));
-        const next = [order, ...ordersRef.current];
-        knownIdsRef.current?.add(order.id);
-        ordersRef.current = next;
-        setOrders(next);
-        mirrorLocalOrders(next);
-        setApiOnline(false);
-        showToast(
-          order.status === "scheduled" && order.scheduledDate
-            ? `Ordine ${order.code} prenotato per ${formatScheduledDate(order.scheduledDate)} (salvato in locale).`
-            : `Ordine ${order.code} salvato in locale (lavagna offline).`,
-          "success",
-        );
-        return order;
-      };
+      // Determina se questa è un retry dell'operazione pendente (stesso payload).
+      const currentPending = pendingOrderRef.current ?? readPendingOrder();
+      const isRetry = !!currentPending && payloadEqual(currentPending.input, input);
+
+      let idempotencyKey: string;
+      if (isRetry && currentPending) {
+        // Retry: stessa chiave, stesso payload.
+        idempotencyKey = currentPending.key;
+        pendingOrderRef.current = currentPending;
+        writePendingOrder(currentPending);
+      } else {
+        // Nuova operazione (payload diverso o nessun pendente).
+        // Se esisteva un pendente precedente con payload diverso, lo spostiamo nel recovery
+        // per non perderlo.
+        if (currentPending && !payloadEqual(currentPending.input, input)) {
+          const recovery = readRecoveryList();
+          if (!recovery.some((p) => p.key === currentPending.key)) {
+            recovery.push(currentPending);
+            writeRecoveryList(recovery);
+            setRecoveryList(recovery);
+          }
+        }
+        idempotencyKey = newIdempotencyKey();
+        const newPending: PendingOrder = { key: idempotencyKey, input, createdAt: Date.now() };
+        pendingOrderRef.current = newPending;
+        writePendingOrder(newPending);
+        setPendingOrder(newPending);
+      }
+
+      // Persiste lo stato pendente anche in caso di retry.
+      if (!pendingOrderRef.current) {
+        const np: PendingOrder = { key: idempotencyKey, input, createdAt: Date.now() };
+        pendingOrderRef.current = np;
+        writePendingOrder(np);
+        setPendingOrder(np);
+      }
 
       let res: Response;
       try {
         res = await fetch("/api/orders", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey,
+          },
           body: JSON.stringify(input),
         });
       } catch {
-        return saveLocal();
+        // Errore di rete: nessun fallback locale. L'operazione resta pendente (in verifica).
+        setApiOnline(false);
+        showToast("Ordine in verifica: il server non ha risposto. Riprova con lo stesso carrello.", "info");
+        throw new Error("Ordine in verifica. Riprova.");
       }
 
-      if (res.status >= 500) return saveLocal();
+      if (res.status === 429) {
+        // Errore temporaneo (rate limit): stessa chiave e stesso payload restano pendenti.
+        const retryAfter = parseRetryAfterSeconds(res);
+        const message = retryAfter
+          ? `Troppe richieste. Riprova tra ${retryAfter} secondi: l'ordine resta in verifica.`
+          : "Troppe richieste. Riprova tra poco: l'ordine resta in verifica.";
+        showToast(message, "info");
+        throw new Error(message);
+      }
+
+      if (res.status >= 500) {
+        // Risposta ambigua/server error: nessun falso successo locale; operazione pendente conservata.
+        showToast("Ordine in verifica: il server non ha confermato l'ordine. Riprova.", "info");
+        throw new Error("Ordine in verifica. Riprova.");
+      }
 
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -296,11 +564,20 @@ export default function PiennoloApp() {
         orders?: Order[];
       };
       if (!res.ok || !data.ok || !data.order) {
+        // Esito definitivo non riuscito (4xx di validazione o conflitto): l'operazione pendente è eliminata.
+        pendingOrderRef.current = null;
+        writePendingOrder(null);
+        setPendingOrder(null);
         throw new Error(
           typeof data.error === "string" ? data.error : "Impossibile inviare l'ordine. Riprova.",
         );
       }
       const order = data.order;
+      // Successo (o replay): l'operazione pendente è consumata e non verrà riutilizzata.
+      pendingOrderRef.current = null;
+      writePendingOrder(null);
+      setPendingOrder(null);
+      // Il recovery delle operazioni precedenti resta disponibile per il recupero.
       setApiOnline(true);
       if (Array.isArray(data.orders)) {
         const list = data.orders;
@@ -326,44 +603,98 @@ export default function PiennoloApp() {
     [runMutation, showToast],
   );
 
-  const advanceOrder = useCallback(
-    (orderId: string, nextStatus: OrderStatus): Promise<Order | null> =>
+  const performAction = useCallback(
+    (
+      orderId: string,
+      action: OrderAction,
+      options?: ActionOptions,
+    ): Promise<ActionResult> =>
       runMutation(async () => {
       const current = ordersRef.current.find((order) => order.id === orderId);
-      if (!current) return null;
+      if (!current) return { ok: false, error: "Ordine non trovato." };
 
-      const applyLocal = (): Order => {
+      const applyLocal = (): ActionResult => {
+        // C5 (da IN CONSEGNA) richiede la verifica del server: mai autorizzata in locale.
+        if (action === "cancel" && current.status === "delivering") {
+          const message = "Cancellazione da IN CONSEGNA non disponibile offline: serve la verifica del server.";
+          showToast(message, "info");
+          return { ok: false, error: message };
+        }
         const stamp = Date.now();
+        const transition = nextStatusFor(current.status, action, {
+          now: stamp,
+          newDate: options?.scheduledDate,
+          cancelReason: options?.cancelReason,
+        });
+        if (!transition.ok) {
+          showToast(transition.reason, "info");
+          return { ok: false, error: transition.reason };
+        }
         const next: Order = {
           ...current,
-          status: nextStatus,
+          status: transition.status,
           updatedAt: stamp,
-          scheduledDate:
-            current.status === "scheduled" && nextStatus !== "scheduled"
-              ? localDateKey(stamp)
-              : current.scheduledDate,
-          etaAt:
-            nextStatus === "delivering"
-              ? stamp + DELIVERY_ETA_MIN_COUNTDOWN * 60 * 1000
-              : nextStatus === "delivered"
-                ? Math.min(current.etaAt, stamp)
-                : current.etaAt,
         };
+        if (action === "reschedule") next.scheduledDate = options?.scheduledDate;
+        if (action === "moveToToday") {
+          next.scheduledDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date(stamp));
+        }
+        if (action === "dispatch") next.etaAt = stamp + 12 * 60 * 1000;
+        if (action === "deliver") next.deliveredAt = stamp;
+        if (action === "cancel") {
+          next.cancelledAt = stamp;
+          next.cancelledFrom = current.status;
+          next.cancelReason = options?.cancelReason ?? "";
+          next.cancelledBy = "locale";
+        }
         const list = ordersRef.current.map((order) => (order.id === orderId ? next : order));
         knownIdsRef.current?.add(next.id);
         ordersRef.current = list;
         setOrders(list);
         mirrorLocalOrders(list);
-        return next;
+        return { ok: true, order: next };
       };
+
+      // Se la sessione locale è scaduta, il token non viene inviato.
+      const session = operatorSessionRef.current;
+      if (session && session.expiresAt <= Date.now()) {
+        clearOperatorSession();
+      }
+      const activeSession = operatorSessionRef.current;
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (activeSession) headers.Authorization = `Bearer ${activeSession.token}`;
 
       try {
         const res = await fetch("/api/orders", {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: orderId, status: nextStatus }),
+          headers,
+          body: JSON.stringify({ id: orderId, action, ...options }),
         });
-        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; order?: Order };
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; order?: Order; error?: string };
+        if (res.status === 401 || res.status === 403) {
+          const message =
+            res.status === 401
+              ? typeof data.error === "string"
+                ? `Sessione operatore non valida: ${data.error}`
+                : "Sessione operatore mancante o scaduta. Accedi con il PIN."
+              : typeof data.error === "string"
+                ? `Accesso negato: ${data.error}`
+                : "Accesso negato.";
+          clearOperatorSession();
+          showToast(message, "info");
+          return { ok: false, status: res.status, error: message };
+        }
+        if (res.status === 400 || res.status === 404 || res.status === 409 || res.status === 429) {
+          const fallback: Record<number, string> = {
+            400: "Dati non validi.",
+            404: "Ordine non trovato.",
+            409: "Operazione non ammessa: ricarica la lavagna.",
+            429: "Troppe richieste. Riprova tra un minuto.",
+          };
+          const message = typeof data.error === "string" ? data.error : fallback[res.status];
+          showToast(message, "info");
+          return { ok: false, status: res.status, error: message };
+        }
         if (!res.ok || !data.ok || !data.order) throw new Error("api");
         const updated = data.order;
         const list = ordersRef.current.map((order) => (order.id === orderId ? updated : order));
@@ -371,13 +702,13 @@ export default function PiennoloApp() {
         setOrders(list);
         mirrorLocalOrders(list);
         setApiOnline(true);
-        return updated;
+        return { ok: true, order: updated };
       } catch {
         setApiOnline(false);
         return applyLocal();
       }
       }),
-    [runMutation],
+    [runMutation, showToast, clearOperatorSession],
   );
 
   const resetDemo = useCallback(() => runMutation(async () => {
@@ -389,7 +720,7 @@ export default function PiennoloApp() {
       // Ignore.
     }
     try {
-      const res = await fetch("/api/orders", { method: "DELETE" });
+      const res = await fetch("/api/demo/reset", { method: "POST" });
       if (!res.ok) throw new Error("api");
       const data = (await res.json()) as { orders?: Order[] };
       if (!Array.isArray(data.orders)) throw new Error("api");
@@ -415,10 +746,10 @@ export default function PiennoloApp() {
   const displayName = urlBrand?.name || pizzeriaName.trim() || PIZZERIA_DEFAULT;
   const displayAddress = urlBrand?.address || ADDRESS;
   const displayColor = urlBrand?.color || brandColor;
-  const activeCount = useMemo(
-    () => orders.filter((order) => order.status !== "delivered").length,
-    [orders],
-  );
+  const activeCount = useMemo(() => {
+    const metrics = orderMetrics(orders, 0);
+    return Math.max(0, metrics.total - metrics.delivered);
+  }, [orders]);
 
   useEffect(() => {
     document.title = `${displayName} · Ordina Diretto & Rider Board`;
@@ -595,6 +926,32 @@ export default function PiennoloApp() {
               aria-labelledby="pn-tab-cliente"
               hidden={tab !== "cliente"}
             >
+              {pendingOrder || recoveryList.length > 0 ? (
+                <div className="pn-pending-banner" role="status" aria-live="polite">
+                  {pendingOrder ? (
+                    <>
+                      <p>
+                        <strong>Ordine in verifica.</strong> Il server non ha confermato l&apos;invio. Riprova con lo
+                        stesso carrello.
+                      </p>
+                      <button
+                        type="button"
+                        className="pn-btn pn-btn-small pn-btn-primary"
+                        onClick={() => {
+                          void createOrder(pendingOrder.input).catch(() => undefined);
+                        }}
+                      >
+                        Riprova invio
+                      </button>
+                    </>
+                  ) : null}
+                  {recoveryList.length > 0 ? (
+                    <p className="pn-pending-recovery">
+                      Hai {recoveryList.length} operazione/i precedente/i ancora in verifica.
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               <OrderView
                 key={`order-${resetNonce}`}
                 pizzeriaName={displayName}
@@ -615,7 +972,10 @@ export default function PiennoloApp() {
                 pizzeriaName={displayName}
                 brandAddress={urlBrand ? displayAddress : ""}
                 reviewUrl={reviewUrl}
-                onAdvance={advanceOrder}
+                operatorId={operatorId}
+                onOperatorLogin={loginOperator}
+                onOperatorLogout={logoutOperator}
+                onAction={performAction}
               />
             </div>
             <div

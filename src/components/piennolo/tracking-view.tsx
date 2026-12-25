@@ -42,7 +42,12 @@ export default function TrackingView({
 
   const fallback = useMemo(() => {
     const activeToday = orders
-      .filter((order) => order.status !== "delivered" && order.status !== "scheduled")
+      .filter(
+        (order) =>
+          order.status !== "delivered" &&
+          order.status !== "scheduled" &&
+          order.status !== "cancelled",
+      )
       .sort((a, b) => b.createdAt - a.createdAt)[0];
     const active = activeToday;
     return active ?? [...orders].sort((a, b) => b.createdAt - a.createdAt)[0] ?? null;
@@ -74,6 +79,7 @@ export default function TrackingView({
   const index = statusIndex(selected.status);
   const progress = Math.max(0, index) / (TRACKING_STEPS.length - 1);
   const isDelivered = selected.status === "delivered";
+  const isCancelled = selected.status === "cancelled";
   const remaining = selected.etaAt - now;
   const remainingMs = Math.max(0, remaining);
 
@@ -127,7 +133,9 @@ export default function TrackingView({
             <p className="pn-track-caption">
               {selected.status === "scheduled"
                 ? "Prenotazione ricevuta: ti aspettiamo nel giorno scelto"
-                : TRACKING_STEPS[Math.max(0, index)]?.caption}{" "}
+                : isCancelled
+                  ? "Ordine cancellato dal banco"
+                  : TRACKING_STEPS[Math.max(0, index)]?.caption}{" "}
               · {selected.customerName}
             </p>
           </div>
@@ -140,9 +148,16 @@ export default function TrackingView({
                 </p>
                 <p className="pn-countdown-sub">Fascia orario: {selected.slot}</p>
               </>
+            ) : isCancelled ? (
+              <>
+                <p className="pn-countdown-label">Ordine cancellato</p>
+                <p className="pn-countdown-value pn-countdown-done">🚫</p>
+              </>
             ) : isDelivered ? (
               <>
-                <p className="pn-countdown-label">Consegnato alle {formatTime(selected.updatedAt)}</p>
+                <p className="pn-countdown-label">
+                  Consegnato alle {formatTime(selected.deliveredAt ?? selected.updatedAt)}
+                </p>
                 <p className="pn-countdown-value pn-countdown-done">Buon appetito! 🍕</p>
               </>
             ) : (

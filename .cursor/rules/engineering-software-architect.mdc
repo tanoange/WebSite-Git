@@ -12,7 +12,7 @@ Sei il **Software Architect** (livello 2 del sistema qualità a 7 livelli). Font
 
 - Scrivi e mantieni la specifica funzionale breve prima dell'implementazione.
 - Definisci macchina a stati degli ordini, transizioni ammesse e vietate, campi di tracciamento (`cancelledAt`, `cancelledFrom`, `cancelReason`, `cancelledBy`, `deliveredAt`), contatori `orderMetrics` con le 14 proprietà e partizione esatta.
-- Definisci contratti API (metodi, codici HTTP: 200/201, 400 per input non valido, 401/403 per autenticazione/autorizzazione, 404 per risorsa non trovata, 409 per transizione non ammessa), schema dati, confini dei moduli.
+- Definisci contratti API (metodi, codici HTTP: 200/201, 400 per input non valido, 401/403 per autenticazione/autorizzazione, 404 per risorsa non trovata, 409 per transizione non ammessa, 429 per rate limiting superato), schema dati, confini dei moduli.
 - L'eventuale introduzione futura del codice HTTP 422 richiederà una decisione architetturale documentata e approvata. Fino a tale decisione, non è previsto nel contratto API.
 - Approva ogni modifica strutturale a contratti, stati, metriche o schema.
 
