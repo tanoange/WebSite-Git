@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
 
 // Carica solo le credenziali Redis del file locale (nessun valore viene stampato).
@@ -161,6 +161,35 @@ describeRedis("Redis reale — concorrenza e idempotenza", () => {
       req("POST", { ...orderBody, customerName: "Altro Cliente" }, { "Idempotency-Key": key }),
     );
     expect(different.status).toBe(409);
+  });
+
+  it("nuova istanza della route (moduli ricaricati) sullo stesso Redis: replay 200 e nessun duplicato", async () => {
+    const key = `vitest-idem-restart-${Date.now()}`;
+    createdKeys.push(`idem:orders:${key}`);
+    const first = await POST(req("POST", orderBody, { "Idempotency-Key": key }));
+    expect(first.status).toBe(201);
+    const firstBody = (await first.json()) as { order: { id: string } };
+
+    // Simula un nuovo processo/serverless: moduli rivalutati, stesso storage Redis condiviso.
+    vi.resetModules();
+    const freshRoute = (await import("@/app/api/orders/route")) as {
+      POST: (request: NextRequest) => Promise<Response>;
+    };
+    const freshStore = (await import("@/lib/store")) as {
+      readPersistedIdempotency: () => Promise<Record<string, { value: string; expiresAt: number }>>;
+    };
+
+    const retry = await freshRoute.POST(req("POST", orderBody, { "Idempotency-Key": key }));
+    expect(retry.status).toBe(200);
+    const retryBody = (await retry.json()) as { order: { id: string }; replay: boolean };
+    expect(retryBody.replay).toBe(true);
+    expect(retryBody.order.id).toBe(firstBody.order.id);
+
+    const orders = await listOrders();
+    expect(orders).toHaveLength(5);
+    expect(orders.filter((o) => o.id === firstBody.order.id)).toHaveLength(1);
+    const persisted = await freshStore.readPersistedIdempotency();
+    expect(persisted[`idem:orders:${key}`]?.value).toContain(firstBody.order.id);
   });
 
   it("due POST simultanei con chiavi differenti → due ordini con codici distinti", async () => {

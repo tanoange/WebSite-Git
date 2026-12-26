@@ -174,7 +174,7 @@ export async function readPersistedIdempotency(): Promise<Record<string, { value
   }
 }
 
-/** Legge una voce di idempotenza ancora valida (stessa logica del commit: Redis o memoria). */
+/** Legge una voce di idempotenza ancora valida (stessa logica del commit: Redis, file o memoria). */
 export async function readIdempotencyEntry(key: string): Promise<{ value: string; expiresAt: number } | null> {
   const redis = getRedis();
   if (redis && !isMemoryStore()) {
@@ -182,6 +182,16 @@ export async function readIdempotencyEntry(key: string): Promise<{ value: string
     const persisted = parsePersisted(raw);
     const entry = persisted?.idempotency?.[key];
     return entry && entry.expiresAt > Date.now() ? entry : null;
+  }
+  if (!isMemoryStore()) {
+    // Backend file: la mappa idempotenza vive nel documento ordini persistito.
+    try {
+      const raw = await fs.readFile(DATA_FILE, "utf8");
+      const entry = parsePersisted(raw)?.idempotency?.[key];
+      return entry && entry.expiresAt > Date.now() ? entry : null;
+    } catch {
+      return null;
+    }
   }
   const entry = memory().kv.get(key);
   return kvEntryValid(entry) ? entry! : null;
@@ -264,6 +274,20 @@ function kvEntryValid(entry: { value: string; expiresAt: number } | undefined): 
   return Boolean(entry && entry.expiresAt > Date.now());
 }
 
+// Copia della mappa idempotenza senza le voci scadute (stessa semantica dello script Lua).
+function pruneIdempotency(
+  map: Record<string, { value: string; expiresAt: number }>,
+  now: number,
+): Record<string, { value: string; expiresAt: number }> {
+  const next: Record<string, { value: string; expiresAt: number }> = {};
+  for (const [key, entry] of Object.entries(map)) {
+    if (entry && typeof entry.expiresAt === "number" && entry.expiresAt > now && typeof entry.value === "string") {
+      next[key] = entry;
+    }
+  }
+  return next;
+}
+
 export async function commitOrders(
   expectedVersion: number,
   nextOrders: Order[],
@@ -321,11 +345,14 @@ export async function commitOrders(
   }
   return serialize(async () => {
     let current: OrdersSnapshot = { orders: createDemoOrders(), version: 0 };
+    let currentIdempotency: Record<string, { value: string; expiresAt: number }> = {};
     try {
       const raw = await fs.readFile(DATA_FILE, "utf8");
       const persisted = parsePersisted(raw);
-      if (persisted) current = { orders: persisted.orders, version: persisted.version };
-      else {
+      if (persisted) {
+        current = { orders: persisted.orders, version: persisted.version };
+        currentIdempotency = persisted.idempotency ?? {};
+      } else {
         const parsed = JSON.parse(raw) as { orders?: Order[]; version?: number };
         if (Array.isArray(parsed.orders)) {
           current = { orders: parsed.orders, version: Number(parsed.version ?? 0) || 0 };
@@ -338,24 +365,28 @@ export async function commitOrders(
       const entry = memory().kv.get(revokeKey);
       if (kvEntryValid(entry)) return { ok: false, conflict: false, revoked: true } as CommitResult;
     }
+    // Backend file: l'idempotenza vive nel documento persistito, non in memory().kv.
+    const now = Date.now();
+    const validIdempotency = pruneIdempotency(currentIdempotency, now);
     if (idem) {
-      const entry = memory().kv.get(idem.key);
-      if (kvEntryValid(entry)) return { ok: false, conflict: false, replay: entry!.value } as CommitResult;
+      const entry = validIdempotency[idem.key];
+      if (entry) return { ok: false, conflict: false, replay: entry.value } as CommitResult;
     }
     if (current.version !== expectedVersion) return { ok: false, conflict: true } as CommitResult;
+    const nextIdempotency = { ...validIdempotency };
+    if (idem) {
+      nextIdempotency[idem.key] = {
+        value: idem.value,
+        expiresAt: now + idem.ttlSeconds * 1000,
+      };
+    }
     await fs.mkdir(DATA_DIR, { recursive: true });
     const persisted: PersistedBoard = {
       version: nextVersion,
       orders: nextOrders,
-      idempotency: {},
+      idempotency: nextIdempotency,
     };
     await fs.writeFile(DATA_FILE, JSON.stringify(persisted, null, 2), "utf8");
-    if (idem) {
-      memory().kv.set(idem.key, {
-        value: idem.value,
-        expiresAt: Date.now() + idem.ttlSeconds * 1000,
-      });
-    }
     return { ok: true, version: nextVersion } as CommitResult;
   });
 }

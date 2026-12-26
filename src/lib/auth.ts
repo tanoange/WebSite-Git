@@ -5,6 +5,8 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const OPERATOR_ROLE = "operator";
 export const OPERATOR_TTL_SECONDS = 30 * 60;
+// Tolleranza massima per un `iat` nel futuro (differenza di orologio tra emittente e verificatore).
+const CLOCK_SKEW_SECONDS = 300;
 
 export type OperatorSessionPayload = {
   sub: string;
@@ -66,7 +68,9 @@ export function verifyOperatorToken(
 ): VerifiedOperator {
   if (!token) return { ok: false, code: 401, error: "Autenticazione operatore richiesta." };
   if (!secret) return { ok: false, code: 403, error: "Autenticazione operatore non configurata." };
-  const [body, signature] = token.split(".");
+  const parts = token.split(".");
+  if (parts.length !== 2) return { ok: false, code: 403, error: "Credenziale non valida." };
+  const [body, signature] = parts;
   if (!body || !signature) return { ok: false, code: 403, error: "Credenziale non valida." };
   const expected = hmac(body, secret);
   const provided = fromB64url(signature);
@@ -85,7 +89,10 @@ export function verifyOperatorToken(
     !payload.sub ||
     payload.role !== OPERATOR_ROLE ||
     typeof payload.jti !== "string" ||
-    typeof payload.exp !== "number"
+    typeof payload.exp !== "number" ||
+    typeof payload.iat !== "number" ||
+    !Number.isFinite(payload.iat) ||
+    payload.iat * 1000 > now + CLOCK_SKEW_SECONDS * 1000
   ) {
     return { ok: false, code: 403, error: "Credenziale non valida." };
   }

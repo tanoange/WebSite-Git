@@ -120,7 +120,7 @@ Ogni cancellazione registra:
 |---|---|---|
 | `cancelledAt` | `number` (epoch ms) | Sempre presente. |
 | `cancelledFrom` | `OrderStatus` | Stato prima della cancellazione (`scheduled`, `confirmed`, `preparing`, `ready`, `delivering`). Sempre presente. |
-| `cancelReason` | `string` | Obbligatorio e non vuoto per C5. Facoltativo per C1–C4: se assente si registra `""`. |
+| `cancelReason` | `string` | Obbligatorio e non vuoto per C5. Facoltativo per C1–C4: se assente si registra `""`. Massimo **240 caratteri**, contati dopo `trim()`. Oltre il limite o valore presente e non stringa → **400**. |
 | `cancelledBy` | `string` | Identificativo dell'operatore autorizzato, ricavato dall'identità autenticata e verificata dal server. Obbligatorio per C5. Per C1–C4 si registra l'operatore autenticato quando il canale è autenticato. |
 
 Regole:
@@ -133,6 +133,14 @@ Regole:
   - `cancelledFrom = "delivering"` registrato.
   - `cancelledBy` ricavato dall'identità autenticata e verificata dal server.
 - **Requisito architetturale Fase 2 — autenticazione operatore C5.** L'autenticazione dell'operatore autorizzato dovrà basarsi sull'identità verificata lato server, con autorizzazioni, tracciamento, gestione della scadenza e revoca. I token statici vanno evitati. La tecnologia non è scelta ora.
+- **Limite server-side del motivo (R5).** Il server valida `cancelReason` su tutte le cancellazioni C1–C5 nella route, dopo la verifica di token e revoca e prima della transizione di stato:
+  - Massimo 240 caratteri, calcolati sulla stringa già tagliata con `trim()`. Il testo è contato in grafemi Unicode, quindi una emoji vale 1 carattere.
+  - Oltre il limite → **400**, senza troncamento: il testo rifiutato non viene salvato.
+  - Valore presente e non stringa (numero, oggetto, `null`) → **400**. Era accettato in silenzio come `""` prima di R5.
+  - Senza `Intl.Segmenter` il conteggio usa i code point (`Array.from`): può risultare più restrittivo per alcuni grafemi composti (per esempio famiglie emoji con ZWJ).
+  - Per C1–C4 motivo assente o vuoto resta consentito (200 con `""`); per C5 resta obbligatorio (400).
+  - Ogni rifiuto lascia invariati ordine e audit e non revoca il token.
+  - La validazione della motivazione può restituire 400 prima del controllo dello stato dell'ordine: su un ordine già CONSEGNATO o cancellato una motivazione oltre il limite dà 400 anziché il precedente 409. Il rifiuto resta senza scritture.
 - Da CONSEGNATO vietata (409).
 - **Mai eliminazione fisica**: l'ordine cancellato resta in archivio. Esce dalla lavagna di oggi e dalla coda prenotati. Conta solo in `cancelled`. Non può essere riattivato (409).
 - Il reset demo (`DELETE /api/orders`) è un'operazione amministrativa separata. Sostituisce il set demo. Non è cancellazione di un singolo ordine.

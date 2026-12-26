@@ -34,6 +34,19 @@ const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 const IDEMPOTENCY_TTL_SECONDS = 600;
 const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9:_-]{1,100}$/;
+// R5: limite server-side del motivo di cancellazione, allineato al client (maxLength 240).
+const MAX_CANCEL_REASON_LENGTH = 240;
+
+const graphemeSegmenter =
+  typeof Intl !== "undefined" && typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter("it", { granularity: "grapheme" })
+    : null;
+
+/** R5: conta i caratteri visibili (grafemi Unicode), non le unità UTF-16. */
+function countCharacters(value: string): number {
+  if (graphemeSegmenter) return Array.from(graphemeSegmenter.segment(value)).length;
+  return Array.from(value).length;
+}
 
 function sortOrders(orders: Order[]): Order[] {
   return [...orders].sort((a, b) => b.createdAt - a.createdAt);
@@ -338,7 +351,11 @@ export async function PATCH(request: NextRequest) {
   }
   const orderAction = action as OrderAction;
   const scheduledDate = typeof rawBody.scheduledDate === "string" ? rawBody.scheduledDate.trim() : undefined;
-  const cancelReason = typeof rawBody.cancelReason === "string" ? rawBody.cancelReason.trim() : "";
+  // R5: il tipo va distinto dal valore vuoto; un valore presente e non stringa è un errore.
+  const rawCancelReason = rawBody.cancelReason;
+  const cancelReasonProvided = rawCancelReason !== undefined;
+  const cancelReasonIsString = typeof rawCancelReason === "string";
+  const cancelReason = cancelReasonIsString ? rawCancelReason.trim() : "";
 
   try {
     const full = await hasPrivilegedRead(request);
@@ -375,6 +392,18 @@ export async function PATCH(request: NextRequest) {
         }
         if (revoked) {
           return { stop: jsonError("Credenziale revocata.", 403) };
+        }
+        // R5: validazione del motivo dopo autenticazione e revoca (precedenza R4 invariata).
+        if (cancelReasonProvided && !cancelReasonIsString) {
+          return { stop: jsonError("Motivo della cancellazione non valido.", 400) };
+        }
+        if (countCharacters(cancelReason) > MAX_CANCEL_REASON_LENGTH) {
+          return {
+            stop: jsonError(
+              `Il motivo della cancellazione è troppo lungo (max ${MAX_CANCEL_REASON_LENGTH} caratteri).`,
+              400,
+            ),
+          };
         }
         if (requiresC5 && !cancelReason) {
           return { stop: jsonError("Per cancellare da IN CONSEGNA serve un motivo.", 400) };

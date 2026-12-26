@@ -100,12 +100,12 @@ jobs:
       - name: Redis integration tests (Vitest)
         run: npm run test:integration -- --reporter=verbose --reporter=json --outputFile=/tmp/redis-integration.json
 
-      - name: Verify Redis test report (14 passed, 0 skipped, 0 failed)
+      - name: Verify Redis test report (15 passed, 0 skipped, 0 failed)
         run: |
           node - <<'NODE'
           const fs = require("node:fs");
           const reportPath = "/tmp/redis-integration.json";
-          const expectedPassed = 14;
+          const expectedPassed = 15;
 
           let report;
           try {

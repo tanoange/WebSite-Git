@@ -6,6 +6,7 @@ import {
   operatorSecret,
   verifyOperatorToken,
 } from "@/lib/auth";
+import { clientIp } from "@/lib/request-ip";
 import { kvGet, kvIncrWindow, kvSetEx } from "@/lib/store";
 
 const LOGIN_RATE_LIMIT = 10;
@@ -15,18 +16,24 @@ function jsonError(message: string, status: number): Response {
   return Response.json({ ok: false, error: message }, { status });
 }
 
+function rateLimitResponse(): Response {
+  return Response.json(
+    { ok: false, error: "Troppi tentativi. Riprova tra un minuto." },
+    { status: 429, headers: { "Retry-After": String(LOGIN_WINDOW_SECONDS) } },
+  );
+}
+
 // Login operatore: PIN verificato lato server; restituisce un token firmato con scadenza e jti revocabile.
 export async function POST(request: NextRequest) {
   const secret = operatorSecret();
   const pin = process.env.OPERATOR_PIN;
   if (!secret || !pin) return jsonError("Autenticazione operatore non configurata.", 503);
 
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const hits = await kvIncrWindow(
-    `rl:operator-login:${forwarded || "local"}`,
+    `rl:operator-login:${clientIp(request)}`,
     LOGIN_WINDOW_SECONDS,
   );
-  if (hits > LOGIN_RATE_LIMIT) return jsonError("Troppi tentativi. Riprova tra un minuto.", 429);
+  if (hits > LOGIN_RATE_LIMIT) return rateLimitResponse();
 
   let body: unknown;
   try {
@@ -40,7 +47,10 @@ export async function POST(request: NextRequest) {
   }
   const operatorId = (process.env.OPERATOR_ID || "operatore-banco").slice(0, 80);
   const { token, payload } = issueOperatorSession(operatorId, secret);
-  return Response.json({ ok: true, token, operatorId: payload.sub, expiresAt: payload.exp * 1000 });
+  return Response.json(
+    { ok: true, token, operatorId: payload.sub, expiresAt: payload.exp * 1000 },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 // Logout: revoca il token corrente (jti) fino alla scadenza naturale.

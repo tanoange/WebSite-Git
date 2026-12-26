@@ -173,7 +173,7 @@ Ogni cancellazione registra sempre i campi seguenti sull'ordine:
 |---|---|---|
 | `cancelledAt` | `number` (epoch ms) | Istante della cancellazione, da `now`. Sempre presente sugli ordini cancellati. |
 | `cancelledFrom` | `OrderStatus` | Stato dell'ordine prima della cancellazione (uno di `scheduled`, `confirmed`, `preparing`, `ready`, `delivering`). Sempre presente. |
-| `cancelReason` | `string` | Motivo della cancellazione. **Obbligatorio e non vuoto** per la cancellazione da IN CONSEGNA (C5). Facoltativo per C1–C4: se assente si registra `""` (campo comunque presente). |
+| `cancelReason` | `string` | Motivo della cancellazione. **Obbligatorio e non vuoto** per la cancellazione da IN CONSEGNA (C5). Facoltativo per C1–C4: se assente si registra `""` (campo comunque presente). Massimo **240 caratteri** contati dopo `trim()`; oltre il limite o valore presente e non stringa → **400** (R5). |
 | `cancelledBy` | `string` | Identificativo dell'operatore autorizzato, ricavato dall'identità autenticata e verificata dal server. **Obbligatorio per C5.** Per C1–C4 si registra l'operatore autenticato quando l'operazione passa da un canale autenticato. |
 
 Regole:
@@ -185,6 +185,7 @@ Regole:
   - **`cancelledAt`** registrato con l'istante della cancellazione.
   - **`cancelledFrom = "delivering"`** registrato.
   - **`cancelledBy`** registrato con l'identificativo dell'operatore autorizzato, ricavato dall'identità autenticata e verificata dal server. Il client non può dichiarare un'identità operatore arbitraria.
+- **Limite server-side della motivazione (R5).** Il controllo è nella route `PATCH /api/orders`, su tutte le cancellazioni C1–C5, dopo token e revoca e prima di `nextStatusFor`: massimo 240 caratteri contati dopo `trim()` in grafemi Unicode (una emoji vale 1 carattere); oltre il limite → **400** senza troncamento; valore presente e non stringa (numero, oggetto, `null`) → **400**. Senza `Intl.Segmenter` il conteggio usa i code point, quindi può essere più restrittivo per alcuni grafemi composti. C1–C4 senza motivo restano 200 con `""`; C5 senza motivo resta 400. Un rifiuto non scrive ordine né audit e non revoca il token. Effetto collaterale accettato: su un ordine già CONSEGNATO o cancellato la motivazione non valida dà 400 prima del 409 di stato.
 - **Requisito architetturale FASE 2 — autenticazione operatore per C5.** L'autenticazione dell'operatore autorizzato per C5 dovrà basarsi sull'identità dell'operatore verificata lato server, con autorizzazioni, tracciamento, gestione della scadenza e revoca. I token statici vanno evitati. In questa fase si documenta solo il requisito: nessun sistema di autenticazione viene scelto o implementato ora.
 - L'ordine cancellato non produce commissioni e non conta in `revenueToday`.
 - Da CONSEGNATO **vietata** (409).

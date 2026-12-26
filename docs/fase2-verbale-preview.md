@@ -1,12 +1,12 @@
 # Verbale di verifica Fase 2 — Preview e intervento correttivo
 
-Data: 25 dicembre 2026 (Europe/Rome) — verbale di chiusura Fase 2, aggiornato il 25 dicembre 2026 per i rilievi R2 e R4 e per la cronologia CI (run #5 e run #6)
-Branch: `feat/fase2-macchina-stati-sicurezza-qa` — pushato su GitHub; HEAD locale e remoto `1d459dd33c4f1693b6cad947f097bfb09f4da81d` (`fix: close R1 privacy and R4 cancellation security`; `origin/feat/fase2-macchina-stati-sicurezza-qa` = `1d459dd33c4f1693b6cad947f097bfb09f4da81d`). Commit precedenti: `aaec2767ad8521b69215214fb25a7684602abb69`, `c881628`
-CI GitHub Actions (cronologia verificata su GitHub): workflow `Qualità`, run #6 **SUCCESS** su `1d459dd` (quality, redis-integration ed e2e tutti SUCCESS); run #5 **SUCCESS** su `aaec276` (i tre job SUCCESS); run #4 **SUCCESS** su `c881628`. La run #6 è l'unica che contiene le correzioni R1, R2 e R4.
-Preview Vercel (non produzione) verificata: https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-amv2b5zqx.vercel.app (deployment `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`, target Preview, creato da CLI da worktree pulito al commit locale `6d66fbd`; metadati Git del deployment vuoti perché l'integrazione Git del progetto non è collegata). **Corrispondenza:** questa Preview corrisponde all'artefatto `6d66fbd`, non al HEAD `1d459dd33c4f1693b6cad947f097bfb09f4da81d`; non è stata verificata una Preview aggiornata a HEAD né alle correzioni R1/R2/R4.
+Data: 25 dicembre 2026 (Europe/Rome) — verbale di chiusura Fase 2, aggiornato il 25 dicembre 2026 per i rilievi R2, R4 e R5 e per la cronologia CI (run #5, run #6 e run #7)
+Branch: `feat/fase2-macchina-stati-sicurezza-qa` — pushato su GitHub; HEAD locale e remoto `961ffa3b09985b2b33405873ebb2bc9e4e845be9` (`docs: correct Fase 2 CI verification record`; `origin/feat/fase2-macchina-stati-sicurezza-qa` = `961ffa3b09985b2b33405873ebb2bc9e4e845be9`). Il commit delle correzioni applicative R1–R4 è `1d459dd33c4f1693b6cad947f097bfb09f4da81d` (`fix: close R1 privacy and R4 cancellation security`), incluso in HEAD. Commit precedenti: `aaec2767ad8521b69215214fb25a7684602abb69`, `c881628`
+CI GitHub Actions (cronologia verificata su GitHub): workflow `Qualità`, run #6 **SUCCESS** su `1d459dd` (quality, redis-integration ed e2e tutti SUCCESS); run #5 **SUCCESS** su `aaec276` (i tre job SUCCESS); run #4 **SUCCESS** su `c881628`. Le run #6 e #7 contengono le correzioni R1, R2 e R4: la #6 gira su `1d459dd`, la #7 su `961ffa3`, che include `1d459dd`.
+Preview Vercel (non produzione) verificata: https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-amv2b5zqx.vercel.app (deployment `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`, target Preview, creato da CLI da worktree pulito al commit locale `6d66fbd`; metadati Git del deployment vuoti perché l'integrazione Git del progetto non è collegata). **Corrispondenza:** questa Preview corrisponde all'artefatto `6d66fbd`, non al HEAD `961ffa3b09985b2b33405873ebb2bc9e4e845be9`; non è stata verificata una Preview aggiornata a HEAD né alle correzioni R1–R5, che quindi non sono in Preview.
 Correzioni R1, R2 e R4: **committate e pushate** nel commit `1d459dd` sul branch `feat/fase2-macchina-stati-sicurezza-qa`; verificate dalla CI run #6 (SUCCESS). Non sono in Preview e non sono in Production. Nessun merge, nessuna PR, nessun deploy Preview o Production: restano attività **non autorizzate**.
 Ambiente Preview: Redis dedicato `piennolo:orders:test`; `DEMO_RESET_TOKEN` configurato solo in Preview
-Stato: verifiche locali (incluse le verifiche locali R1, R2 e R4), Preview sull'artefatto `6d66fbd` e fault injection Redis eseguite; CI GitHub verde su HEAD `1d459dd` (run #6, tre job SUCCESS) e sui commit precedenti `aaec276` (run #5) e `c881628` (run #4); nessun merge, nessun deploy Production, nessuna promozione in Production, nessuna modifica alle variabili d'ambiente o ai dati Production. Fase 2 **NON APPROVATA**; giudizio complessivo **NO-GO** per Production e per la chiusura della Fase 2, in attesa di revisione e autorizzazione esplicita dell'utente.
+Stato: verifiche locali (incluse le verifiche locali R1, R2 e R4), Preview sull'artefatto `6d66fbd` e fault injection Redis eseguite; CI GitHub verde su HEAD `961ffa3` (run #7, tre job SUCCESS) e sul commit delle correzioni `1d459dd` (run #6, tre job SUCCESS); run #5 SUCCESS su `aaec276` e run #4 SUCCESS su `c881628`; nessun merge, nessun deploy Production, nessuna promozione in Production, nessuna modifica alle variabili d'ambiente o ai dati Production. Fase 2 **NON APPROVATA**; giudizio complessivo **NO-GO** per Production e per la chiusura della Fase 2, in attesa di revisione e autorizzazione esplicita dell'utente.
 
 > Nota di processo: le verifiche sotto sono state eseguite dallo stesso agente che ha coordinato le correzioni. Non sono una certificazione indipendente. La revisione indipendente (Reality Checker e Security Auditor su Preview, release gate) resta in attesa dell'ispezione dell'utente.
 
@@ -47,7 +47,7 @@ Ambiente: Node 24.22.0, macOS; Redis Upstash da `.env.local` (usato in `tests/in
 | Fault injection Redis reale (`tests/integration/redis-fault-injection.test.ts`) | PASS | 2 test su Redis reale con proxy HTTP locale verso Upstash: (1) SET fallita nel commit → 500, blob invariato (ordini, versione 1, mappa idempotenza), retry stessa chiave 201, replay 200, un solo ordine, operazione successiva 201; (2) 3 cicli ripetuti di SET fallita con stato sempre invariato e operazione valida successiva. Dettagli e punto di iniezione in §4.6 |
 | Test integrazione Redis reale (`tests/integration/redis-concurrency.test.ts`) | PASS | **14 test Redis in totale** (`redis-concurrency` 12 + `redis-fault-injection` 2), eseguiti su Redis reale avviato con `redis-memory-server` e raggiunto tramite un bridge HTTP temporaneo locale che traduce le chiamate REST in comandi Redis. Questo ambiente non è `hiett/serverless-redis-http`. L'equivalenza con l'infrastruttura SRH ufficiale della CI è ora **verificata** dalla run #6: il job `redis-integration` è SUCCESS con lo step bloccante «14 passed, 0 skipped, 0 failed». Storico della riga: **12 test** = 9 test di concorrenza/idempotenza/rate limit + 3 test C5. Revisione precedente: 11 test = 8 test di concorrenza/idempotenza + 3 test C5. Concorrenza/idempotenza: ping; 15 aggiornamenti simultanei senza perdite; conflitto di versione; due POST simultanei stessa chiave → un solo ordine e 200+201, payload diverso 409; due chiavi diverse → due ordini; rate limit raggiunto su Redis → replay con la stessa chiave 200 e un solo ordine, chiave nuova 429 con `Retry-After: 60`; PATCH simultanei su ordini diversi entrambi salvati; PATCH simultanei stesso ordine → 200+409; bake+cancel concorrenti → 200+200 (bake poi cancel, C3) oppure 200+409 (cancel poi bake), stato finale sempre `cancelled` e nessuna perdita. C5: Scenario 1 revoca prima del commit → 403 e ordine resta `delivering`; Scenario 2 commit prima della revoca → 200 e successive 403; scenario concorrente (`Promise.all`, non interleaving deterministico) → 200 o 403, stato coerente, e dopo revoca completata nessuna cancellazione viene committata con lo stesso token. Verifica precedente: 8 test |
 | Smoke UI Playwright sulla Preview nuova | PASS | 6/6 esecuzioni = 3 test × 2 viewport (mobile 390, desktop 1440) contro `https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-amv2b5zqx.vercel.app`: apertura lavagna e creazione ordine con console pulita e nessuna richiesta API inattesa; retry dopo risposta persa, dopo 429 con `Retry-After` e dopo errore di rete senza duplicati; C5 in interfaccia (PIN errato/corretto, motivo obbligatorio, conferma, logout). Durata 40.9 s. I test completi locali restano 44/44 |
-| CI GitHub `quality.yml` | PASS su HEAD `1d459dd` (workflow `Qualità` #6) | Run #6 SUCCESS su `1d459dd` (`quality`, `redis-integration`, `e2e`). Storico verificato su GitHub: run #5 SUCCESS su `aaec276`, run #4 SUCCESS su `c881628`. La run #6 contiene le correzioni R1, R2 e R4 |
+| CI GitHub `quality.yml` | PASS su HEAD `961ffa3` (workflow `Qualità` #7) | Run #7 SUCCESS su `961ffa3` (`quality`, `redis-integration`, `e2e`). La run #6 SUCCESS su `1d459dd` contiene le correzioni R1, R2 e R4. Storico verificato su GitHub: run #5 SUCCESS su `aaec276`, run #4 SUCCESS su `c881628` |
 
 ## 2. API smoke sulla Preview
 
@@ -168,7 +168,7 @@ Audit finale:
 | `npm audit` | PASS | 0 vulnerabilità (info 0, low 0, moderate 0, high 0, critical 0) su 544 dipendenze; rieseguito il 25 dic 2026: exit 0 |
 | `npm audit --omit=dev` | PASS | 0 vulnerabilità; rieseguito il 25 dic 2026: exit 0 |
 | Workflow CI — configurazione | PASS (eseguita in GitHub Actions) | File `.github/workflows/quality.yml` eseguito dalle run #4, #5 e #6 del workflow `Qualità` |
-| Workflow CI — esecuzione GitHub Actions | PASS su HEAD `1d459dd` | Workflow `Qualità` #6: SUCCESS su `1d459dd33c4f1693b6cad947f097bfb09f4da81d`, con le correzioni R1, R2 e R4. Storico: #5 SUCCESS su `aaec276`, #4 SUCCESS su `c881628` |
+| Workflow CI — esecuzione GitHub Actions | PASS su HEAD `961ffa3` | Workflow `Qualità` #7: SUCCESS su `961ffa3b09985b2b33405873ebb2bc9e4e845be9`; run #6 SUCCESS su `1d459dd33c4f1693b6cad947f097bfb09f4da81d`, con le correzioni R1, R2 e R4. Storico: #5 SUCCESS su `aaec276`, #4 SUCCESS su `c881628` |
 
 Nessuna vulnerabilità residua nota: il rilievo #2 è chiuso. Non si è usato `--force`; nessuna configurazione CI è stata modificata per nascondere problemi.
 
@@ -212,10 +212,10 @@ Checklist:
 - [x] Branch dedicato `feat/fase2-macchina-stati-sicurezza-qa`
 - [x] `npm run verify` verde in locale
 - [x] Commit `1d459dd33c4f1693b6cad947f097bfb09f4da81d` su HEAD e su `origin/feat/fase2-macchina-stati-sicurezza-qa` (17 percorsi: 14 modificati e 3 nuovi)
-- [x] Push del branch → completato (HEAD locale e remoto `1d459dd33c4f1693b6cad947f097bfb09f4da81d`); il blocco del token documentato in precedenza è superato
-- [x] CI GitHub verde su HEAD → PASS (workflow `Qualità` #6, SUCCESS su `1d459dd`, tre job: quality, redis-integration, e2e). Storico: #5 SUCCESS su `aaec276`, #4 SUCCESS su `c881628`
+- [x] Push del branch → completato (HEAD locale e remoto `961ffa3b09985b2b33405873ebb2bc9e4e845be9`, che include `1d459dd33c4f1693b6cad947f097bfb09f4da81d`); il blocco del token documentato in precedenza è superato
+- [x] CI GitHub verde su HEAD → PASS (workflow `Qualità` #7, SUCCESS su `961ffa3`, tre job: quality, redis-integration, e2e; run #6 SUCCESS su `1d459dd`). Storico: #5 SUCCESS su `aaec276`, #4 SUCCESS su `c881628`
 - [x] Preview build `6d66fbd` verificata → PASS (`dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`, target Preview; smoke API 8/8, smoke UI 6/6, reset demo e rate limit verificati). Corrisponde a `6d66fbd`, non a HEAD
-- [ ] Preview aggiornata a HEAD `1d459dd` o alle correzioni R1/R2/R4 → NOT TESTED (non creata né verificata)
+- [ ] Preview aggiornata a HEAD `961ffa3` o alle correzioni R1–R5 → NOT TESTED (non creata né verificata)
 - [x] Correzioni R1, R2 e R4 → committate e pushate nel commit `1d459dd`; presenti nel branch remoto e verificate dalla CI run #6. Non sono in Preview. Mancano: Preview aggiornata verificata, merge, deploy
 - [ ] Chiusura Fase 2 e promozione Production → **NO-GO** (non approvate)
 - [x] Verifiche locali (chiusura definitiva, 25 dic 2026): Vitest 127/127 (unit 113 + Redis 14, di cui fault injection 2), Playwright 44/44 (22 test × 2 viewport), Redis reale 14/14; `npm audit` 0; `npm audit --omit=dev` 0. Revisione precedente: Vitest 125/125 (unit 113 + Redis 12), Playwright 44/44
@@ -244,11 +244,11 @@ Nota: le voci seguenti sono evidenze tecniche raccolte da un unico agente; non v
 | Reality Checker | Flussi reali e casi limite in locale | PASS | E2E C5 UI 2/2, suite completa 44/44 (22 test × 2 viewport), idempotenza client 20 esecuzioni; casi limite (motivo mancante, conferma, logout, token scaduto) coperti |
 | Reality Checker | Flussi reali su Preview nuova build | PASS | Preview `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`: smoke API 8/8, smoke UI 6/6 (mobile 390, desktop 1440), reset demo con token/Origin, rate limit con 429 e `Retry-After: 60`, replay, persistenza Redis, console pulita e nessuna richiesta API inattesa. Evidenza prodotta dallo stesso agente, non certificazione indipendente |
 | Security Auditor | Nuova revisione di sicurezza (segreti, endpoint, rate limit, autorizzazioni, dipendenze) | PASS con 1 rischio accettato | #8 chiuso (token Preview verificato), #3 **RISCHIO ACCETTATO** documentato (Vercel verificato; self-hosting richiede proxy attendibile), `npm audit` 0/0, fault injection Redis PASS; nessun rilievo Alta aperto |
-| Release Manager | Controllo perimetro e condizioni di rilascio | PASS sul perimetro; CI verde su HEAD `1d459dd`; R1/R2/R4 committati e pushati; rilascio NOT TESTED; giudizio **NO-GO** | Perimetro: HEAD locale e remoto `1d459dd33c4f1693b6cad947f097bfb09f4da81d` pushato su GitHub, CI `Qualità` #6 SUCCESS su `1d459dd` (tre job), Preview verificata solo sull'artefatto `6d66fbd`, correzioni R1/R2/R4 nel commit `1d459dd` ma non in Preview; nessun merge/Production/env Production; Fase 2 NON APPROVATA |
+| Release Manager | Controllo perimetro e condizioni di rilascio | PASS sul perimetro; CI verde su HEAD `961ffa3`; R1/R2/R4 committati e pushati; rilascio NOT TESTED; giudizio **NO-GO** | Perimetro: HEAD locale e remoto `961ffa3b09985b2b33405873ebb2bc9e4e845be9` (con `1d459dd33c4f1693b6cad947f097bfb09f4da81d` incluso) pushato su GitHub, CI `Qualità` #7 SUCCESS su `961ffa3` e #6 SUCCESS su `1d459dd` (tre job), Preview verificata solo sull'artefatto `6d66fbd`, correzioni R1/R2/R4 nel commit `1d459dd` ma non in Preview; nessun merge/Production/env Production; Fase 2 NON APPROVATA |
 
 ---
 
-Nota di stato (25 dicembre 2026, aggiornata per R2, R4 e cronologia CI): il branch è pushato su GitHub (HEAD locale e remoto `1d459dd33c4f1693b6cad947f097bfb09f4da81d`) e il workflow `Qualità` #6 è SUCCESS su `1d459dd`; le run #5 (`aaec276`) e #4 (`c881628`) sono SUCCESS. La Preview verificata corrisponde all'artefatto `6d66fbd`, non a HEAD. Le correzioni R1, R2 e R4 sono committate e pushate nel commit `1d459dd` e verificate dalla CI run #6; non sono in Preview e non sono in Production. Restano **non autorizzati** merge, PR, deploy Preview e deploy Production. Nessuna modifica a variabili o dati Production. Fase 2 **NON APPROVATA** e giudizio **NO-GO** per Production e chiusura della Fase 2. Stato aggiornato in §8, §9 e §10.
+Nota di stato (25 dicembre 2026, aggiornata per R2, R4 e cronologia CI): il branch è pushato su GitHub (HEAD locale e remoto `961ffa3b09985b2b33405873ebb2bc9e4e845be9`, con `1d459dd` incluso) e i workflow `Qualità` #7 su `961ffa3` e #6 su `1d459dd` sono SUCCESS; le run #5 (`aaec276`) e #4 (`c881628`) sono SUCCESS. La Preview verificata corrisponde all'artefatto `6d66fbd`, non a HEAD. Le correzioni R1, R2 e R4 sono committate e pushate nel commit `1d459dd` e verificate dalla CI run #6; non sono in Preview e non sono in Production. Restano **non autorizzati** merge, PR, deploy Preview e deploy Production. Nessuna modifica a variabili o dati Production. Fase 2 **NON APPROVATA** e giudizio **NO-GO** per Production e chiusura della Fase 2. Stato aggiornato in §8, §9 e §10.
 
 ## 7. Intervento correttivo finale (24 dicembre 2026)
 
@@ -256,7 +256,7 @@ Verifiche eseguite (24 dic 2026): `npm run verify` exit 0; Vitest 10 file 121/12
 
 Chiusura dei tre rilievi residui (25 dic 2026): `npm run verify` exit 0; Vitest 10 file **125/125** (unit 113 + Redis 12); Playwright **44/44** (22 test × 2 viewport); Redis reale 12/12; `npm audit` 0; `npm audit --omit=dev` 0. Dettagli in Rilievo A/E e §8.
 
-Chiusura definitiva (25 dic 2026): `npm run verify` exit 0; Vitest 11 file **127/127** (unit 113 + Redis 14, inclusi 2 test fault injection); Playwright locale **44/44**; Redis reale 14/14; smoke API Preview 8/8; smoke UI Preview 6/6; `npm audit` 0; `npm audit --omit=dev` 0; commit locale `6d66fbd`; push/CI erano bloccati in quella fase (situazione storica superata: oggi HEAD locale e remoto `1d459dd`, CI `Qualità` #6 SUCCESS; dettagli in §8). Dettagli in §1, §2, §4.6, §4.7 e §8.
+Chiusura definitiva (25 dic 2026): `npm run verify` exit 0; Vitest 11 file **127/127** (unit 113 + Redis 14, inclusi 2 test fault injection); Playwright locale **44/44**; Redis reale 14/14; smoke API Preview 8/8; smoke UI Preview 6/6; `npm audit` 0; `npm audit --omit=dev` 0; commit locale `6d66fbd`; push/CI erano bloccati in quella fase (situazione storica superata: oggi HEAD locale e remoto `961ffa3`, CI `Qualità` #7 e #6 SUCCESS; dettagli in §8). Dettagli in §1, §2, §4.6, §4.7 e §8.
 
 ### Rilievo A — Idempotenza stabile nel client
 
@@ -322,12 +322,12 @@ Chiusura definitiva (25 dic 2026): `npm run verify` exit 0; Vitest 11 file **127
 
 - Fase 2: **NON APPROVATA**; giudizio complessivo **NO-GO** per Production e per la chiusura della Fase 2, in attesa di revisione e autorizzazione esplicita dell'utente.
 - R1, R2 e R4: **committate e pushate** nel commit `1d459dd`, verificate dalla CI run #6. Non in Preview e non in Production. Merge e deploy restano non autorizzati. Stato aggiornato in §9 e §10.
-- Git: branch `feat/fase2-macchina-stati-sicurezza-qa`, HEAD locale e remoto `1d459dd33c4f1693b6cad947f097bfb09f4da81d` (`fix: close R1 privacy and R4 cancellation security`; `origin/feat/fase2-macchina-stati-sicurezza-qa` = `1d459dd33c4f1693b6cad947f097bfb09f4da81d`). Commit precedenti: `aaec2767ad8521b69215214fb25a7684602abb69`, `c881628`. Il branch è pushato su GitHub; il blocco del token documentato nelle sezioni storiche è superato. Working tree pulito dopo il commit. Nessun merge, nessun deploy/promozione Production.
+- Git: branch `feat/fase2-macchina-stati-sicurezza-qa`, HEAD locale e remoto `961ffa3b09985b2b33405873ebb2bc9e4e845be9` (`docs: correct Fase 2 CI verification record`; `origin/feat/fase2-macchina-stati-sicurezza-qa` = `961ffa3b09985b2b33405873ebb2bc9e4e845be9`). Il commit delle correzioni applicative R1–R4 è `1d459dd33c4f1693b6cad947f097bfb09f4da81d` (`fix: close R1 privacy and R4 cancellation security`), incluso in HEAD. Commit precedenti: `aaec2767ad8521b69215214fb25a7684602abb69`, `c881628`. Il branch è pushato su GitHub; il blocco del token documentato nelle sezioni storiche è superato. Working tree con le modifiche R5 non ancora committate. Nessun merge, nessun deploy/promozione Production.
 - Verifiche locali (25 dic 2026): `npm run verify` exit 0; Vitest 11 file **127/127** (unit 113 + Redis 14 = `redis-concurrency` 12 + `redis-fault-injection` 2); Playwright locale **44/44** (22 test × 2 viewport: mobile 390, desktop 1440; idempotency-client 10 × 2 = 20 esecuzioni); Redis reale 14/14; `npm audit` 0; `npm audit --omit=dev` 0.
 - Contenuto del commit `1d459dd`: **17 percorsi** (14 modificati e 3 nuovi: questo documento, 6 file in `src/`, 7 file in `tests/`, più `tests/e2e/r1-logout-cache.spec.ts`, `tests/unit/r1-public-projection.test.ts`, `tests/unit/r4-revocation-error.test.ts`); 1737 inserzioni e 164 cancellazioni. `git status --short` vuoto dopo il commit.
 - Correzioni R1, R2 e R4: **committate e pushate** nel commit `1d459dd` e verificate dalla CI run #6. Non sono in Preview e non sono in Production. Merge, PR, deploy Preview e deploy Production restano **non autorizzati**.
 - Preview Vercel verificata: **PASS sull'artefatto `6d66fbd`**. Deployment `dpl_DF7xvkRuyDHBtk2EwbxNyeeV9hvP`, target Preview, URL https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-amv2b5zqx.vercel.app, creato da CLI da worktree pulito al commit locale `6d66fbd`; Redis `piennolo:orders:test`; `DEMO_RESET_TOKEN` presente solo in Preview (64 hex). Smoke API 8/8, smoke UI 6/6 (mobile/desktop, console pulita, nessuna richiesta API inattesa), reset demo 401/403/403/403/200, rate limit 10×201 + 429 `Retry-After: 60`, replay 200, payload diverso 409. Limite dichiarato: metadati Git del deployment vuoti perché l'integrazione Git del progetto non è collegata. **Corrispondenza:** questa Preview corrisponde a `6d66fbd`, non a `c881628`; una Preview aggiornata a `c881628` o a R1 non è stata verificata (NOT TESTED).
-- GitHub Actions: **PASS su HEAD `1d459dd`**. Workflow `Qualità`, run #6 (run ID `51857411970`, https://github.com/tanoange/WebSite-Git/actions/runs/51857411970): conclusione **success**. Cronologia verificata direttamente su GitHub: run #5 SUCCESS su `aaec276` (run ID `51828146881`), run #4 SUCCESS su `c881628` (run ID `51809797486`).
+- GitHub Actions: **PASS su HEAD `961ffa3`**. Workflow `Qualità`, run #7 (SUCCESS, tre job) su `961ffa3`; run #6 (run ID `51857411970`, https://github.com/tanoange/WebSite-Git/actions/runs/51857411970): conclusione **success** su `1d459dd`. Cronologia verificata direttamente su GitHub: run #5 SUCCESS su `aaec276` (run ID `51828146881`), run #4 SUCCESS su `c881628` (run ID `51809797486`).
 - Run #6, risultato dei tre job: `quality` (Lint, typecheck, unit test, build) **success**, 22:27:36 → 22:28:14; `redis-integration` (Redis reale effimero + SRH) **success**, 22:27:37 → 22:28:23, con lo step bloccante «Verify Redis test report (14 passed, 0 skipped, 0 failed)» **success**; `e2e` (Playwright, Chromium) **success**, 22:28:21 → 22:31:38.
 - R1, R2 e R4 in CI: **presenti** nella run #6 su `1d459dd` (tutti e tre i job SUCCESS). In Preview: **assenti** (la Preview verificata è l'artefatto `6d66fbd`). In Production: **assenti**.
 - Redis fault injection: **PASS** (2/2 test su Redis reale: SET fallita dentro lo script Lua, blob/versione/idempotenza invariati, retry 201, replay 200, 3 cicli ripetuti; §4.6).
@@ -384,3 +384,55 @@ Rilievi aperti su R4, tutti di gravità bassa o informativa:
 | Verifiche CI già concluse sul commit pubblicato | Workflow `Qualità` #6 SUCCESS su `1d459dd` (tre job); #5 SUCCESS su `aaec276`; #4 SUCCESS su `c881628` | Concluse. La run #6 copre R1, R2 e R4 |
 
 Blocco di stato: R1, R2 e R4 sono **committate e pushate** nel commit `1d459dd` e verificate dalla CI run #6. In Preview e in Production **non** sono presenti. Restano **non autorizzati**: commit di altre modifiche, PR, merge, deploy Preview e deploy Production, e ogni modifica alle variabili d'ambiente. Questa attività è solo documentale: nessun commit, nessun push.
+
+## 11. R5 — Limite server-side del motivo di cancellazione (25 dicembre 2026)
+
+Stato: **solo working tree**, non committato e non pushato. Non è in Preview e non è in Production. Le modifiche sono in `src/app/api/orders/route.ts` e nel nuovo `tests/unit/r5-cancel-reason.test.ts`; i documenti `docs/qualita-e-rilascio.md` e `docs/audit-engineering-qa.md` sono allineati. `src/lib/orders.ts` non è modificato.
+
+Rilievo originale: `cancelReason` era validato solo come non vuoto per C5. Nessun tetto lato server: un `PATCH /api/orders` diretto con `{"action":"cancel","cancelReason":"<lungo>"}` e un token operatore valido salvava il testo intero, fino al limite del corpo della richiesta (circa 4,5 MB su Vercel). Il `maxLength={240}` del client era aggirabile.
+
+| Voce | Comportamento | File e righe |
+|---|---|---|
+| Limite 240 caratteri | Costante `MAX_CANCEL_REASON_LENGTH = 240`, allineata al `maxLength` del client | `src/app/api/orders/route.ts:38` |
+| Conteggio dopo `trim()` | `cancelReason` è tagliato una sola volta (`:358`); il conteggio usa la stringa già tagliata (`:400`) | `src/app/api/orders/route.ts:354-358`, `:400` |
+| Conteggio Unicode | Grafemi con `Intl.Segmenter` granularità `grapheme`: una emoji vale 1 carattere | `src/app/api/orders/route.ts:41-49` |
+| Fallback senza `Intl.Segmenter` | Conteggio dei code point (`Array.from`). Più restrittivo per alcuni grafemi composti, per esempio le famiglie emoji con ZWJ. Direzione sicura: nessun testo lungo passa | `src/app/api/orders/route.ts:41-49` |
+| Testo oltre il limite | HTTP **400** con messaggio «troppo lungo», nessun troncamento silenzioso | `src/app/api/orders/route.ts:400-406` |
+| Valore non stringa | Numero, oggetto o `null` presente → HTTP **400** «Motivo della cancellazione non valido». Prima di R5 diventava `""` in silenzio | `src/app/api/orders/route.ts:397-399` |
+| C1–C4 | Motivo assente o vuoto consentito: 200 con `cancelReason: ""`, campo sempre presente | `src/app/api/orders/route.ts:408-410`, `src/lib/orders.ts:443-445` |
+| C5 | Motivo obbligatorio e non vuoto: 400, comportamento invariato rispetto a R4 | `src/app/api/orders/route.ts:408-410` |
+| Precedenza autenticazione e revoca (R4) | I controlli R5 stanno dopo la verifica del token (`:379-382`), l'errore di revoca 503 (`:384-391`) e la revoca 403 (`:393-395`). Senza token resta 401, con token revocato resta 403 | `src/app/api/orders/route.ts:396` |
+| Rifiuto senza scritture | Ogni rifiuto restituisce `{ stop }` prima di `revokeKey` e di `next`: nessun commit, ordine e audit invariati, token non revocato | `src/app/api/orders/route.ts:396-410` |
+
+Rilievi della revisione indipendente READ-ONLY e correzioni richieste:
+
+| # | Gravità | Stato | Sintesi |
+|---|---|---|---|
+| M1 | Media | **CORRETTO** | Il requisito «conteggio dopo `trim()`» non aveva test. Aggiunti: 230 caratteri utili + 70 spazi finali → 200 con 230 caratteri salvati; 50 spazi iniziali + 241 caratteri utili → 400 |
+| L1 | Bassa | **CORRETTO** | Il confine di 240 non era provato su C1–C4. Aggiunto: C1–C4 con esattamente 240 caratteri → 200 |
+| L2 | Bassa | **CORRETTO** | Il 400 per tipo non valido era provato solo su C1–C4. Aggiunto: C5 con `cancelReason` numerico → 400 con messaggio di tipo non valido |
+| L3 | Bassa | **ANNOTATO** | La validazione della motivazione può restituire **400 prima** del controllo dello stato dell'ordine. Su un ordine già CONSEGNATO o cancellato, una motivazione oltre il limite dà 400 invece del precedente 409. Il rifiuto resta senza scritture; cambia solo il codice di errore |
+| L4 | Bassa | **ANNOTATO** | Il fallback senza `Intl.Segmenter` conta i code point e non è coperto da test: Node 24.22.0 ha `Intl.Segmenter` (verificato), quindi il ramo non viene eseguito. Può essere più restrittivo per alcuni grafemi composti. Non è un difetto: nessun testo oltre il limite passa |
+| L5 | Bassa | **CORRETTO** | `docs/qualita-e-rilascio.md` §3.4, `docs/audit-engineering-qa.md` §2.3.4 e questo verbale documentano ora il limite di 240, il conteggio Unicode, il 400 per tipo non valido e il fallback |
+
+Test (`tests/unit/r5-cancel-reason.test.ts`, 13 test):
+
+| Test | Atteso | Esito |
+|---|---|---|
+| C5, 240 caratteri multibyte | 200, motivo salvato intero | PASS |
+| C5, 240 emoji (480 unità UTF-16) | 200: si contano i grafemi, non le unità | PASS |
+| C5, 241 caratteri | 400, ordine in `delivering`, audit vuoto | PASS |
+| C5, 241 emoji | 400 | PASS |
+| C1–C4, motivo di 500 caratteri | 400, ordine in `confirmed` | PASS |
+| Numero, oggetto e `null` | 400 con messaggio di tipo non valido | PASS |
+| C1–C4 senza motivo | 200 con `cancelReason: ""` e audit completo | PASS |
+| C5 senza motivo e con soli spazi | 400, nessuna modifica | PASS |
+| Senza token motivo lungo / con token | 401 / 400: precedenza R4 intatta | PASS |
+| M1: 230 utili + 70 spazi finali | 200, salvati 230 caratteri | PASS |
+| M1: 50 spazi iniziali + 241 utili | 400, ordine fermo in `delivering` | PASS |
+| L1: C1–C4 con 240 caratteri | 200, motivo salvato intero | PASS |
+| L2: C5 con motivo numerico | 400 con messaggio di tipo non valido | PASS |
+
+Verifiche locali (25 dicembre 2026, working tree R5): `npx tsc --noEmit` exit 0; `npm run lint` exit 0; `npm run test` **145 passati, 14 saltati** (12 file passati, 2 saltati; i 14 Redis sono saltati perché `.env.local` non è configurato); `npm run build` exit 0; `git diff --check` exit 0. Playwright non rieseguito: il client ha già `maxLength={240}` e la modifica aggiunge solo rifiuti lato server.
+
+Nota di processo: la revisione READ-ONLY ha dato **NEEDS WORK** sulle lacune M1, L1 e L2. Le lacune sono corrette e la documentazione L5 è aggiornata. R5 **non è chiuso**: attende una nuova revisione indipendente READ-ONLY e non è committato, non è pushato e non è in CI. R6 non è iniziato.

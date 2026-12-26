@@ -24,6 +24,7 @@ import {
   type Order,
   type OrderAction,
 } from "@/lib/orders";
+import { describeResetDemoOutcome, type ResetDemoOutcome } from "@/lib/reset-demo";
 import BoardView, { type ActionResult, type ActionOptions } from "./board-view";
 import OrderView from "./order-view";
 import TrackingView from "./tracking-view";
@@ -824,28 +825,42 @@ export default function PiennoloApp() {
     } catch {
       // Ignore.
     }
-    try {
-      const res = await fetch("/api/demo/reset", { method: "POST" });
-      if (!res.ok) throw new Error("api");
-      const data = (await res.json()) as { orders?: Order[] };
-      if (!Array.isArray(data.orders)) throw new Error("api");
-      knownIdsRef.current = new Set(data.orders.map((order) => order.id));
-      ordersRef.current = data.orders;
-      setOrders(data.orders);
-      mirrorLocalOrders(data.orders);
-      setApiOnline(true);
-    } catch {
+    // R8: il fallback locale resta come rete di sicurezza, ma il messaggio dice sempre l'esito reale.
+    const applyLocalFallback = () => {
       setApiOnline(false);
       const list = createDemoOrders();
       knownIdsRef.current = new Set(list.map((order) => order.id));
       ordersRef.current = list;
       setOrders(list);
       mirrorLocalOrders(list);
+    };
+    let outcome: ResetDemoOutcome;
+    try {
+      const res = await fetch("/api/demo/reset", { method: "POST" });
+      const data = (await res.json().catch(() => ({}))) as { orders?: Order[]; error?: string };
+      if (res.ok && Array.isArray(data.orders)) {
+        knownIdsRef.current = new Set(data.orders.map((order) => order.id));
+        ordersRef.current = data.orders;
+        setOrders(data.orders);
+        mirrorLocalOrders(data.orders);
+        setApiOnline(true);
+        outcome = describeResetDemoOutcome({ kind: "server" });
+      } else {
+        applyLocalFallback();
+        outcome = describeResetDemoOutcome({
+          kind: "http",
+          status: res.status,
+          serverError: typeof data.error === "string" && data.error ? data.error : undefined,
+        });
+      }
+    } catch {
+      applyLocalFallback();
+      outcome = describeResetDemoOutcome({ kind: "network" });
     }
     setSelectedTrackingId(null);
     setTab("cliente");
     setResetNonce((value) => value + 1);
-    showToast("Demo ripartita da zero: 3 comande di oggi e 1 prenotata. ✨", "info");
+    showToast(outcome.message, "info");
   }), [runMutation, showToast]);
 
   const displayName = urlBrand?.name || pizzeriaName.trim() || PIZZERIA_DEFAULT;
