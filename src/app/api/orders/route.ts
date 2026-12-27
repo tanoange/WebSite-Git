@@ -503,7 +503,10 @@ export async function DELETE(request: Request) {
     const demo = createDemoOrders();
     const outcome = await updateOrders<never>(() => ({ next: demo }));
     if (!outcome.ok) return jsonError("Lavagna occupata da un'altra modifica. Riprova.", 409);
-    return Response.json({ ok: true, orders: sortOrders(outcome.orders) });
+    return Response.json(
+      { ok: true, orders: sortOrders(outcome.orders) },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch {
     return jsonError("Impossibile resettare la demo.", 500);
   }

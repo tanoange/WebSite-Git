@@ -377,6 +377,7 @@ describe("DELETE /api/orders (S2) e reset demo", () => {
       }) as unknown as NextRequest,
     );
     expect(ok.status).toBe(200);
+    expect(ok.headers.get("cache-control")).toBe("no-store");
     const body = (await ok.json()) as { orders: unknown[] };
     expect(body.orders).toHaveLength(4);
 
