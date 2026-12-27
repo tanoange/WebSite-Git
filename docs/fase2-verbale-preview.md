@@ -8,6 +8,8 @@ Verifica funzionale sulla Preview del 26 dicembre 2026 (§12): R1–R10 **PASS**
 Ambiente Preview: Redis dedicato `piennolo:orders:test`; `DEMO_RESET_TOKEN` configurato solo in Preview. Production: **invariata** (deployment attivo `dpl_AtbHe1XaeMw81QPY9jKEMqWKVtq1`, 24 dicembre 2026); nessun deploy Production, nessun merge, nessuna modifica alle variabili d'ambiente o ai dati Production.
 Stato: Fase 2 **NON APPROVATA**; giudizio complessivo **NO-GO** in attesa della revisione indipendente finale (Reality Checker/Security Auditor) e dell'approvazione esplicita dell'utente. R1–R10 sono **PASS**; R6 è **PASS** su Preview e non resta alcun blocker tecnico aperto noto. Nessuna PR, merge, deploy Production o promozione.
 
+> Aggiornamento del 27 dicembre 2026 (sessione di audit della demo Piennolo e correzioni): vedi §13. Le righe precedenti di questa intestazione descrivono lo stato documentale al commit `29339ab` e restano come storia. Stato corrente: branch `feat/fase2-macchina-stati-sicurezza-qa` a `59ec699bd3c9919d5b20e3f0b205777e8ddbe7a3`, CI run `52113294461` verde, nuova Preview `dpl_9dZxeiVT12qNT7WqVqDfsST12dZj`; nessun merge e nessun deploy Production eseguiti.
+
 > Nota di processo: le verifiche sotto sono state eseguite dallo stesso agente che ha coordinato le correzioni. Non sono una certificazione indipendente. La revisione indipendente (Reality Checker e Security Auditor su Preview, release gate) resta in attesa dell'ispezione dell'utente.
 
 ## 0. Riepilogo intervento correttivo (24 dicembre 2026)
@@ -526,3 +528,51 @@ Ordini di test creati nella seconda sessione (totale 6):
 | `OP-1051` | `ord-my4h53sw-8qcqh` | R5 C5: rifiuti per motivo vuoto/spazi/tipi/241 emoji, poi motivo valido accettato | `cancelled` |
 
 Ordini preesistenti verificati invariati dopo i test (8): `OP-1038=delivered`, `OP-1039=delivering`, `OP-1040=preparing`, `OP-1041=preparing`, `OP-1042=cancelled`, `OP-1043=delivered`, `OP-1044=confirmed`, `OP-1045=confirmed`. La Preview contiene ora **14 ordini** (8 preesistenti + 6 di test).
+
+## 13. Audit demo Piennolo, correzioni e nuova Preview (27 dicembre 2026)
+
+Sessione richiesta dall'utente: audit funzionale READ-ONLY della Preview demo Piennolo, correzione dei problemi riscontrati, CI sul commit aggiornato e nuova Preview di verifica. Nessun merge e nessun deploy Production eseguiti. PIN operatore fornito dall'utente in chat, usato solo in memoria e mai stampato né salvato su file. Dati demo sintetici; Preview su Redis dedicato `piennolo:orders:test`.
+
+### 13.1 Audit READ-ONLY sulla Preview `dpl_9gQvhuQqDzQSNvAq4WYch61wH9EV`
+
+Strumenti: richieste HTTP e Chromium headless (Playwright) a 390 px e 1440 px verso l'URL Preview. Esiti:
+
+| Area | Esito | Evidenza |
+|---|---|---|
+| Autenticazione | PASS | PIN errato → 401; PIN valido → 200 `Cache-Control: no-store`; logout → 200 `revoked: true`; riuso token revocato → 403 «Credenziale revocata.»; `GET` con token revocato → sola proiezione pubblica; sessione locale scaduta ignorata (form PIN, nessun dato personale); token solo in `sessionStorage`, assente in `localStorage` |
+| Rate limit login | PASS | tentativi errati → 401 fino al limite, poi 429 con `Retry-After: 60` |
+| Ordini e stati | PASS | creazione 201; bake→preparing→ready→dispatch→delivering→deliver 200 con `etaAt` invariato e `deliveredAt` registrato; PATCH con solo `status` → 409; `deliver` da `confirmed` → 409; persistenza verificata dopo `GET` |
+| Idempotenza | PASS | stessa chiave e stesso payload → 200 `replay: true` stesso ordine; stessa chiave con payload diverso → 409 |
+| Cancellazioni | PASS | senza credenziale → 401; C1 con sessione e motivo → 200, `cancelledBy` uguale all'operatore del token; C5 senza motivo (solo spazi) → 400; C5 con motivo e body spoof (`cancelledBy`, `cancelAuthorized`, `cancelledFrom`) → 200, spoof ignorato, `cancelledFrom: delivering`; UI: dialogo obbliga motivo e conferma |
+| Privacy API pubblica | PASS | `GET /api/orders` pubblico con sole chiavi pubbliche; nessun dato personale, `cancelReason` o `cancelledBy` |
+| Security header | PASS | CSP senza `unsafe-eval` e con `upgrade-insecure-requests`, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy, COOP, `X-Powered-By` assente |
+| UI 390/1440 | PASS | apertura, 3 tab, 5 colonne, validazione form vuoto con messaggi, nessun errore pagina, nessuno scroll orizzontale della pagina |
+| Reset Demo | PASS (parziale) | da UI senza token → 401, messaggio «la demo è ripartita solo in questo browser, la lavagna condivisa non è stata resettata», elenco server invariato (14 prima e 14 dopo), fallback locale attivo. Reset con `DEMO_RESET_TOKEN` valido non eseguito: token non fornito |
+| Errori console | NOTA | unico errore: script toolbar `vercel.live` bloccato dalla CSP; non incide sull'app, assente in locale/CI |
+
+### 13.2 Problemi riscontrati e correzioni
+
+| # | Gravità | Problema | Correzione | Test |
+|---|---|---|---|---|
+| 1 | P2 | Ordini aperti di giorni precedenti non segnalati in lavagna: badge tab 6 ma «Lavagna Oggi 0» e «Prenotati 0»; requisito `docs/qualita-e-rilascio.md` «segnalati come arretrati» | `backlogOrders` in `src/lib/orders.ts`; banner «Ordini arretrati di giorni precedenti» in `src/components/piennolo/board-view.tsx` con codice, stato, giorno e fascia (senza dati personali); stili in `src/app/globals.css` | `tests/unit/order-backlog.test.ts` (4) + E2E in `tests/e2e/board-flow.spec.ts` (1 test × 2 viewport) |
+| 2 | P2 | `GET /api/orders` autenticato (dati personali completi) rispondeva `Cache-Control: public, max-age=0, must-revalidate` | `Cache-Control: no-store` su tutte le risposte privilegiate di `src/app/api/orders/route.ts` (GET, POST, replay idempotente, PATCH); risposta pubblica invariata | `tests/unit/api-orders.test.ts` (4 nuovi test) |
+| 3 | P3 | Intestazione del verbale ferma a `15806b7`/`68162f1` | Nota di aggiornamento in testa e presente §13 | Revisione documentale |
+| 4 | P3 | Errore console `vercel.live` su Preview (CSP) | Nessuna modifica: è la toolbar Preview di Vercel, non l'applicazione | — |
+
+Limiti residui: il banner segnala gli arretrati ma non offre azioni (restano nel loro giorno); arretrati e stato vanno gestiti dal banco con le azioni disponibili solo sugli ordini di oggi. Reset con token valido e scadenza temporale del token non rieseguiti in questa sessione (già PASS storico §12.5).
+
+### 13.3 Commit, test e CI
+
+- Commit `59ec699bd3c9919d5b20e3f0b205777e8ddbe7a3` (`fix: show backlog orders in board and no-store private API responses`), 7 file (4 sorgente/CSS, 3 test), pushato su `origin/feat/fase2-macchina-stati-sicurezza-qa`.
+- Verifiche locali: `npm run lint` exit 0; `npm run typecheck` exit 0; `npm run test` 17 file passati, **194 test passati, 15 saltati** (15 test Redis di integrazione saltati in locale perché Redis non è configurato in `.env.local`); `npm run build` exit 0; test E2E mirato «arretrati» 2/2 passati (390 e 1440).
+- CI GitHub Actions: run `52113294461` (workflow `Quality` #10) su `59ec699`, **completed/success** (creata 13:08:53 UTC, conclusa 13:14:02 UTC), https://github.com/tanoange/WebSite-Git/actions/runs/52113294461. Job `Lint, typecheck, unit test, build`, `Redis integration (Redis reale effimero + SRH)` con step bloccante «15 passed, 0 skipped, 0 failed», `Playwright E2E (Chromium, storage memory)` tutti `success`. Totale test: 209 (194 unitari + 15 integrazione Redis); gli E2E sono categoria separata (32 dichiarazioni + 1 nuova = 33 × 2 viewport = 66 esecuzioni).
+
+### 13.4 Nuova Preview e collaudo
+
+- Preview: https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-4lwe6m8qy.vercel.app, deployment `dpl_9dZxeiVT12qNT7WqVqDfsST12dZj`, target preview, stato Ready, creato il 27 dicembre 2026 14:14 Europe/Rome dal commit `59ec699` con tree pulito. Production invariata (`dpl_AtbHe1XaeMw81QPY9jKEMqWKVtq1`).
+- Collaudo sulla nuova Preview: `GET /` 200 con security header; `GET /api/orders` pubblico 200 senza dati personali; login valido 200 `Cache-Control: no-store`; `GET`, `POST`, replay e `PATCH` con credenziale ora `Cache-Control: no-store`; replay idempotenza 200 stesso ordine; payload diverso 409; cancellazione 200 con `cancelledBy` dalla sessione e motivo; logout 200 `revoked: true`; reset senza token 401; banner arretrati visibile a 390 e 1440 con 6 ordini aperti del 25–26 dicembre (`OP-1039`, `OP-1040`, `OP-1041`, `OP-1044`, `OP-1045`, `OP-1047`), nessuno scroll orizzontale, nessun errore pagina; login/logout UI con dati personali dopo login e sessione solo in `sessionStorage`.
+- Dati di test aggiunti alla sola Preview demo: `OP-1052` delivered, `OP-1053`–`OP-1059` cancelled, `OP-1060` cancelled; cliente/telefono/indirizzo sintetici «AUDIT …», nota «AUDIT 27-12-2026 Preview … non ordine reale». La lavagna Preview contiene 23 ordini sintetici.
+
+### 13.5 Stato
+
+Audit demo Piennolo completato; problemi P2 corretti, verificati in locale, CI e nuova Preview. **Nessun P0/P1 aperto.** Merge su `main` e deploy Production **non eseguiti**: richiesta autorizzazione esplicita dell'utente dopo revisione indipendente READ-ONLY del risultato finale.
