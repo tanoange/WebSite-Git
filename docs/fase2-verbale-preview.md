@@ -576,3 +576,51 @@ Limiti residui: il banner segnala gli arretrati ma non offre azioni (restano nel
 ### 13.5 Stato
 
 Audit demo Piennolo completato; problemi P2 corretti, verificati in locale, CI e nuova Preview. **Nessun P0/P1 aperto.** Merge su `main` e deploy Production **non eseguiti**: richiesta autorizzazione esplicita dell'utente dopo revisione indipendente READ-ONLY del risultato finale.
+
+## 14. Merge su `main`, deploy Production e collaudo Production (27 dicembre 2026)
+
+Autorizzazione esplicita dell'utente: merge della feature branch, deploy Production e collaudo non distruttivo (§14.1–§14.4). Nessuna modifica a codice, Preview o Development.
+
+### 14.1 Merge e CI
+
+- Merge fast-forward (nessun force): `main` locale e `origin/main` = `a22aeb6b0c71b43636b540cb67b3713cf0ca9127`; push `871ef2c..a22aeb6`; working tree pulito al momento del deploy.
+- CI su `a22aeb6`: run `52115423911` (branch `feat/fase2-macchina-stati-sicurezza-qa`) e run `52120581355` (branch `main`), entrambe **completed/success**; job `Lint, typecheck, unit test, build`, `Redis integration` e `Playwright E2E` tutti `success`.
+
+### 14.2 Deploy Production
+
+- Deployment finale: `dpl_EgiCaufXbphTWyoPWsokjJjXW4pY`, URL `https://785451ef94dfc648f9afb6817434004365fd9eab5c18694c-lkasyv7zt.vercel.app`, stato **Ready** (build 17s, 26s al Ready, nessun errore), alias Production `https://785451ef94dfc648f9afb6817434004365f.vercel.app` e `...-website-4eb9.vercel.app` aggiornati (HTTP 200).
+- Deployment precedente `dpl_GiL9nT7A5851yrL3j7NJvfJc4PnG` è stato sostituito: il login non era verificabile perché `OPERATOR_PIN`, di tipo Secret, non è leggibile con `vercel env pull` (valore `[encrypted]`, login 401). L'utente ha poi impostato un PIN noto e ha autorizzato il nuovo deploy.
+- I metadati Git del deployment restano vuoti: il progetto Vercel non è collegato a Git, quindi non esiste auto-deploy e la prova dello SHA è il `main` locale pulito al momento del `vercel deploy --prod`.
+- Variabili Production (9, valori non letti né stampati): `ADMIN_RESET_SECRET`, `OPERATOR_ID`, `OPERATOR_SESSION_SECRET`, `OPERATOR_PIN` (tipo Secret) e `KV_URL`, `KV_REST_API_URL`, `KV_REST_API_TOKEN`, `KV_REST_API_READ_ONLY_TOKEN`, `REDIS_URL` (tipo Config, condivise). Nessuna variabile modificata in questa fase.
+
+### 14.3 Collaudo Production (non distruttivo)
+
+PIN inserito dall'utente con input nascosto; token solo in memoria; nessun valore stampato o salvato. 45 controlli, **45 PASS, 0 FAIL**.
+
+| Area | Esito | Evidenza |
+|---|---|---|
+| Home Production | PASS | HTTP 200 |
+| Header di sicurezza | PASS | CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy, Permissions-Policy presenti |
+| API pubblica `GET /api/orders` | PASS | HTTP 200, 4 ordini, nessun dato personale |
+| Login PIN valido | PASS | HTTP 200, token HMAC emesso con `expiresAt` a 30 minuti |
+| Lettura autenticata | PASS | HTTP 200, dati completi, `Cache-Control: no-store` |
+| Stati ordini e tracking | PASS | `{"preparing":2,"delivering":1,"delivered":1}`, codici e stati leggibili (primo `OP-1041`) |
+| Ordini arretrati | PASS | 0 aperti di giorni precedenti |
+| Logout API e revoca | PASS | DELETE 200 `revoked: true`; GET con lo stesso token restituisce solo la proiezione pubblica senza dati personali |
+| Lavagna e viste banco | PASS | Tab Banco, campo PIN, Lavagna Oggi e Prenotati Prossimi Giorni renderizzati; login da UI mostra lo stato operatore e nasconde il campo PIN |
+| Tracking lato cliente | PASS | Vista Tracking renderizzata a 1440px e 390px |
+| Logout da UI | PASS | Torna il campo PIN e la sessione è rimossa da `sessionStorage` |
+| Responsive 1440×900 e 390×844 | PASS | Nessun overflow orizzontale in login, lavagna e tracking; nessun errore pagina |
+| Dati Production | PASS | Nessun ordine creato, modificato o cancellato; nessun reset |
+
+### 14.4 Limiti residui
+
+- `OPERATOR_PIN` è di tipo Secret: il valore resta illeggibile anche in seguito (nemmeno con `vercel env pull`). Per cambiarlo serve impostarlo di nuovo dalla dashboard o con `vercel env add` e rifare un deploy.
+- Deployment senza SHA Git nei metadati (progetto non collegato a Git): la tracciabilità dello SHA dipende da git locale e dal registro di questo verbale.
+- Rate limit login: 10 tentativi per minuto per IP.
+- Nessun test di carico, nessun test su browser diversi da Chromium e nessun test su Safari/iOS in questa sessione.
+- Verifica eseguita dallo stesso agente che ha coordinato le correzioni: non è una certificazione indipendente.
+
+### 14.5 Stato
+
+Collaudo Production completato: **45 PASS, 0 FAIL, nessun controllo NOT TESTED**. Demo pronta per la presentazione. Registro aggiornato in `docs/rilasci.md`. Nessun rollback eseguito.
