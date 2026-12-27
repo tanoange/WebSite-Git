@@ -317,6 +317,51 @@ describe("C5 — cancellazione da IN CONSEGNA con autorizzazione server", () => 
   });
 });
 
+describe("Cache-Control no-store sulle risposte con dati personali", () => {
+  it("GET pubblico: nessun dato personale e nessun no-store", async () => {
+    const res = await GET(new Request(BASE) as unknown as NextRequest);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBeNull();
+    const body = (await res.json()) as { orders: Record<string, unknown>[] };
+    expect(body.orders.length).toBeGreaterThan(0);
+    expect(body.orders.every((o) => !("customerName" in o) && !("phone" in o) && !("address" in o))).toBe(true);
+  });
+
+  it("GET con credenziale admin: dati completi e Cache-Control no-store", async () => {
+    const created = await createOrder();
+    const res = await GET(
+      new Request(BASE, { headers: { "x-admin-token": "test-admin-secret" } }) as unknown as NextRequest,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const body = (await res.json()) as { orders: { id: string; customerName?: string }[] };
+    const mine = body.orders.find((o) => o.id === created.data.order!.id);
+    expect(mine?.customerName).toBe("Anna Verdi");
+  });
+
+  it("GET con sessione operatore: Cache-Control no-store", async () => {
+    const auth = await loginOperator();
+    const res = await GET(new Request(BASE, { headers: auth }) as unknown as NextRequest);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("POST, replay e PATCH con credenziale: Cache-Control no-store", async () => {
+    const auth = await loginOperator();
+    const created = await createOrder({}, { "Idempotency-Key": "cache-no-store-1", "x-admin-token": "test-admin-secret" });
+    expect(created.res.status).toBe(201);
+    expect(created.res.headers.get("cache-control")).toBe("no-store");
+
+    const replay = await createOrder({}, { "Idempotency-Key": "cache-no-store-1", "x-admin-token": "test-admin-secret" });
+    expect(replay.res.status).toBe(200);
+    expect(replay.res.headers.get("cache-control")).toBe("no-store");
+
+    const updated = await patch({ id: created.data.order!.id, action: "bake" }, auth);
+    expect(updated.res.status).toBe(200);
+    expect(updated.res.headers.get("cache-control")).toBe("no-store");
+  });
+});
+
 describe("DELETE /api/orders (S2) e reset demo", () => {
   it("richiede credenziale admin valida", async () => {
     const noAuth = await DELETE(new Request(BASE, { method: "DELETE" }) as unknown as NextRequest);

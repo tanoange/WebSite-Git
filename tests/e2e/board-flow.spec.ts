@@ -224,6 +224,38 @@ test.describe("Lavagna banco e transizioni vietate", () => {
     await expect(page.getByLabel("PIN operatore")).toBeVisible();
   });
 
+  test("ordini aperti di ieri segnalati come arretrati in lavagna", async ({ page }) => {
+    const now = Date.now();
+    const yesterday = now - 24 * 60 * 60 * 1000;
+    await page.route("**/api/orders", async (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const response = await route.fetch();
+      const data = (await response.json()) as { orders: Record<string, unknown>[] };
+      const base = {
+        slot: "19:30 – 20:15",
+        items: [{ itemId: "classiche-margherita", name: "Margherita", price: 6.5, qty: 2 }],
+        subtotal: 13,
+        deliveryFee: 2,
+        total: 15,
+        source: "direct",
+      };
+      data.orders = [
+        { ...base, id: "backlog-demo-1", code: "OP-9101", status: "confirmed", createdAt: yesterday, updatedAt: yesterday, etaAt: yesterday },
+        { ...base, id: "backlog-demo-2", code: "OP-9102", status: "delivered", createdAt: yesterday, updatedAt: yesterday, etaAt: yesterday, deliveredAt: yesterday },
+        ...data.orders,
+      ];
+      await route.fulfill({ response, json: data });
+    });
+
+    await page.goto("/");
+    await page.getByRole("tab", { name: /Lavagna Live/ }).click();
+    const backlog = page.getByRole("region", { name: "Ordini arretrati di giorni precedenti" });
+    await expect(backlog).toBeVisible();
+    await expect(backlog).toContainText("1 ordine aperto");
+    await expect(backlog).toContainText("OP-9101");
+    await expect(backlog).not.toContainText("OP-9102");
+  });
+
   test("reset demo: 4 ordini (3 oggi + 1 prenotato) e contatori coerenti", async ({ page, request }) => {
     const res = await request.post("/api/demo/reset", {
       headers: { "x-forwarded-for": "10.4.0.200" },

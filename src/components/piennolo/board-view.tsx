@@ -5,6 +5,7 @@ import { formatEuro } from "@/lib/menu";
 import {
   COMMISSION_RATE,
   STATUS_META,
+  backlogOrders,
   brandDishName,
   brandOrderAddress,
   hasPersonalData,
@@ -183,6 +184,7 @@ export default function BoardView({
         ),
     [orders],
   );
+  const backlog = useMemo(() => backlogOrders(orders, now), [orders, now]);
 
   const columnCounts: Record<ColumnDef["status"], number> = {
     confirmed: metrics.confirmedToday,
@@ -312,6 +314,22 @@ export default function BoardView({
           avanzare il tracking del cliente.
         </p>
       </section>
+
+      {backlog.length > 0 ? (
+        <section className="pn-backlog" aria-label="Ordini arretrati di giorni precedenti">
+          <p className="pn-backlog-title">
+            ⚠️ <strong>{backlog.length} {backlog.length === 1 ? "ordine aperto" : "ordini aperti"} di giorni precedenti (arretrati)</strong>
+          </p>
+          <ul className="pn-backlog-list">
+            {backlog.map((order) => (
+              <li key={order.id}>
+                <strong>{order.code}</strong> · {STATUS_META[order.status].short} · {formatScheduledDate(orderDayKey(order), now)} · fascia {order.slot}
+              </li>
+            ))}
+          </ul>
+          <p className="pn-backlog-note">Restano nel giorno di creazione: non entrano nella lavagna di oggi.</p>
+        </section>
+      ) : null}
 
       <section className="pn-operator" aria-label="Sessione operatore">
         {operatorId ? (

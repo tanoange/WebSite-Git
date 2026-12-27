@@ -2918,3 +2918,30 @@ textarea {
   gap: 0.5rem;
   justify-content: flex-end;
 }
+
+.pn-backlog {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1.5px dashed #b97a12;
+  border-radius: 12px;
+  background: #fff4d6;
+  color: #6b4308;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pn-backlog-title {
+  margin: 0 0 6px;
+}
+
+.pn-backlog-list {
+  margin: 0 0 6px;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+}
+
+.pn-backlog-note {
+  margin: 0;
+  color: #7a5a1f;
+}

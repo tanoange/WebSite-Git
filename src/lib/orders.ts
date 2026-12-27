@@ -382,6 +382,19 @@ export function orderDayKey(order: Pick<Order, "createdAt" | "scheduledDate">): 
     : localDateKey(order.createdAt);
 }
 
+// Ordini ancora aperti di giorni precedenti: restano nel loro giorno operativo
+// (orderDayKey stabile), ma devono essere segnalati in lavagna come arretrati.
+export function backlogOrders<T extends Pick<Order, "status" | "createdAt" | "scheduledDate">>(
+  orders: T[],
+  now = Date.now(),
+): T[] {
+  const todayKey = localDateKey(now);
+  const openStatuses: OrderStatus[] = ["confirmed", "preparing", "ready", "delivering"];
+  return orders
+    .filter((order) => openStatuses.includes(order.status) && orderDayKey(order) < todayKey)
+    .sort((a, b) => orderDayKey(a).localeCompare(orderDayKey(b)) || a.createdAt - b.createdAt);
+}
+
 export const CANCELLABLE_FROM: OrderStatus[] = ["scheduled", "confirmed", "preparing", "ready"];
 
 // Tabella unica delle transizioni ammesse (Sezione 3.1 di docs/qualita-e-rilascio.md).

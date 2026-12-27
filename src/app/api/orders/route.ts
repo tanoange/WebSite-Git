@@ -97,6 +97,14 @@ function rateLimitResponse(): Response {
   );
 }
 
+// Le risposte privilegiate contengono dati personali: non devono essere messe in cache.
+function jsonOk(payload: unknown, status: number, full: boolean): Response {
+  return Response.json(payload, {
+    status,
+    headers: full ? { "Cache-Control": "no-store" } : undefined,
+  });
+}
+
 // Vercel functions have no shared disk: without Redis the preview runs in local mode (browser storage).
 function unavailableResponse(): Response | null {
   if (!process.env.VERCEL) return null;
@@ -152,12 +160,16 @@ async function replayIdempotent(
   if (!existing) {
     return jsonError("Chiave di idempotenza già utilizzata.", 409);
   }
-  return Response.json({
-    ok: true,
-    order: orderForResponse(existing, full),
-    orders: ordersForResponse(orders, full),
-    replay: true,
-  });
+  return jsonOk(
+    {
+      ok: true,
+      order: orderForResponse(existing, full),
+      orders: ordersForResponse(orders, full),
+      replay: true,
+    },
+    200,
+    full,
+  );
 }
 
 export async function GET(request: Request) {
@@ -168,12 +180,16 @@ export async function GET(request: Request) {
   try {
     const full = await hasPrivilegedRead(request);
     const { orders } = await readOrdersState();
-    return Response.json({
-      ok: true,
-      orders: ordersForResponse(orders, full),
-      commissionRate: COMMISSION_RATE,
-      savedAt: Date.now(),
-    });
+    return jsonOk(
+      {
+        ok: true,
+        orders: ordersForResponse(orders, full),
+        commissionRate: COMMISSION_RATE,
+        savedAt: Date.now(),
+      },
+      200,
+      full,
+    );
   } catch {
     return jsonError("Impossibile leggere la lavagna ordini.", 500);
   }
@@ -317,9 +333,10 @@ export async function POST(request: NextRequest) {
     }
     const order = createdOrder as Order | null;
     if (!order) return jsonError("Impossibile salvare l'ordine.", 500);
-    return Response.json(
+    return jsonOk(
       { ok: true, order: orderForResponse(order, full), orders: ordersForResponse(outcome.orders, full) },
-      { status: 201 },
+      201,
+      full,
     );
   } catch {
     return jsonError("Impossibile salvare l'ordine.", 500);
@@ -458,11 +475,15 @@ export async function PATCH(request: NextRequest) {
     }
     const order = updatedOrder as Order | null;
     if (!order) return jsonError("Impossibile aggiornare l'ordine.", 500);
-    return Response.json({
-      ok: true,
-      order: orderForResponse(order, full),
-      orders: ordersForResponse(outcome.orders, full),
-    });
+    return jsonOk(
+      {
+        ok: true,
+        order: orderForResponse(order, full),
+        orders: ordersForResponse(outcome.orders, full),
+      },
+      200,
+      full,
+    );
   } catch {
     return jsonError("Impossibile aggiornare l'ordine.", 500);
   }
