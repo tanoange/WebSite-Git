@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+/* Token semantici shadcn/ui mappati sulla palette esistente.
+   Nessuna variabile esistente viene ridefinita: --muted resta il colore
+   testo della demo e viene riusato solo come muted-foreground. */
+@theme inline {
+  --color-background: var(--cream);
+  --color-foreground: var(--ink);
+  --color-card: var(--mozzarella);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--mozzarella);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--brand);
+  --color-primary-foreground: var(--brand-ink);
+  --color-secondary: var(--cream-deep);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--cream-deep);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--basil-soft);
+  --color-accent-foreground: var(--basil);
+  --color-destructive: var(--tomato);
+  --color-destructive-foreground: var(--brand-ink);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--brand);
+}
+
 :root {
   --lava: #1b1412;
   --lava-soft: #2b211d;
